@@ -3,8 +3,16 @@
  *
  *  Created on: Oct 20, 2025
  *      Author: jyeun
+ *  
+ *      Runs app on launch
  */
 
+#include "app.h"
 
+int main() {
+    App app;
+    app.run();
+    return 0;
+}
 
 

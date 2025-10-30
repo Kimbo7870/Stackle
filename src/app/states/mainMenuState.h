@@ -10,7 +10,23 @@
 #ifndef SRC_APP_STATES_MAINMENUSTATE_H_
 #define SRC_APP_STATES_MAINMENUSTATE_H_
 
+class mainMenuState : public IState {
+public:
+    mainMenuState(StateMachine& sm) {}
 
+    void onEnter() override;
+
+    void handleInput() override;
+
+    void update(float dt) override;
+
+    void render() override;
+
+    void onExit() override;
+
+private:
+    StateMachine& stateMachine;
+};
 
 
 
