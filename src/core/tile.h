@@ -10,6 +10,11 @@
 #ifndef SRC_CORE_TILE_H_
 #define SRC_CORE_TILE_H_
 #include <vector>
+#include <utility>
+
+using ScreenCoords = std::pair<int, int>;
+using BoardCoords = std::pair<int, int>;
+using CellOffset = std::pair<int, int>;
 
 class Tile {
 public:
@@ -23,10 +28,14 @@ public:
 
 	void rotate();
 	
+	bool isCoordsInTile(ScreenCoords pos);
 
 private:
 	Id id;
 	std::vector<CellOffset> cells;
+	//screen coords of the tile, (0,0) on the top left like raylib
+	//this coordinate is the center of the [0,0] cell of the tile
+	ScreenCoords screenCoords;
 
 };
 

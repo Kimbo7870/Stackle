@@ -15,8 +15,6 @@
 #include <filesystem>
 #include <iosfwd>
 
-struct Pos { int r, int c };
-
 class Board {
 public:
 	// Constructors
@@ -28,15 +26,16 @@ public:
 	int cols() const;
 
 	// Bounds checker
-	bool inBounds(Pos p) const; // inside grid?
-	bool isPlayable(Pos p) const; // can place in this grid??
-	bool isEmpty(Pos p) const; // is this cell empty?
+	bool inBounds(BoardCoords p) const; // inside grid?
+	bool isPlayable(BoardCoords p) const; // can place in this grid??
+	bool isEmpty(BoardCoords p) const; // is this cell empty?
 
-	bool canPlace(const Tile& t, Pos anchor, int rotation) const;  // collision + mask checks
-    void place(const Tile& t, Pos anchor, int rotation, Tile::Id marker); // stamp id into grid
-    void remove(const Tile& t, Pos anchor, int rotation); // clear those cells
+	//anchor is the cell in the grid that lines up with the [0,0] cell of the tile
+	bool canPlace(const Tile& t, BoardCoords anchor) const;  // collision + mask checks
+    void place(const Tile& t, BoardCoords anchor); // stamp id into grid
+    void remove(const Tile& t, BoardCoords anchor); // clear those cells
 
-    int cell(Pos p) const noexcept; // Read a cell: -1 for empty, otherwise the piece id that was stamped there.
+    int cell(BoardCoords p) const noexcept; // Read a cell: -1 for empty, otherwise the piece id that was stamped there.
 	
 	bool isSolved();
 
@@ -50,7 +49,8 @@ private:
 	std::vector<int> grid;
 	std::vector<Tile> tiles;
 
-    int index(Pos p);
+	//what is this?
+    int index(BoardCoords p);
 
 };
 
