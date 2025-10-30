@@ -50,12 +50,12 @@ public:
     bool empty() const { return m_states.empty(); }
 
 private:
-    std::vector<std::unique_ptr<IState>> m_states;
+    std::vector<std::unique_ptr<IState>> states;
 
     // we queue operations so we don't modify the vector while iterating
-    bool m_shouldPop   = false;
-    bool m_shouldChange = false;
-    std::unique_ptr<IState> m_pendingState;
+    bool shouldPop   = false;
+    bool shouldChange = false;
+    std::unique_ptr<IState> pendingState;
 
     void applyPendingChanges();
 };

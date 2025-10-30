@@ -10,7 +10,23 @@
 #ifndef SRC_APP_STATES_PAUSESTATE_H_
 #define SRC_APP_STATES_PAUSESTATE_H_
 
+class pauseState : public IState {
+public:
+    pauseState(StateMachine& sm) {}
 
+    void onEnter() override;
+
+    void handleInput() override;
+
+    void update(float dt) override;
+
+    void render() override;
+
+    void onExit() override;
+
+private:
+    StateMachine& stateMachine;
+};
 
 
 
