@@ -49,7 +49,7 @@ public:
     void render();
 
     // Is there any state at all?
-    bool empty() const { return m_states.empty(); }
+    bool empty() const { return states.empty(); }
 
 private:
     std::vector<std::unique_ptr<IState>> states;

@@ -7,7 +7,7 @@
  *      Runs app on launch
  */
 
-#include "app.h"
+#include "app/app.h"
 
 int main() {
     App app;

@@ -34,7 +34,7 @@ private:
     void update(float dt);        // tell the current state to update
     void render();                // tell the current state to draw
 
-}
+};
 
 
 
