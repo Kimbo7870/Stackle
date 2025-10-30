@@ -7,6 +7,8 @@
 
 #ifndef SRC_APP_STATEMACHINE_H_
 #define SRC_APP_STATEMACHINE_H_
+#include <memory>
+#include <vector>
 
 class IState {
 public:

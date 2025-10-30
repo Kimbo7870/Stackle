@@ -9,7 +9,7 @@
 
 #ifndef SRC_CORE_TILE_H_
 #define SRC_CORE_TILE_H_
-
+#include <vector>
 
 class Tile {
 public:

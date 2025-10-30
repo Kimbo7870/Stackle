@@ -9,11 +9,18 @@
 
 #ifndef SRC_APP_STATES_GAMESTATE_H_
 #define SRC_APP_STATES_GAMESTATE_H_
+#include "app/stateMachine.h"
+#include "core/board.h"
 
-
-class gameState : public IState {
+class GameState : public IState {
+	Board gameBoard;
 public:
-    gameState(StateMachine& sm) {}
+	GameState(const LevelData& level) : gameBoard(level) {}
+
+	void handleInput() {
+		// drag and drop logic
+	}
+};
 
     void onEnter() override;
 
