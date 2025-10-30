@@ -4,20 +4,28 @@
  *  Created on: Oct 20, 2025
  *      Author: jyeun
  *
- *      Class to represent tiles. Tile types will be stored inside an enum with different numbers representing color, and tiletype.
+ *      Class to represent tiles. Basicaly an id as well as a set of coordinates.
  */
 
 #ifndef SRC_CORE_TILE_H_
 #define SRC_CORE_TILE_H_
 
-namespace tile {
-	enum TileType {
-		TILE_EMPTY,
-		TILE_RED,
-		TILE_GREEN,
-		TILE_BlUE,
-	};
-}
+
+class Tile {
+public:
+	using Id = int;
+
+	Tile(Id id, std::vector<CellOffset> cells); //constructor
+
+	int getId();
+	
+	std::vector<CellOffset> getCells();
+
+private:
+	Id id;
+	std::vector<CellOffset> cells;
+
+};
 
 
 

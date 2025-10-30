@@ -11,32 +11,45 @@
 #define SRC_CORE_BOARD_H_
 #include <tile.h>
 #include <vector>
+#include <filesystem>
+#include <iosfwd>
+
+struct Pos { int r, int c };
 
 class Board {
 public:
 	// Constructors
 	Board(int rows, int cols);
-	~Board();
+	Board(const LevelData& level); // board from a parsed level
 
 	// Getters
 	int rows() const;
 	int cols() const;
 
 	// Bounds checker
-	bool inBounds(int r, int c) const;
+	bool inBounds(Pos p) const; // inside grid?
+	bool isPlayable(Pos p) const; // can place in this grid??
+	bool isEmpty(Pos p) const; // is this cell empty?
 
-	tile::TileType get(int r, int c) const;
-	void set(int r, int c, tile::TileType value);
+	bool canPlace(const Tile& t, Pos anchor, int rotation) const;  // collision + mask checks
+    void place(const Tile& t, Pos anchor, int rotation, Tile::Id marker); // stamp id into grid
+    void remove(const Tile& t, Pos anchor, int rotation); // clear those cells
+
+    int cell(Pos p) const noexcept; // Read a cell: -1 for empty, otherwise the piece id that was stamped there.
+	
+	bool isSolved();
 
 	void clearBoard();
 
 
 private:
-	int rows{};
-	int cols{};
-	std::vector<tile::TileType> cells;
-	int index(int r, int c) const;
+	int rows;
+	int cols;
+	std::vector<std::uint8_t> mask;
+	std::vector<int> grid;
+	std::vector<Tile> tiles;
 
+    int index(Pos p);
 
 };
 
