@@ -13,28 +13,23 @@
 #include "core/board.h"
 
 class GameState : public IState {
+	StateMachine& stateMachine;
 	Board gameBoard;
 public:
-	GameState(const LevelData& level) : gameBoard(level) {}
+	GameState(const LevelData& level, StateMachine& stateMachineInstance) :
+		gameBoard(level), stateMachine(stateMachineInstance) { }
 
-	void handleInput() {
+	void handleInput() override {
 		// drag and drop logic
 	}
+
+	void update(float dt) override {
+		
+	}
+
+	void render() override {
+		
+	}
 };
-
-    void onEnter() override;
-
-    void handleInput() override;
-
-    void update(float dt) override;
-
-    void render() override;
-
-    void onExit() override;
-
-private:
-    StateMachine& stateMachine;
-};
-
 
 #endif /* SRC_APP_STATES_GAMESTATE_H_ */
