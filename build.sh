@@ -5,7 +5,7 @@ PROJECT="stackle"
 
 if [ ! -d "build" ]; then
     echo -e "Setting up CMake build directory..."
-    cmake -S . -B build
+    cmake -S . -B build -DCMAKE_POLICY_VERSION_MINIMUM='3.5'
 fi
 
 echo -e "Building project ${PROJECT}..."

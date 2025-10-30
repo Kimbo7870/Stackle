@@ -1,0 +1,5 @@
+/Users/jan/Workspace/CISC320/Code/stackle/build/CMakeFiles/stackle.dir
+/Users/jan/Workspace/CISC320/Code/stackle/build/CMakeFiles/edit_cache.dir
+/Users/jan/Workspace/CISC320/Code/stackle/build/CMakeFiles/rebuild_cache.dir
+/Users/jan/Workspace/CISC320/Code/stackle/build/src/CMakeFiles/edit_cache.dir
+/Users/jan/Workspace/CISC320/Code/stackle/build/src/CMakeFiles/rebuild_cache.dir
