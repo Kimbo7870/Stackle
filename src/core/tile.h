@@ -18,8 +18,11 @@ public:
 	Tile(Id id, std::vector<CellOffset> cells); //constructor
 
 	int getId();
-	
+
 	std::vector<CellOffset> getCells();
+
+	void rotate();
+	
 
 private:
 	Id id;
