@@ -9,8 +9,18 @@
 
 #ifndef SRC_APP_STATES_GAMESTATE_H_
 #define SRC_APP_STATES_GAMESTATE_H_
+#include "app/stateMachine.h"
+#include "core/board.h"
 
+class GameState : public IState {
+	Board gameBoard;
+public:
+	GameState(const LevelData& level) : gameBoard(level) {}
 
+	void handleInput() {
+		// drag and drop logic
+	}
+};
 
 
 

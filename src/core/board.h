@@ -9,7 +9,8 @@
 
 #ifndef SRC_CORE_BOARD_H_
 #define SRC_CORE_BOARD_H_
-#include <tile.h>
+#include "core/tile.h"
+#include "core/level.h"
 #include <vector>
 #include <filesystem>
 #include <iosfwd>
@@ -43,8 +44,8 @@ public:
 
 
 private:
-	int rows;
-	int cols;
+	int m_rows;
+	int m_cols;
 	std::vector<std::uint8_t> mask;
 	std::vector<int> grid;
 	std::vector<Tile> tiles;
