@@ -10,33 +10,44 @@
 #ifndef SRC_CORE_TILE_H_
 #define SRC_CORE_TILE_H_
 #include <vector>
-#include <utility>
+#include "core/types.h" 
 
-using ScreenCoords = std::pair<int, int>;
-using BoardCoords = std::pair<int, int>;
-using CellOffset = std::pair<int, int>;
+// class Tile {
+// public:
+// 	using Id = int;
+
+// 	Tile(Id id, std::vector<CellOffset> cells); //constructor
+
+// 	int getId();
+
+// 	std::vector<CellOffset> getCells();
+
+// 	void rotate();
+	
+
+// private:
+// 	Id id;
+// 	std::vector<CellOffset> cells;
+
+// };
 
 class Tile {
 public:
-	using Id = int;
+    using Id = int;
 
-	Tile(Id id, std::vector<CellOffset> cells); //constructor
+    // constructor
+    Tile(Id id, std::vector<CellOffset> cells);
 
-	int getId();
+    // getters (const so they work with const Tile&)
+    int getId() const;
+    const std::vector<CellOffset>& getCells() const;
 
-	std::vector<CellOffset> getCells();
-
-	void rotate();
-	
-	bool isCoordsInTile(ScreenCoords pos);
+    // optional: mutate shape by rotating 90° (not used by Board, but handy)
+    void rotate();
 
 private:
-	Id id;
-	std::vector<CellOffset> cells;
-	//screen coords of the tile, (0,0) on the top left like raylib
-	//this coordinate is the center of the [0,0] cell of the tile
-	ScreenCoords screenCoords;
-
+    Id id;
+    std::vector<CellOffset> cells;
 };
 
 
