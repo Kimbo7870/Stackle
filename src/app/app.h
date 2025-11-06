@@ -14,9 +14,9 @@
 
 class App {
 public:
-    App() {} //added stub implementation for this and run because it was giving link errors
+    App();
 
-    void run() {} // the while loop
+    void run(); // the while loop
 
 private:
     StateMachine states;
