@@ -7,8 +7,6 @@
  *      Converts level json files 
  */
 
-#ifndef LEVEL_H_
-#define LEVEL_H_
 #pragma once
 #include "core/tile.h" 
 #include <cstdint>
@@ -38,7 +36,3 @@ struct LevelLoader {
     static LevelData fromJsonString(std::string_view jsonText);          // parse from in-memory text
     static LevelData fromFile(const std::filesystem::path& path);        // parse from disk file
 };
-
-
-
-#endif /* LEVEL_H_ */
