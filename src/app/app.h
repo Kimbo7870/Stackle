@@ -8,9 +8,6 @@
  *      processSystemEvents, handleInput, update, and render every frame
  */
 
-#ifndef SRC_APP_APP_H_
-#define SRC_APP_APP_H_
-
 #include "stateMachine.h"
 #include <memory>
 #include <chrono>
@@ -35,7 +32,3 @@ private:
     void render();                // tell the current state to draw
 
 };
-
-
-
-#endif /* SRC_APP_APP_H_ */
