@@ -8,5 +8,4 @@ deps/
 build_gcc_crosscompile.sh
 build_gcc_native.sh
 compile_flags.txt
-.clangd
 stackle.exe
