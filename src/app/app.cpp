@@ -10,19 +10,46 @@
 
 #include "app.h"
 #include "stateMachine.h"
+#include "states/mainMenuState.h"
 #include <iostream>
 
+static const int currentMonitor = GetCurrentMonitor();
+static const int screenWidth = GetMonitorWidth(currentMonitor);
+static const int screenHeight = GetMonitorHeight(currentMonitor);
+
 App::App() {
-    // TODO: Create game window here
+    states = StateMachine();
+
+    /*
+        !!! We are using raylib for rendering and input handling, so refer to its documentation as needed. !!!
+
+        Devs:
+        Get yourself familiarized with the flow of App and how StateMachine works
+
+        If you are working on an IState right now, and want to have it rendered on launch,
+        just change mainMenuState to your state class name below in order to test it
+
+        besides that, make sure to include the header at the top
+        and for actual implementation, take a look at mainMenuState.cpp for reference
+    */
+
+    // change this to your desired initial state
+    mainMenuState initialState = mainMenuState(states);
+    states.pushState(std::make_unique<mainMenuState>(initialState));
 
     lastFrameTime = clock::now();
 };
 
-App::App() = default;
-
 void App::run() {
+    // keep this commented for now, since Text only renders when screen is clicked
+    //SetConfigFlags(FLAG_WINDOW_RESIZABLE);
+    InitWindow(screenWidth, screenHeight, "Stackle");
+    InitAudioDevice();
+    SetTextLineSpacing(16);
+    SetTargetFPS(60);
+
     // main while loop
-    while (running && !states.empty()) {
+    while (running && !states.empty() && !WindowShouldClose()) {
         // OS / window events
         processSystemEvents();
         
@@ -41,6 +68,9 @@ void App::run() {
         //draw
         render();
     }
+
+    CloseAudioDevice();
+    CloseWindow();
 }
 
 
@@ -57,5 +87,7 @@ void App::update(float dt) {
 }
 
 void App::render() {
+    BeginDrawing();
     states.render();
+    EndDrawing();
 }

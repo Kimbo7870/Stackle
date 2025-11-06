@@ -44,6 +44,7 @@ void StateMachine::update(float dt) {
 
 void StateMachine::render() {
     if (!states.empty()) {
+        // states.back() gets 
         states.back()->render();
     }
     applyPendingChanges();

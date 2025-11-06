@@ -32,8 +32,6 @@ public:
 
 class StateMachine {
 public:
-    StateMachine() = default;
-
     // Put a new state on top (e.g. open Pause over Game)
     void pushState(std::unique_ptr<IState> state);
 

@@ -14,6 +14,7 @@
 #include "stateMachine.h"
 #include <memory>
 #include <chrono>
+#include "raylib.h"
 
 class App {
 public:
@@ -33,7 +34,6 @@ private:
     void handleInput();           // tell the current state to handle input
     void update(float dt);        // tell the current state to update
     void render();                // tell the current state to draw
-
 };
 
 
