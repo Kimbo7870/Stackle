@@ -1,22 +1,52 @@
 #include "mainMenuState.h"
 #include "../stateMachine.h"
 #include "../ui/components/Button.h"
-#include "raylib.h"
+#include <iostream>
 
-mainMenuState::mainMenuState(StateMachine& sm) : stateMachine(sm) {
-    // Constructor: Initialize the state machine reference.
+mainMenuState::mainMenuState(StateMachine& sm) : 
+    stateMachine(sm),
+    playButton(
+        (GetScreenWidth() - 400) / 2.0f,
+        GetScreenHeight() / 2.0f - 80,
+        400, 80, "PLAY", 40, [this] () {
+            std::cout << "Play button" << std::endl;
+            // On click, change to GameState (placeholder level data for now)
+            // You would replace LevelData{} with actual level selection logic
+            // stateMachine.changeState...
+        }
+    ),
+    scoreboardButton(
+        (GetScreenWidth() - 400) / 2.0f,
+        GetScreenHeight() / 2.0f + 20,
+        400, 80, "SCOREBOARD", 40, nullptr
+    ),
+    quitButton(
+        (GetScreenWidth() - 400) / 2.0f,
+        GetScreenHeight() / 2.0f + 120,
+        400, 80, "QUIT", 40, [this] () {
+            stateMachine.popState();
+        }
+    ),
+    titleLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f }, "STACKLE", 160, WHITE, app::ui::TextAlignment::CENTER),
+    subtitleLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f + 100 }, "THE BLOCK GAME", 60, WHITE, app::ui::TextAlignment::CENTER)
+{
+
 }
 
 void mainMenuState::onEnter() {
     // Initialize menu elements: title, buttons (exit, level select, stats, options).
     // Example: Load textures, set positions, etc.
     // For simplicity, assume buttons are created here.
+    titleFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 160, 0, 250);
 }
 
 void mainMenuState::handleInput() {
     // Handle user input: Check for button clicks or key presses.
     // Example: If exit button clicked, call stateMachine.changeState(exitState);
     // If level select clicked, change to levelSelectState, etc.
+    playButton.update();
+    scoreboardButton.update();
+    quitButton.update();
 }
 
 void mainMenuState::update(float dt) {
@@ -25,22 +55,18 @@ void mainMenuState::update(float dt) {
 }
 
 void mainMenuState::render() {
-    // Render the menu: Draw title, buttons, background.
-    // Example: Use your rendering API to draw elements.
-    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), BLACK); // Background
-    Vector2 pos = { 20, 10 };
-    DrawTextEx(GetFontDefault(), "Stackle", pos, 60.0f, 2.0f, WHITE); // Title
+    DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), DARKBLUE, SKYBLUE);
 
-/*     app::ui::Button exitButton(50, 150, 200, 50, "Exit", [&]() {
-        // Exit button action
-        stateMachine.popState();
-    });
-    exitButton.update();
-    exitButton.render();
-    stateMachine.applyPendingChanges(); */
-    
+    titleLabel.render(titleFont);
+    subtitleLabel.render(titleFont);
+
+    playButton.render(titleFont);
+    scoreboardButton.render(titleFont);
+    quitButton.render(titleFont);
 }
 
 void mainMenuState::onExit() {
     // Cleanup: Free resources, save state if needed.
+    // Don't unload the default font if our custom one failed to load
+    UnloadFont(titleFont);
 }

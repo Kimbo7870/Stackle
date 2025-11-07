@@ -23,7 +23,7 @@ public:
     void run(); // the while loop
 
 private:
-    StateMachine states;
+    StateMachine stateMachine;
     bool running = true;
 
     // timing for delta time

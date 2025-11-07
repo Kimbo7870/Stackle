@@ -18,7 +18,18 @@ static const int screenWidth = GetMonitorWidth(currentMonitor);
 static const int screenHeight = GetMonitorHeight(currentMonitor);
 
 App::App() {
-    states = StateMachine();
+    stateMachine = StateMachine();
+    lastFrameTime = clock::now();
+};
+
+void App::run() {
+    // keep this commented for now, since Text only renders when screen is clicked
+    //SetConfigFlags(FLAG_WINDOW_RESIZABLE);
+    InitWindow(screenWidth, screenHeight, "Stackle");
+    InitAudioDevice();
+    SetTextLineSpacing(16);
+    SetTargetFPS(60);
+
 
     /*
         !!! We are using raylib for rendering and input handling, so refer to its documentation as needed. !!!
@@ -33,23 +44,13 @@ App::App() {
         and for actual implementation, take a look at mainMenuState.cpp for reference
     */
 
-    // change this to your desired initial state
-    mainMenuState initialState = mainMenuState(states);
-    states.pushState(std::make_unique<mainMenuState>(initialState));
-
-    lastFrameTime = clock::now();
-};
-
-void App::run() {
-    // keep this commented for now, since Text only renders when screen is clicked
-    //SetConfigFlags(FLAG_WINDOW_RESIZABLE);
-    InitWindow(screenWidth, screenHeight, "Stackle");
-    InitAudioDevice();
-    SetTextLineSpacing(16);
-    SetTargetFPS(60);
+    // push initial state only after window is created because of GetScreenWidth/Height calls
+    // inside the state, which require a valid window context
+    stateMachine.pushState(std::make_unique<mainMenuState>(stateMachine));
 
     // main while loop
-    while (running && !states.empty() && !WindowShouldClose()) {
+    while (running && !stateMachine.empty() && !WindowShouldClose()) {
+        stateMachine.applyPendingChanges();
         // OS / window events
         processSystemEvents();
         
@@ -79,15 +80,15 @@ void App::processSystemEvents() {
 }
 
 void App::handleInput() {
-    states.handleInput();
+    stateMachine.handleInput();
 }
 
 void App::update(float dt) {
-    states.update(dt);
+    stateMachine.update(dt);
 }
 
 void App::render() {
     BeginDrawing();
-    states.render();
+    stateMachine.render();
     EndDrawing();
 }
