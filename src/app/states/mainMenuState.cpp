@@ -2,6 +2,7 @@
 #include "../stateMachine.h"
 #include "../ui/components/Button.h"
 #include <iostream>
+#include "../ui/components/Sound.h"
 
 mainMenuState::mainMenuState(StateMachine& sm) : 
     stateMachine(sm),
@@ -18,7 +19,10 @@ mainMenuState::mainMenuState(StateMachine& sm) :
     scoreboardButton(
         (GetScreenWidth() - 400) / 2.0f,
         GetScreenHeight() / 2.0f + 20,
-        400, 80, "SCOREBOARD", 40, nullptr
+        400, 80, "SCOREBOARD", 40, [&] () {
+			//just to demo playSound
+			playSound("src/resources/music/hitmarker.mp3");
+		}
     ),
     quitButton(
         (GetScreenWidth() - 400) / 2.0f,

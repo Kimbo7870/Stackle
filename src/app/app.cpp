@@ -27,6 +27,8 @@ void App::run() {
     //SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(screenWidth, screenHeight, "Stackle");
     InitAudioDevice();
+	Music backgroundMusic = LoadMusicStream("src/resources/music/Candy Crush Soda Saga Music Extended HQ OST.mp3");
+	PlayMusicStream (backgroundMusic);
     SetTextLineSpacing(16);
     SetTargetFPS(60);
 
@@ -50,6 +52,7 @@ void App::run() {
 
     // main while loop
     while (running && !stateMachine.empty() && !WindowShouldClose()) {
+		UpdateMusicStream(backgroundMusic);
         stateMachine.applyPendingChanges();
         // OS / window events
         processSystemEvents();
