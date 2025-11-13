@@ -1,0 +1,24 @@
+{
+  "levels": [
+    {
+      "id": 1,
+      "name": "Level 1",
+      "file": "src/levels/exampleLevel.json"
+    },
+    {
+      "id": 2,
+      "name": "Level 2", 
+      "file": "src/levels/exampleLevel2.json"
+    },
+    {
+      "id": 3,
+      "name": "Level 3",
+      "file": "src/levels/exampleLevel3.json"
+    },
+    {
+      "id": 4,
+      "name": "Level 4",
+      "file": "src/levels/exampleLevel4.json"
+    }
+  ]
+}

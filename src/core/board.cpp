@@ -56,6 +56,7 @@ CellOffset Board::rot(CellOffset v, int rotation) {
         case 2: return { -v.dr, -v.dc }; // 180°
         case 3: return {  v.dc, -v.dr }; // 270°
     }
+    return v; // 'compiler keeps saying warning: non-void function does not return a value in all control paths [-Wreturn-type]' grrrr
 }
 
 // canPlace(t, anchor, rotation):

@@ -1,0 +1,22 @@
+{
+  "name": "level_03",
+  "rows": 5,
+  "cols": 5,
+
+  "boardMask": [
+    ".....",
+    "..#..",
+    ".###.",
+    "..#..",
+    "....."
+  ],
+
+  "pieces": [
+    { "id": 1, "cells": [[0,0],[0,1],[1,0]], "count": 1 },
+    { "id": 2, "cells": [[0,0],[1,0],[2,0]], "count": 1 },
+    { "id": 3, "cells": [[0,0],[0,1]], "count": 1 },
+    { "id": 4, "cells": [[0,0],[1,0],[1,1]], "count": 1 }
+  ],
+
+  "_comment": "This is a temporary level file that was created only to test if state changing logic for Level Selector would work"
+}
