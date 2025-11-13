@@ -12,26 +12,17 @@
 #include "stateMachine.h"
 #include <iostream>
 
-#include "raylib.h" 
-#include "states/mainMenuState.h" 
-
 App::App() {
     // TODO: Create game window here
-
-    InitWindow(1600, 900, "Stackle");
-    SetTargetFPS(60);
-
-    states.pushState(std::make_unique<mainMenuState>(states));
 
     lastFrameTime = clock::now();
 };
 
-// App::App() = default;
+App::App() = default;
 
 void App::run() {
     // main while loop
-    // while (running && !states.empty()) {
-    while (running) {
+    while (running && !states.empty()) {
         // OS / window events
         processSystemEvents();
         
@@ -54,9 +45,6 @@ void App::run() {
 
 
 void App::processSystemEvents() {
-    if (WindowShouldClose()) {
-        running = false;
-    }
 
 }
 
@@ -69,14 +57,5 @@ void App::update(float dt) {
 }
 
 void App::render() {
-    BeginDrawing();
-    ClearBackground(BLACK);
-    
     states.render();
-    
-    EndDrawing();
-}
-
-App::~App() {
-    CloseWindow();  // ← Define it here
 }
