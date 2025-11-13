@@ -11,6 +11,10 @@
 #include "core/level.h"
 #include "third_party/nlohmann/json.hpp"
 
+#include "app/ui/components/Label.h" 
+using app::ui::Label; 
+using app::ui::TextAlignment;   
+
 using nlohmann::json;
 
 
@@ -22,7 +26,9 @@ GameState::GameState(const LevelData& level, StateMachine& stateMachineInstance,
 
 
 // Run when GameState becomes active (example stuff it might do: reset score/timers)
-void GameState::onEnter(){}
+void GameState::onEnter(){
+    hudFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 64, nullptr, 250);
+}
 
 
 // Called once every frame to handle player input (probably where the drag and drop logic goes)
@@ -100,16 +106,38 @@ void GameState::render() {
     const float screenW = static_cast<float>(GetScreenWidth());
     const float screenH = static_cast<float>(GetScreenHeight());
 
-    // P4: Draw level label text (from JSON) 
-    int hudFontSize = 32;
-    DrawText(levelLabelText.c_str(), 40, 30, hudFontSize, WHITE); // "Level: level_01" on top-left
+    // P4: Draw HUD text (level label + score) using our shared Label UI component
+    int hudFontSize = 48;
 
-    // [[P5: for now, Hard Cord score text at the top]]
-    const char* scoreText = "Score: 0"; // score text, needs to be dynamic eventually
-    int scoreWidth = MeasureText(scoreText, hudFontSize);
-    int scoreX = static_cast<int>((screenW - scoreWidth) * 0.5f); // center horizontally
-    int scoreY = 30;
-    DrawText(scoreText, scoreX, scoreY, hudFontSize, WHITE);
+    Font uiFont = hudFont;
+
+    {
+        Vector2 levelLabelPos{ 80.0f, 40.0f };
+        Label levelLabel(
+            levelLabelPos,
+            levelLabelText,
+            hudFontSize,
+            WHITE,
+            TextAlignment::RIGHT 
+        );
+        levelLabel.render(uiFont);
+    }
+
+    // Score label: for now, just hard-code "Score: 0" and center it at the top of the screen.
+    {
+        std::string scoreText = "Score: 0"; // TODO: replace 0 with actual score variable once implemented
+
+
+        Vector2 scoreLabelPos{ screenW * 0.5f, 40.0f };
+        Label scoreLabel(
+            scoreLabelPos,
+            scoreText,
+            hudFontSize,
+            WHITE,
+            TextAlignment::CENTER
+        );
+        scoreLabel.render(uiFont);
+    }
 
     // P6: X button, top right (for now, goes back to main menu)
     float buttonSize = 32.0f;
@@ -207,4 +235,6 @@ void GameState::render() {
 
 // Called when leaving the game state (example stuff: unload dynamic data)
 void GameState::onExit() {
+    UnloadFont(hudFont);
 }
+

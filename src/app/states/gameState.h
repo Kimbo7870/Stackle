@@ -14,6 +14,7 @@
 #define SRC_APP_STATES_GAMESTATE_H_
 #include "app/stateMachine.h"
 #include "core/board.h" // note: pulls Board, which consequentially pulls LevelData
+#include "../ui/components/Label.h"
 
 class GameState : public IState {
 public:
@@ -54,9 +55,7 @@ private:
     // x button active state boolean
     bool exitPressed = false;
 
-    // TEMPORARY "Complete Level" button (bottom-right corner)
-    bool tempCompleteHovered = false;
-    bool tempCompletePressed = false;
+	Font hudFont;
 };
 
 #endif
