@@ -3,6 +3,8 @@
 #include "../ui/components/Button.h"
 #include <iostream>
 
+#include "app/states/gameState.h" // for the Game State
+
 mainMenuState::mainMenuState(StateMachine& sm) : 
     stateMachine(sm),
     playButton(
@@ -13,6 +15,8 @@ mainMenuState::mainMenuState(StateMachine& sm) :
             // On click, change to GameState (placeholder level data for now)
             // You would replace LevelData{} with actual level selection logic
             // stateMachine.changeState...
+            LevelData level = LevelLoader::fromFile("src/levels/exampleLevel.json");
+            stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, 1));
         }
     ),
     scoreboardButton(
