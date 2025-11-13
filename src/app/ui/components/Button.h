@@ -47,7 +47,4 @@ class Button {
         Label _label;
 };
 }
-<<<<<<< HEAD
-=======
 #endif
->>>>>>> feat/game-states
