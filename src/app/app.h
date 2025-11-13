@@ -16,6 +16,8 @@ class App {
 public:
     App();
 
+    ~App();
+
     void run(); // the while loop
 
 private:
