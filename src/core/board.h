@@ -1,14 +1,5 @@
 /*
  * board.h
- *
- *  Created on: Oct 20, 2025
- *      Author: jyeun
- *
- *      Board logic
- */
-
-/*
- * board.h
  *      -------------------
  *      - The "Board" is the live grid the player is filling with pieces.
  *      - It knows:
