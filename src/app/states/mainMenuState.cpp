@@ -2,6 +2,10 @@
 #include "../stateMachine.h"
 #include "../ui/components/Button.h"
 #include <iostream>
+#include "../ui/components/Sound.h"
+
+#include "core/level.h" 
+#include "gameState.h"
 
 mainMenuState::mainMenuState(StateMachine& sm) : 
     stateMachine(sm),
@@ -13,12 +17,17 @@ mainMenuState::mainMenuState(StateMachine& sm) :
             // On click, change to GameState (placeholder level data for now)
             // You would replace LevelData{} with actual level selection logic
             // stateMachine.changeState...
+            LevelData level = LevelLoader::fromFile("src/levels/exampleLevel.json");
+            stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, 1));
         }
     ),
     scoreboardButton(
         (GetScreenWidth() - 400) / 2.0f,
         GetScreenHeight() / 2.0f + 20,
-        400, 80, "SCOREBOARD", 40, nullptr
+        400, 80, "SCOREBOARD", 40, [&] () {
+			//just to demo playSound
+			playSound("src/resources/music/hitmarker.mp3");
+		}
     ),
     quitButton(
         (GetScreenWidth() - 400) / 2.0f,

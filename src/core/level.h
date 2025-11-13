@@ -1,14 +1,3 @@
-// /*
-//  * level.h
-//  *
-//  *  Created on: Oct 29, 2025
-//  *      Author: jyeun
-//  *
-//  *      Converts level json files 
-//  */
-
-
-
 
 // Important things
 // 1) LevelData: plain struct with all level information the game needs (dimensions, playable cells, set of available pieces in level)
