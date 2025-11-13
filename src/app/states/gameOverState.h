@@ -10,7 +10,7 @@
 
 #ifndef SRC_APP_STATES_GAMEOVERSTATE_H_
 #define SRC_APP_STATES_GAMEOVERSTATE_H_
-#include "app/stateMachine.h"
+#include "stateMachine.h"
 
 class gameOverState : public IState {
 public:

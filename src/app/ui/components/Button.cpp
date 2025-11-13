@@ -1,7 +1,5 @@
 #include "Button.h"
 
-#include <utility> 
-
 namespace app::ui {
     Button::Button(float x, float y, float width, float height, const std::string& text, std::function<void()> onClick)
         : _rect{ x, y, width, height }, _text(text), _onClick(onClick) {}
@@ -54,27 +52,5 @@ namespace app::ui {
         float ty = _rect.y + (_rect.height - textSize.y) / 2.0f;
 
         DrawTextEx(GetFontDefault(), _text.c_str(), { tx, ty }, static_cast<float>(_fontSize), 1.0f, _textColor);
-    }
-
-
-
-
-    // TEMPORARY for mainMenuState to be implemented (maybe will keep idk)
-    void Button::setText(const std::string& text) { // allows outside code to alter button text
-        _text = text;
-    }
-
-    void Button::setPosition(float x, float y) { // allows outside code to move button rectangle to new (x, y) pos
-        _rect.x = x;
-        _rect.y = y;
-    }
-
-    void Button::setSize(float width, float height) { // allows outside code to adjust button size
-        _rect.width = width;
-        _rect.height = height;
-    }
-
-    void Button::setOnClick(std::function<void()> onClick) { // allows outside code to run a callback when button clicked
-        _onClick = std::move(onClick);
     }
 }

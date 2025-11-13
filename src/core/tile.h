@@ -66,26 +66,31 @@
  *      Class to represent tiles. Basicaly an id as well as a set of coordinates.
  */
 
-#pragma once
+#ifndef SRC_CORE_TILE_H_
+#define SRC_CORE_TILE_H_
 #include <vector>
-#include "core/types.h"   // brings in CellOffset { int dr; int dc; }
 
 class Tile {
 public:
-    using Id = int;
+	using Id = int;
 
-    // constructor
-    Tile(Id id, std::vector<CellOffset> cells);
+	Tile(Id id, std::vector<CellOffset> cells); //constructor
 
-    // getters (const so they work with const Tile&)
-    int getId() const;
-    const std::vector<CellOffset>& getCells() const;
+	int getId();
 
-    // optional: rotate the internal shape 90° clockwise (not required by Board)
-    // NOTE: we do NOT "normalize to top-left" here; we keep offsets as-is.
-    void rotate();
+	std::vector<CellOffset> getCells();
+
+	void rotate();
+
 
 private:
-    Id id;
-    std::vector<CellOffset> cells;
+	Id id;
+	std::vector<CellOffset> cells;
+
 };
+
+
+
+
+
+#endif /* SRC_CORE_TILE_H_ */
