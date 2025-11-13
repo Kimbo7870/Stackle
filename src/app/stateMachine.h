@@ -32,7 +32,7 @@ public:
 
 class StateMachine {
 public:
-    StateMachine() = default;
+    void applyPendingChanges();
 
     // Put a new state on top (e.g. open Pause over Game)
     void pushState(std::unique_ptr<IState> state);
@@ -58,8 +58,6 @@ private:
     bool shouldPop   = false;
     bool shouldChange = false;
     std::unique_ptr<IState> pendingState;
-
-    void applyPendingChanges();
 };
 
 

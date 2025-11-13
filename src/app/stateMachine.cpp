@@ -12,6 +12,7 @@
 
 #include "stateMachine.h"
 #include <utility>
+#include <iostream>
 
 
 void StateMachine::pushState(std::unique_ptr<IState> state) {
@@ -29,24 +30,27 @@ void StateMachine::changeState(std::unique_ptr<IState> state) {
 }
 
 void StateMachine::handleInput() {
+    // commented out applyPendingChanges() calls to prevent multiple calls per frame
+    // this is now handled in App::run once per frame which should be totally fine
+    // applyPendingChanges();
     if (!states.empty()) {
         states.back()->handleInput();
     }
-    applyPendingChanges();
 }
 
 void StateMachine::update(float dt) {
+    // applyPendingChanges();
     if (!states.empty()) {
         states.back()->update(dt);
     }
-    applyPendingChanges();
 }
 
 void StateMachine::render() {
+    // applyPendingChanges();
     if (!states.empty()) {
+        // states.back() gets 
         states.back()->render();
     }
-    applyPendingChanges();
 }
 
 void StateMachine::applyPendingChanges() {

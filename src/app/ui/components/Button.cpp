@@ -1,8 +1,11 @@
 #include "Button.h"
 
 namespace app::ui {
-    Button::Button(float x, float y, float width, float height, const std::string& text, std::function<void()> onClick)
-        : _rect{ x, y, width, height }, _text(text), _onClick(onClick) {}
+    Button::Button(float x, float y, float width, float height, const std::string& text, int fontSize, std::function<void()> onClick)
+        : _rect{ x, y, width, height }, 
+          _onClick(onClick),
+          _label({ x + width / 2.0f, y + height / 2.0f }, text, fontSize, WHITE, TextAlignment::CENTER)
+    { }
 
 
     void Button::update() {
@@ -26,31 +29,29 @@ namespace app::ui {
         }
     }
 
-    void Button::render() const {
+    void Button::render(const Font& font) const {
         Color bg = _wasPressed ? _pressedColor : (_isHovered ? _hoverColor : _bgColor);
+        DrawRectangleRounded(_rect, _cornerRadius, 20, bg);
+        _label.render(font);
+    }
 
-        // the 20 here is the number of segments for rounded corners, the higher the smoother
-        DrawRectangleRounded(_rect, _cornerRadius / (_rect.width < _rect.height ? _rect.width : _rect.height), 20, bg);
-        
-        Vector2 textSize = MeasureTextEx(GetFontDefault(), _text.c_str(), static_cast<float>(_fontSize), 1.0f);
+    void Button::setTextAlignment(TextAlignment alignment) {
+        _label.setTextAlignment(alignment);
 
-        // here we need to calculate the text position!
-        
-        float tx;
-        switch (_textAlignment) {
+        Vector2 newPosition;
+        newPosition.y = _rect.y + _rect.height / 2.0f;
+
+        switch (alignment) {
             case TextAlignment::LEFT:
-                tx = _rect.x + _padding;
+                newPosition.x = _rect.x + _textPadding;
                 break;
-            case TextAlignment::CENTER: 
-                tx = _rect.x + (_rect.width - textSize.x) / 2.0f;
+            case TextAlignment::CENTER:
+                newPosition.x = _rect.x + _rect.width / 2.0f;
                 break;
             case TextAlignment::RIGHT:
-                tx = _rect.x + _rect.width - textSize.x - _padding;
+                newPosition.x = _rect.x + _rect.width - _textPadding;
                 break;
         }
-
-        float ty = _rect.y + (_rect.height - textSize.y) / 2.0f;
-
-        DrawTextEx(GetFontDefault(), _text.c_str(), { tx, ty }, static_cast<float>(_fontSize), 1.0f, _textColor);
+        _label.setPosition(newPosition);
     }
 }
