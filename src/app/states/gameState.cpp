@@ -162,8 +162,7 @@ void GameState::handleInput() {
 
     // 1) Start dragging if we just clicked on a piece (tray OR placed on board)
 	if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-		// iterate from back to front so visually topmost piece gets priority
-		for (int i = static_cast<int>(pieces.size()) - 1; i >= 0; --i) {
+		for (int i = 0; i < pieces.size(); ++i) {
 			DraggablePiece& p = pieces[i];
 
 			// Per-cell hit detection, matching how we draw the piece
@@ -186,21 +185,25 @@ void GameState::handleInput() {
 			if (!hit)
 				continue;
 
+			if (activePieceIndex == -1)
+				activePieceIndex = i;
+			else if (!p.isPlaced)
+				activePieceIndex = i;
+		}
+		if (activePieceIndex != -1) {
+			DraggablePiece& p = pieces[activePieceIndex];
 			// If this piece is currently stamped on the board, remove it first
 			if (p.isPlaced) {
 				gameBoard.remove(p.tile, p.anchorPos, p.rotation);
 				currentScore -= 10;
 				p.isPlaced = false;
 			}
-
-			activePieceIndex = i;
 			p.isDragging = true;
 			p.dragOffset.x = mouse.x - p.position.x;
 			p.dragOffset.y = mouse.y - p.position.y;
 
 			// Play sound when we pick up a tile
 			playSound("src/resources/music/hitmarker.mp3");
-			break;
 		}
 	}
 
