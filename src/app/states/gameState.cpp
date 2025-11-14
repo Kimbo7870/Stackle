@@ -9,6 +9,9 @@
 #include "app/states/mainMenuState.h" // For exit button
 #include "app/audio/Sound.h"
 
+//TODO: change pickup/palce sounds from hitmarker
+//TODO: add timer label
+
 using app::ui::Label; 
 using app::ui::TextAlignment;   
 
@@ -59,7 +62,7 @@ static void computeTileBounds(const Tile& tile, int rotation,
 GameState::GameState(const LevelData& level, StateMachine& stateMachineInstance, int levelIdValue) :
 	gameBoard(level), stateMachine(stateMachineInstance), levelId(levelIdValue) {
     // Label at the top of the screen
-    levelLabelText = std::string("Level: ") + level.name;
+    levelLabelText = level.name;
 	currentScore = 0;
 
     // --- Build draggable pieces from LevelData::pieces ------------------
