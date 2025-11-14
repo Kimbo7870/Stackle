@@ -36,18 +36,18 @@ public:
     // call onExit when removing the state, so far, unused
     void onExit() override;
 
-private:
     struct DraggablePiece {
-        Tile    tile;          // logical piece (id + shape)
-        Vector2 position;      // current top-left position on screen
-        Vector2 homePosition;  // where it lives in the "tray"
-        int     rotation = 0;  // 0..3 (we keep this for later if you add rotation)
-        bool    isDragging = false;
-        bool    isPlaced   = false;
-        Vector2 dragOffset{0.0f, 0.0f}; // mouse offset inside the piece
-    };
-	static Rectangle computePieceRect(const DraggablePiece& piece, float cellSize);
+		Tile    tile;          // logical piece (id + shape)
+		Vector2 position;      // current top-left position on screen
+		Vector2 homePosition;  // where it lives in the "tray"
+		int     rotation = 0;  // 0..3
+		bool    isDragging = false;
+		bool    isPlaced   = false;
+		Vector2 dragOffset{0.0f, 0.0f}; // mouse offset inside the piece
+		Pos     anchorPos{0, 0};        // board anchor cell when placed
+	};
 
+private:
     StateMachine& stateMachine; // Reference to global StateMachine
 
     std::vector<DraggablePiece> pieces;  // all draggable pieces for this level
