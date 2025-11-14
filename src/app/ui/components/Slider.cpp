@@ -6,19 +6,17 @@
 namespace app::ui {
 
 Slider::Slider(float x, float y, float width, float height, 
-               const std::string& label, float minValue, float maxValue, float initialValue,
+               float minValue, float maxValue, float initialValue,
                std::function<void(float)> onValueChanged)
     : _trackRect{ x, y + height / 2.0f - 2.0f, width, 4.0f },
       _handleRadius(height / 2.0f),
-      _labelText(label),
       _minValue(minValue),
       _maxValue(maxValue),
       _value(initialValue),
-      _onValueChanged(onValueChanged),
-      _label({ x, y - 30.0f }, label, 20, WHITE, TextAlignment::LEFT),
-      _valueLabel({ x + width, y - 30.0f }, "", 20, WHITE, TextAlignment::RIGHT)
+      _onValueChanged(onValueChanged)
 {
-    setValue(initialValue); // Initialize value label
+    _value = fmaxf(_minValue, fminf(_maxValue, initialValue));
+    _isInitialized = true;
 }
 
 void Slider::update() {
@@ -40,35 +38,30 @@ void Slider::update() {
     }
 }
 
-void Slider::render(const Font& font) const {
-    _label.render(font);
-    _valueLabel.render(font);
-    
+void Slider::render() const {
     DrawRectangleRounded(_trackRect, 1.0f, 20, _trackColor);
     
     float fillWidth = _trackRect.width * getPercentage();
     Rectangle fillRect = { _trackRect.x, _trackRect.y, fillWidth, _trackRect.height };
     DrawRectangleRounded(fillRect, 1.0f, 20, _fillColor);
-    
-    // Render handle
+
     Vector2 handlePos = getHandlePosition();
     Color handleColor = _isDragging ? _handleHoverColor : _handleColor;
     DrawCircleV(handlePos, _handleRadius, handleColor);
 }
 
 void Slider::setValue(float value) {
-    // Clamp value to range
     _value = fmaxf(_minValue, fminf(_maxValue, value));
     
-    // Update value label
-    std::ostringstream oss;
-    oss << std::fixed << std::setprecision(0) << (_value * 100.0f) << "%";
-    _valueLabel.setText(oss.str());
-    
-    // Trigger callback
-    if (_onValueChanged) {
+    if (_isInitialized && _onValueChanged) {
         _onValueChanged(_value);
     }
+}
+
+std::string Slider::getValueText() const {
+    std::ostringstream oss;
+    oss << std::fixed << std::setprecision(0) << (_value * 100.0f) << "%";
+    return oss.str();
 }
 
 void Slider::setOnValueChanged(std::function<void(float)> callback) {

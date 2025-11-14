@@ -1,6 +1,4 @@
 #include "app.h"
-#include "states/mainMenuState.h"
-#include <algorithm>
 
 static const int currentMonitor = GetCurrentMonitor();
 static const int screenWidth = GetMonitorWidth(currentMonitor);
@@ -48,6 +46,7 @@ void App::run() {
         
 		// load the next bit of the BGM file
 		UpdateMusicStream(backgroundMusic);
+        SetMusicVolume(backgroundMusic, optionsState::musicVolume);
 
         // delta time
         const auto now = clock::now();

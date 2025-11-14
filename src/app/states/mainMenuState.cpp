@@ -2,7 +2,7 @@
 #include "../stateMachine.h"
 #include "../ui/components/Button.h"
 #include <iostream>
-#include "../ui/components/Sound.h"
+#include "../audio/Sound.h"
 
 #include "core/level.h" 
 #include "gameState.h"
@@ -32,7 +32,7 @@ mainMenuState::mainMenuState(StateMachine& sm) :
     optionsButton(  // <-- Add this button
         (GetScreenWidth() - 400) / 2.0f,
         GetScreenHeight() / 2.0f + 120,
-        400, 80, "OPTIONS", 40, [this] () {
+        400, 80, "SETTINGS", 40, [this] () {
             stateMachine.pushState(std::make_unique<optionsState>(stateMachine));
         }
     ),
