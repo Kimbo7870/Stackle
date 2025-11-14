@@ -1,3 +1,4 @@
+#include "Sound.h"
 #include "raylib.h"
 
 void playSound(const char* soundFile) {

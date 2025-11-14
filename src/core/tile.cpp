@@ -1,7 +1,8 @@
 #include "core/tile.h"
+#include <utility> // for std::move
 
-Tile::Tile(Id id_, std::vector<CellOffset> cells_)
-    : id(id_), cells(std::move(cells_)) {}
+Tile::Tile(Id idParam, std::vector<CellOffset> cellsParam) :
+	id(idParam), cells(std::move(cellsParam)) {}
 
 int Tile::getId() const {
     return id;
@@ -9,13 +10,4 @@ int Tile::getId() const {
 
 const std::vector<CellOffset>& Tile::getCells() const {
     return cells;
-}
-
-// 90° clockwise in-place: (dr, dc) -> (-dc, dr)
-// (Purely optional utility; Board does rotation itself when placing.)
-void Tile::rotate() {
-    for (auto& v : cells) {
-        CellOffset n{ -v.dc, v.dr };
-        v = n;
-    }
 }

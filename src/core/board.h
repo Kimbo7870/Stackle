@@ -46,7 +46,6 @@
  */
 
 #pragma once
-
 #include <vector>
 #include <cstdint>
 
@@ -55,8 +54,7 @@
 // CellOffset = { int dr; int dc; }       -> offset from anchor
 #include "core/types.h"
 #include "core/tile.h"
-#include "core/level.h" // LevelData tells us dimensions + which cells are playable (mask) + available piece defs.
-
+#include "core/level.h" // For LevelData constructor
 
 class Board {
 public:

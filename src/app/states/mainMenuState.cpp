@@ -1,7 +1,6 @@
 #include "mainMenuState.h"
 #include "../stateMachine.h"
 #include "../ui/components/Button.h"
-#include <iostream>
 #include "../audio/Sound.h"
 
 #include "core/level.h" 
@@ -13,11 +12,10 @@ mainMenuState::mainMenuState(StateMachine& sm) :
         (GetScreenWidth() - 400) / 2.0f,
         GetScreenHeight() / 2.0f - 80,
         400, 80, "PLAY", 40, [this] () {
-            std::cout << "Play button" << std::endl;
             // On click, change to GameState (placeholder level data for now)
             // You would replace LevelData{} with actual level selection logic
             // stateMachine.changeState...
-            LevelData level = LevelLoader::fromFile("src/levels/exampleLevel.json");
+            const LevelData level = LevelLoader::fromFile("src/levels/exampleLevel.json");
             stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, 1));
         }
     ),

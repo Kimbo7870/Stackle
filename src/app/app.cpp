@@ -1,4 +1,5 @@
 #include "app.h"
+#include "raylib.h"
 
 static const int currentMonitor = GetCurrentMonitor();
 static const int screenWidth = GetMonitorWidth(currentMonitor);
@@ -18,7 +19,9 @@ void App::run() {
     SetTargetFPS(60);
 
 	const auto backgroundMusic = LoadMusicStream("src/resources/music/Candy Crush Soda Saga Music Extended HQ OST.mp3");
-	PlayMusicStream(backgroundMusic);
+	if (backgroundMusic.stream.buffer != nullptr) {
+	    PlayMusicStream(backgroundMusic);
+    }
 
     /*
         !!! We are using raylib for rendering and input handling, so refer to its documentation as needed. !!!
@@ -45,12 +48,15 @@ void App::run() {
         processSystemEvents();
         
 		// load the next bit of the BGM file
-		UpdateMusicStream(backgroundMusic);
-        SetMusicVolume(backgroundMusic, optionsState::musicVolume);
+		if (backgroundMusic.stream.buffer != nullptr) {
+		    UpdateMusicStream(backgroundMusic);
+            SetMusicVolume(backgroundMusic, optionsState::musicVolume);
+        }
 
-        // delta time
+        // Calculate delta time
         const auto now = clock::now();
-        const auto dt = std::min(
+        // Clamp max dt to 0.1s to avoid large steps
+        const float dt = std::min(
 			std::chrono::duration<float>(now - lastFrameTime).count(),
 			0.1f
 		);
@@ -66,6 +72,9 @@ void App::run() {
         render();
     }
 
+    if (backgroundMusic.stream.buffer != nullptr) {
+        UnloadMusicStream(backgroundMusic);
+    }
     CloseAudioDevice();
     CloseWindow();
 }
@@ -85,6 +94,7 @@ void App::update(const float dt) {
 
 void App::render() {
     BeginDrawing();
+    ClearBackground(BLACK);
     stateMachine.render();
     EndDrawing();
 }

@@ -1,14 +1,12 @@
 /*
- * board.h
+ * saveData.h
  *
- *  Created on: Oct 20, 2025
- *      Author: jyeun
- *
- *      Save data tyoes
+ * Defines the struct for persisting game progress.
  */
 
-#ifndef SRC_CORE_BOARD_H_
-#define SRC_CORE_BOARD_H_
+#pragma once
+#include <vector>
+#include <string>
 
 struct SaveData {
     int highestLevelUnlocked = 1;      // player can play 1..highestLevelUnlocked
@@ -17,6 +15,3 @@ struct SaveData {
     std::vector<int> levelStars;       // index = level-1, value = 0..3 stars
     std::string playerName;            
 };
-
-
-#endif /* SRC_CORE_TILE_H_ */
