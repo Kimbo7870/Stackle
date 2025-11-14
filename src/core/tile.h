@@ -22,10 +22,6 @@ public:
     int getId() const;
     const std::vector<CellOffset>& getCells() const;
 
-    // optional: rotate the internal shape 90° clockwise (not required by Board)
-    // NOTE: we do NOT "normalize to top-left" here; we keep offsets as-is.
-    void rotate();
-
 private:
     Id id;
     std::vector<CellOffset> cells;

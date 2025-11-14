@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <memory> // for std::make_unique
 #include <string>
+#include <limits>
 
 #include "core/level.h"
 #include "app/states/mainMenuState.h" // so we can go back to main menu or wherever
@@ -13,9 +14,87 @@ using app::ui::TextAlignment;
 #include "third_party/nlohmann/json.hpp"
 using nlohmann::json;
 
+static CellOffset rotateOffset(CellOffset v, int rotation) {
+    int r = ((rotation % 4) + 4) % 4; // normalize  ...,-1,0,1,2,3,... -> 0..3
+    switch (r) {
+        case 0: return v;                    // 0°
+        case 1: return { -v.dc,  v.dr };     // 90°
+        case 2: return { -v.dr, -v.dc };     // 180°
+        case 3: return {  v.dc, -v.dr };     // 270°
+    }
+    return v; // should never get here, but keeps compiler happy
+}
+
+// Compute the bounding box (min/max dr/dc) of a tile after rotation.
+static void computeTileBounds(const Tile& tile, int rotation,
+    int& minR, int& maxR,
+    int& minC, int& maxC) {
+    minR = minC =  std::numeric_limits<int>::max();
+    maxR = maxC = std::numeric_limits<int>::min();
+
+    for (auto off : tile.getCells()) {
+        auto roff = rotateOffset(off, rotation);
+        minR = std::min(minR, roff.dr);
+        maxR = std::max(maxR, roff.dr);
+        minC = std::min(minC, roff.dc);
+        maxC = std::max(maxC, roff.dc);
+    }
+}
+
+// A simple rectangle that contains the whole piece on screen.
+Rectangle GameState::computePieceRect(const GameState::DraggablePiece& piece, float cellSize) {
+    int minR, maxR, minC, maxC;
+    computeTileBounds(piece.tile, piece.rotation, minR, maxR, minC, maxC);
+    const float w = static_cast<float>(maxC - minC + 1) * cellSize;
+    const float h = static_cast<float>(maxR - minR + 1) * cellSize;
+    return Rectangle{ piece.position.x, piece.position.y, w, h };
+}
+
 // GameState constructor containing reference to the State Machine and the actual Game Board
-GameState::GameState(const LevelData& level, StateMachine& stateMachineInstance, int levelIdValue): stateMachine(stateMachineInstance),gameBoard(level),levelId(levelIdValue) {
-    levelLabelText = std::string("Level: ") + level.name; // text for name of curr level (ex: Level: level_01")
+GameState::GameState(const LevelData& level,
+                     StateMachine& stateMachineInstance,
+                     int levelIdValue)
+    : stateMachine(stateMachineInstance),
+      gameBoard(level),
+      levelId(levelIdValue)
+{
+    // Label at the top of the screen
+    levelLabelText = std::string("Level: ") + level.name;
+
+    // --- Build draggable pieces from LevelData::pieces ------------------
+
+    const float screenW = static_cast<float>(GetScreenWidth());
+    const float screenH = static_cast<float>(GetScreenHeight());
+
+    const int rows = gameBoard.rows();
+    const int cols = gameBoard.cols();
+
+    // Same sizing logic as in render()
+    constexpr float margin = 160.0f;
+    const float maxBoardW = screenW - 2.0f * margin;
+    const float maxBoardH = screenH - 2.0f * margin;
+    const float cellSize  = std::min(maxBoardW / static_cast<float>(cols),
+                                     maxBoardH / static_cast<float>(rows));
+
+    // Lay the pieces out in a horizontal "tray" near the bottom
+    float nextX = margin;
+    const float y = screenH - cellSize * 2.0f; // baseline for pieces
+
+    for (const auto& def : level.pieces) {
+        for (int copy = 0; copy < def.count; ++copy) {
+			const DraggablePiece piece{
+				{ def.id, def.cells },
+				{ nextX, y },
+				piece.position,
+				0,
+				false,
+				false,
+				{ 0.0f, 0.0f }
+			};
+            pieces.push_back(piece);
+            nextX += cellSize * 4.0f;
+        }
+    }
 }
 
 // Run when GameState becomes active (example stuff it might do: reset score/timers)
@@ -24,44 +103,130 @@ void GameState::onEnter(){
 }
 
 // Called once every frame to handle player input (probably where the drag and drop logic goes)
-void GameState::handleInput(){
-    // Screen dimensions (used for both x button and temp button)
+void GameState::handleInput() {
+    // Screen dimensions (used for both x button and tile logic)
     const float screenW = static_cast<float>(GetScreenWidth());
     const float screenH = static_cast<float>(GetScreenHeight());
 
     // exit button (top right square X button)
     constexpr float buttonSize = 32.0f;
-    constexpr float padding = 20.0f;
+    constexpr float padding    = 20.0f;
 
     Rectangle exitRect{
-		screenW - padding - buttonSize, //X start (from left)
-		padding, //Y start (from top)
-		buttonSize, //width
-		buttonSize //height
-	};
+        screenW - padding - buttonSize, // X start (from left)
+        padding,                        // Y start (from top)
+        buttonSize,                     // width
+        buttonSize                      // height
+    };
 
     //// Start logic for x button at top right of screen ////
-    const Vector2 mouse = GetMousePosition(); // mouse - mouse position holder var
-    exitHovered = CheckCollisionPointRec(mouse, exitRect); // exitHovered - boolean if mouse is over x button
-    // mouse over x button and pressed - so mark button as currently active
-    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && exitHovered)
-		exitPressed = true;
+    const Vector2 mouse = GetMousePosition();
+    exitHovered = CheckCollisionPointRec(mouse, exitRect);
 
-    // exitPressed means x button was clicked and exitHovered here means mouse released, so change user state
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && exitHovered)
+        exitPressed = true;
+
     if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON)) {
         if (exitPressed && exitHovered) {
             stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
-            return;
+            return; // don't do drag/drop logic if we just left the state
         }
         exitPressed = false;
     }
 
-    // if mouse isn't held down, clear the pressed variable (for when hover x button, left click, but drag mouse away, so you don't want to change state)
     if (!IsMouseButtonDown(MOUSE_LEFT_BUTTON))
-		exitPressed = false; 
+        exitPressed = false;
     //// End logic for x button at top right of screen ////
-	
-	
+
+    // --- Drag & drop for pieces ----------------------------------------
+
+    const int rows = gameBoard.rows();
+    const int cols = gameBoard.cols();
+    if (rows <= 0 || cols <= 0) return;
+
+    constexpr float boardMargin = 160.0f;
+    const float maxBoardW = screenW - 2.0f * boardMargin;
+    const float maxBoardH = screenH - 2.0f * boardMargin;
+    const float cellSize  = std::min(maxBoardW / static_cast<float>(cols),
+                                     maxBoardH / static_cast<float>(rows));
+
+    const float boardPixelW = cellSize * static_cast<float>(cols);
+    const float boardPixelH = cellSize * static_cast<float>(rows);
+    const float originX     = (screenW - boardPixelW) * 0.5f;
+    const float originY     = (screenH - boardPixelH) * 0.5f;
+
+    // 1) Start dragging if we just clicked on a piece in the tray
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+        for (int i = static_cast<int>(pieces.size()) - 1; i >= 0; --i) {
+            DraggablePiece& p = pieces[i];
+            if (p.isPlaced) continue; // already on the board, ignore
+
+            Rectangle r = computePieceRect(p, cellSize);
+            if (CheckCollisionPointRec(mouse, r)) {
+                activePieceIndex = i;
+                p.isDragging = true;
+                p.dragOffset.x = mouse.x - p.position.x;
+                p.dragOffset.y = mouse.y - p.position.y;
+                break;
+            }
+        }
+    }
+
+    // 2) While mouse is held down, move the active piece with the mouse
+    if (IsMouseButtonDown(MOUSE_LEFT_BUTTON) && activePieceIndex >= 0) {
+        DraggablePiece& p = pieces[activePieceIndex];
+        if (p.isDragging) {
+            p.position.x = mouse.x - p.dragOffset.x;
+            p.position.y = mouse.y - p.dragOffset.y;
+        }
+    }
+    if (activePieceIndex >= 0) {
+        DraggablePiece& p = pieces[activePieceIndex];
+        if (p.isDragging && IsKeyPressed(KEY_R))
+            p.rotation = (p.rotation + 1) % 4; // Rotate 90° clockwise
+    }
+
+    // 3) On mouse release, attempt to drop onto the board
+    if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON) && activePieceIndex >= 0) {
+        DraggablePiece& p = pieces[activePieceIndex];
+
+        if (p.isDragging) {
+            p.isDragging = false;
+
+            // Compute bounds for the rotated piece
+            int minR, maxR, minC, maxC;
+            computeTileBounds(p.tile, p.rotation, minR, maxR, minC, maxC);
+
+            // Anchor is the cell in the tile whose offset is (0,0).
+            // After rotation, (0,0) stays (0,0), so it's at ( -minC, -minR ) in our local grid.
+            const float anchorX = p.position.x + static_cast<float>(-minC) * cellSize;
+            const float anchorY = p.position.y + static_cast<float>(-minR) * cellSize;
+            const float anchorCenterX = anchorX + cellSize * 0.5f;
+            const float anchorCenterY = anchorY + cellSize * 0.5f;
+
+            const int boardCol = static_cast<int>((anchorCenterX - originX) / cellSize);
+            const int boardRow = static_cast<int>((anchorCenterY - originY) / cellSize);
+            Pos anchorPos{ boardRow, boardCol };
+
+            bool placed = false;
+
+            if (gameBoard.inBounds(anchorPos) &&
+                gameBoard.canPlace(p.tile, anchorPos, p.rotation)) {
+
+                // Stamp the tile id onto the board grid
+                gameBoard.place(p.tile, anchorPos, p.rotation, p.tile.getId());
+                p.isPlaced = true;
+                placed = true;
+            }
+
+            // If we couldn't place it, snap back to its original tray position
+            if (!placed) {
+                p.position = p.homePosition;
+            }
+        }
+
+        activePieceIndex = -1;
+    }
 }
 
 // Useful for time-based logic (example stuff: timers)
@@ -215,11 +380,31 @@ void GameState::render() {
     }
 
     // P13: After all cells are drawn, draw a border around the entire board rectangle in black
-    Rectangle boardRect{ originX, originY, boardPixelW, boardPixelH};
+    Rectangle boardRect{ originX, originY, boardPixelW, boardPixelH };
     DrawRectangleLinesEx(boardRect, 4.0f, boardBorderColor);
 
-    // P14: Label to be clear what stage in development we're at
-    DrawText("Temporary placeholder Game Screen (need to adjust color/styling/sizing and implement drag and drop/buttons/other functionality (tiles, score, timer, etc))", 40, GetScreenHeight() - 50, 18, WHITE);
+    // P14: Draw the draggable pieces from the level (tray + dragged)
+    for (const DraggablePiece& piece : pieces) {
+        if (piece.isPlaced) continue; // once placed, we only draw it via the board cells
+
+        int minR, maxR, minC, maxC;
+        computeTileBounds(piece.tile, piece.rotation, minR, maxR, minC, maxC);
+
+        for (auto off : piece.tile.getCells()) {
+            auto roff = rotateOffset(off, piece.rotation);
+
+            const float x = piece.position.x +
+                            static_cast<float>(roff.dc - minC) * cellSize;
+            const float y = piece.position.y +
+                            static_cast<float>(roff.dr - minR) * cellSize;
+
+            const Rectangle cellRect{ x, y, cellSize, cellSize };
+
+            // Reuse the same colors as the board's filled + grid colors
+            DrawRectangleRec(cellRect, filledCellColor);
+            DrawRectangleLinesEx(cellRect, 2.0f, gridLineColor);
+        }
+    }
 }
 
 // Called when leaving the game state (example stuff: unload dynamic data)

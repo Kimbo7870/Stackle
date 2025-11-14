@@ -1,5 +1,4 @@
 #include "optionsState.h"
-#include <iostream>
 
 // I (jan) will be finishing this implementation
 // For now, this is a basic options menu with volume control and a back button
