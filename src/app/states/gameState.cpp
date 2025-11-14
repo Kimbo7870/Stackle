@@ -26,19 +26,26 @@ void GameState::onEnter(){
 // Called once every frame to handle player input (probably where the drag and drop logic goes)
 void GameState::handleInput(){
     // Screen dimensions (used for both x button and temp button)
-    float screenW = static_cast<float>(GetScreenWidth());
-    float screenH = static_cast<float>(GetScreenHeight());
+    const float screenW = static_cast<float>(GetScreenWidth());
+    const float screenH = static_cast<float>(GetScreenHeight());
 
     // exit button (top right square X button)
-    float buttonSize = 32.0f;
-    float padding = 20.0f;
+    constexpr float buttonSize = 32.0f;
+    constexpr float padding = 20.0f;
 
-    Rectangle exitRect{screenW - padding - buttonSize, padding,buttonSize,buttonSize};
+    Rectangle exitRect{
+		screenW - padding - buttonSize, //X start (from left)
+		padding, //Y start (from top)
+		buttonSize, //width
+		buttonSize //height
+	};
 
     //// Start logic for x button at top right of screen ////
-    Vector2 mouse = GetMousePosition(); // mouse - mouse position holder var
+    const Vector2 mouse = GetMousePosition(); // mouse - mouse position holder var
     exitHovered = CheckCollisionPointRec(mouse, exitRect); // exitHovered - boolean if mouse is over x button
-    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && exitHovered) { exitPressed = true;} // mouse over x button and pressed - so mark button as currently active
+    // mouse over x button and pressed - so mark button as currently active
+    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && exitHovered)
+		exitPressed = true;
 
     // exitPressed means x button was clicked and exitHovered here means mouse released, so change user state
     if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON)) {
@@ -49,14 +56,12 @@ void GameState::handleInput(){
         exitPressed = false;
     }
 
-    if (!IsMouseButtonDown(MOUSE_LEFT_BUTTON)) { exitPressed = false;} // if mouse isn't held down, clear the pressed variable (for when hover x button, left click, but drag mouse away, so you don't want to change state)
+    // if mouse isn't held down, clear the pressed variable (for when hover x button, left click, but drag mouse away, so you don't want to change state)
+    if (!IsMouseButtonDown(MOUSE_LEFT_BUTTON))
+		exitPressed = false; 
     //// End logic for x button at top right of screen ////
-
-
-
-
-
-    // [[DROP AND DROP TILE logic maybe/perhaps goes here]] for later~ NOT IMPLEMENTED YET
+	
+	
 }
 
 // Useful for time-based logic (example stuff: timers)
@@ -77,13 +82,13 @@ void GameState::render() {
     // Currently, this ONLY just draws the board and any in-game UI.
 
     // P1: background gradient
-    Color topBg    = { 150, 200, 255, 255 }; // top of screen - medium light blue
-    Color bottomBg = {  90, 140, 220, 255 }; // bottom of screen - darker blue
+    const Color topBg    = { 150, 200, 255, 255 }; // top of screen - medium light blue
+    const Color bottomBg = {  90, 140, 220, 255 }; // bottom of screen - darker blue
     DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), topBg, bottomBg);
 
     // P2: Get board dimensions (info set in the level data JSON files)
-    int rows = gameBoard.rows();
-    int cols = gameBoard.cols();
+    const int rows = gameBoard.rows();
+    const int cols = gameBoard.cols();
 
     // Check for invalid neg vals
     if (rows <= 0 || cols <= 0) {
@@ -97,13 +102,13 @@ void GameState::render() {
     const float screenH = static_cast<float>(GetScreenHeight());
 
     // P4: Draw HUD text (level label + score) using our shared Label UI component
-    int hudFontSize = 48;
+    constexpr int hudFontSize = 48;
 
-    Font uiFont = hudFont;
+    const Font uiFont = hudFont;
 
     {
-        Vector2 levelLabelPos{ 80.0f, 40.0f };
-        Label levelLabel(
+        const Vector2 levelLabelPos{ 80.0f, 40.0f };
+        const Label levelLabel(
             levelLabelPos,
             levelLabelText,
             hudFontSize,
@@ -113,13 +118,10 @@ void GameState::render() {
         levelLabel.render(uiFont);
     }
 
-    // Score label: for now, just hard-code "Score: 0" and center it at the top of the screen.
     {
-        std::string scoreText = "Score: 0"; // TODO: replace 0 with actual score variable once implemented
-
-
-        Vector2 scoreLabelPos{ screenW * 0.5f, 40.0f };
-        Label scoreLabel(
+        const std::string scoreText = "Score: 0"; // TODO: replace 0 with actual score variable once implemented
+        const Vector2 scoreLabelPos{ screenW * 0.5f, 40.0f };
+        const Label scoreLabel(
             scoreLabelPos,
             scoreText,
             hudFontSize,
@@ -130,34 +132,35 @@ void GameState::render() {
     }
 
     // P6: X button, top right (for now, goes back to main menu)
-    float buttonSize = 32.0f;
-    float padding = 20.0f;
-    Rectangle exitRect{screenW - padding - buttonSize,padding,buttonSize,buttonSize};
+    constexpr float buttonSize = 32.0f;
+    constexpr float padding = 20.0f;
+    const Rectangle exitRect{
+		screenW - padding - buttonSize,
+		padding,
+		buttonSize,
+		buttonSize
+	};
 
     // X button coloring
-    Color exitColorNormal  = WHITE;
-    Color exitColorHover   = { 200, 200, 200, 255 }; // Hover - Gray
-    Color exitColorPressed = {  80,  80,  80, 255 }; // Active - Black
-    Color exitColor = exitColorNormal;
-    if (exitPressed) {
-        exitColor = exitColorPressed;
-    } else if (exitHovered) {
-        exitColor = exitColorHover;
-    }
-
+    const Color exitColorNormal  = WHITE;
+    const Color exitColorHover   = { 200, 200, 200, 255 }; // Hover - Gray
+    const Color exitColorPressed = {  80,  80,  80, 255 }; // Active - Black
+    const Color exitColor = exitPressed ? exitColorPressed :
+		exitHovered ? exitColorHover : exitColorNormal;
+    
     DrawRectangleLinesEx(exitRect, 2.0f, exitColor);  // Draw X button
 
     // Draw the "X" inside the square using two diagonal lines
-    float inset = 6.0f;
-    Vector2 a1{ exitRect.x + inset,                 exitRect.y + inset };
-    Vector2 a2{ exitRect.x + exitRect.width - inset, exitRect.y + exitRect.height - inset };
-    Vector2 b1{ exitRect.x + inset,                 exitRect.y + exitRect.height - inset };
-    Vector2 b2{ exitRect.x + exitRect.width - inset, exitRect.y + inset };
+    constexpr float inset = 6.0f;
+    const Vector2 a1{ exitRect.x + inset,                 exitRect.y + inset };
+    const Vector2 a2{ exitRect.x + exitRect.width - inset, exitRect.y + exitRect.height - inset };
+    const Vector2 b1{ exitRect.x + inset,                 exitRect.y + exitRect.height - inset };
+    const Vector2 b2{ exitRect.x + exitRect.width - inset, exitRect.y + inset };
     DrawLineEx(a1, a2, 2.0f, exitColor); /////// draw X first diagonal
     DrawLineEx(b1, b2, 2.0f, exitColor); /////// draw second X diagonal with hover/pressed color
 
     // P7: Set margins to board so like its not stuck to game window border (adjust as needed when adding tiles)
-    const float margin = 160.0f;
+    constexpr float margin = 160.0f;
 
     const float maxBoardW = screenW  - 2.0f * margin;
     const float maxBoardH = screenH - 2.0f * margin;
@@ -174,38 +177,36 @@ void GameState::render() {
     const float originY = (screenH - boardPixelH) * 0.5f; // top-left y
 
     // P11: Colors (temporary for now)
-    Color voidCellColor     = {  60,  60,  60, 255 }; // non-playable cells (mask == 0) - dark gray (like a crossword)
-    Color playableCellColor = { 255, 255, 255, 255 }; // empty playable cells - white
-    Color filledCellColor   = { 255, 120, 180, 255 }; // cells with a piece id - pink so it stands out
-    Color gridLineColor     = { 160, 160, 160, 255 }; // outlines between cells - gray
-    Color boardBorderColor  = { 0, 0, 0, 255 }; // Separate color for the outer board border (pure black)
+    const Color voidCellColor     = {  60,  60,  60, 255 }; // non-playable cells (mask == 0) - dark gray (like a crossword)
+    const Color playableCellColor = { 255, 255, 255, 255 }; // empty playable cells - white
+    const Color filledCellColor   = { 255, 120, 180, 255 }; // cells with a piece id - pink so it stands out
+    const Color gridLineColor     = { 160, 160, 160, 255 }; // outlines between cells - gray
+    const Color boardBorderColor  = { 0, 0, 0, 255 }; // Separate color for the outer board border (pure black)
 
     // P12: Draw each cell.
 
     //// Mask/grid logic written in board.cpp
-
     for (int r = 0; r < rows; ++r) {
         for (int c = 0; c < cols; ++c) {
-
-            Pos p{ r, c };
-
-            Rectangle cellRect{
+            const Rectangle cellRect{
                 originX + static_cast<float>(c) * cellSize,
                 originY + static_cast<float>(r) * cellSize,
                 cellSize,
                 cellSize
             };
 
+            // mask == 0: "hole" / void cell.
+            const Pos p{ r, c };
             if (!gameBoard.isPlayable(p)) {
-                // mask == 0: "hole" / void cell.
                 DrawRectangleRec(cellRect, voidCellColor);
-            } else {
-                // mask == 1: playable.
+            } else { // mask == 1: playable.
                 DrawRectangleRec(cellRect, playableCellColor);
 
-                int cellValue = gameBoard.cell(p); // -1 empty, >=0 = piece id
+                const int cellValue = gameBoard.cell(p); // -1 empty, >=0 = piece id
 
-                if (cellValue != -1) { DrawRectangleRec(cellRect, filledCellColor);} // TEMPORARILY just color filled cells differently.
+                // TEMPORARILY just color filled cells differently.
+                if (cellValue != -1)
+					DrawRectangleRec(cellRect, filledCellColor);
             }
 
             // Outline every cell so the grid is visible.
