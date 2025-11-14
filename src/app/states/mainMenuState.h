@@ -6,14 +6,13 @@
  *
  *      Menu that opens on game launch, contains exit button, level select button, stats button and options button. Displays title
  */
-#include "../stateMachine.h"
+
+#pragma once
 #include "raylib.h"
+#include "../stateMachine.h"
 #include "../ui/components/Button.h"
 #include "../ui/components/Label.h"
 #include "optionsState.h"
-
-#ifndef SRC_APP_STATES_MAINMENUSTATE_H_
-#define SRC_APP_STATES_MAINMENUSTATE_H_
 
 class mainMenuState : public IState {
 public:
@@ -43,7 +42,3 @@ private:
 
     Font titleFont;
 };
-
-
-
-#endif /* SRC_APP_STATES_MAINMENUSTATE_H_ */
