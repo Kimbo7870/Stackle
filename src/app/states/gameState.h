@@ -54,6 +54,7 @@ private:
     int activePieceIndex = -1;           // index into pieces, or -1 = none selected
 										 //
     Board gameBoard; // live board the player fills
+	int currentScore;
 
     std::string levelLabelText; // from the JSON file, level name, stored here
 

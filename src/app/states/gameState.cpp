@@ -68,6 +68,7 @@ GameState::GameState(const LevelData& level,
 {
     // Label at the top of the screen
     levelLabelText = std::string("Level: ") + level.name;
+	currentScore = 0;
 
     // --- Build draggable pieces from LevelData::pieces ------------------
 
@@ -198,6 +199,7 @@ void GameState::handleInput() {
 			// If this piece is currently stamped on the board, remove it first
 			if (p.isPlaced) {
 				gameBoard.remove(p.tile, p.anchorPos, p.rotation);
+				currentScore -= 10;
 				p.isPlaced = false;
 			}
 
@@ -266,6 +268,7 @@ void GameState::handleInput() {
 
 			// Play sound only when we successfully drop the tile into place
 			playSound("src/resources/music/hitmarker.mp3");
+			currentScore += 10;
 
 			// WIN CONDITION: if every playable cell is filled, go back to main menu
 			if (gameBoard.isSolved()) {
@@ -331,7 +334,7 @@ void GameState::render() {
     }
 
     {
-        const std::string scoreText = "Score: 0"; // TODO: replace 0 with actual score variable once implemented
+        const std::string scoreText = "Score: " + std::to_string(currentScore);
         const Vector2 scoreLabelPos{ screenW * 0.5f, 40.0f };
         const Label scoreLabel(
             scoreLabelPos,
