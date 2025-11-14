@@ -7,6 +7,7 @@
 
 #include "core/level.h"
 #include "app/states/mainMenuState.h" // so we can go back to main menu or wherever
+#include "../audio/Sound.h"
 
 using app::ui::Label; 
 using app::ui::TextAlignment;   
@@ -100,8 +101,8 @@ GameState::GameState(const LevelData& level,
 				{ 0, 0 }
 			};
             pieces.push_back(piece);
-            nextX += cellSize * 2.0f;
-			nextY -= cellSize * 1.0f;
+            nextX += cellSize * 2.5f;
+			nextY -= cellSize * 1.5f;
         }
     }
 }
@@ -166,11 +167,32 @@ void GameState::handleInput() {
 
     // 1) Start dragging if we just clicked on a piece (tray OR placed on board)
 	if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+		// iterate from back to front so visually topmost piece gets priority
 		for (int i = static_cast<int>(pieces.size()) - 1; i >= 0; --i) {
 			DraggablePiece& p = pieces[i];
 
-			//Rectangle r = computePieceRect(p, cellSize);
-			if (!CheckCollisionPointRec(mouse, r))
+			// Per-cell hit detection, matching how we draw the piece
+			int minR, maxR, minC, maxC;
+			computeTileBounds(p.tile, p.rotation, minR, maxR, minC, maxC);
+
+			bool hit = false;
+			for (auto off : p.tile.getCells()) {
+				auto roff = rotateOffset(off, p.rotation);
+
+				const float x = p.position.x +
+					static_cast<float>(roff.dc - minC) * cellSize;
+				const float y = p.position.y +
+					static_cast<float>(roff.dr - minR) * cellSize;
+
+				Rectangle cellRect{ x, y, cellSize, cellSize };
+
+				if (CheckCollisionPointRec(mouse, cellRect)) {
+					hit = true;
+					break;
+				}
+			}
+
+			if (!hit)
 				continue;
 
 			// If this piece is currently stamped on the board, remove it first
@@ -183,6 +205,10 @@ void GameState::handleInput() {
 			p.isDragging = true;
 			p.dragOffset.x = mouse.x - p.position.x;
 			p.dragOffset.y = mouse.y - p.position.y;
+
+			// Play sound when we pick up a tile
+			playSound("src/resources/music/hitmarker.mp3");
+
 			break;
 		}
 	}
@@ -202,58 +228,52 @@ void GameState::handleInput() {
     }
 
     // 3) On mouse release, attempt to drop onto the board
-    if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON) && activePieceIndex >= 0) {
-        DraggablePiece& p = pieces[activePieceIndex];
+	if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON) && activePieceIndex >= 0) {
+		DraggablePiece& p = pieces[activePieceIndex];
 
-        if (p.isDragging) {
-            p.isDragging = false;
+		if (!p.isDragging)
+			return;
+		p.isDragging = false;
 
-            // Compute bounds for the rotated piece
-			int minR, maxR, minC, maxC;
-			computeTileBounds(p.tile, p.rotation, minR, maxR, minC, maxC);
+		// Compute bounds for the rotated piece
+		int minR, maxR, minC, maxC;
+		computeTileBounds(p.tile, p.rotation, minR, maxR, minC, maxC);
 
-			// Anchor is the cell in the tile whose offset is (0,0).
-			// After rotation, (0,0) stays (0,0), so it's at ( -minC, -minR ) in our local grid.
-			const float anchorX = p.position.x + static_cast<float>(-minC) * cellSize;
-			const float anchorY = p.position.y + static_cast<float>(-minR) * cellSize;
-			const float anchorCenterX = anchorX + cellSize * 0.5f;
-			const float anchorCenterY = anchorY + cellSize * 0.5f;
+		// Anchor is the cell in the tile whose offset is (0,0).
+		// After rotation, (0,0) stays (0,0), so it's at ( -minC, -minR ) in our local grid.
+		const float anchorX = p.position.x + static_cast<float>(-minC) * cellSize;
+		const float anchorY = p.position.y + static_cast<float>(-minR) * cellSize;
+		const float anchorCenterX = anchorX + cellSize * 0.5f;
+		const float anchorCenterY = anchorY + cellSize * 0.5f;
 
-			const int boardCol = static_cast<int>((anchorCenterX - originX) / cellSize);
-			const int boardRow = static_cast<int>((anchorCenterY - originY) / cellSize);
-			Pos anchorPos{ boardRow, boardCol };
+		const int boardCol = static_cast<int>((anchorCenterX - originX) / cellSize);
+		const int boardRow = static_cast<int>((anchorCenterY - originY) / cellSize);
+		Pos anchorPos{ boardRow, boardCol };
 
-			bool placed = false;
+		const bool anchorInside = gameBoard.inBounds(anchorPos);
+		bool placed = false;
 
-			if (gameBoard.inBounds(anchorPos) &&
-				gameBoard.canPlace(p.tile, anchorPos, p.rotation)) {
+		if (anchorInside && gameBoard.canPlace(p.tile, anchorPos, p.rotation)) {
+			// Stamp the tile id onto the board grid
+			gameBoard.place(p.tile, anchorPos, p.rotation, p.tile.getId());
+			p.isPlaced  = true;
+			p.anchorPos = anchorPos;
+			placed      = true;
 
-				// Stamp the tile id onto the board grid
-				gameBoard.place(p.tile, anchorPos, p.rotation, p.tile.getId());
-				p.isPlaced  = true;
-				p.anchorPos = anchorPos;
-				placed      = true;
+			// Snap the piece visually to the board grid
+			p.position.x = originX + static_cast<float>(anchorPos.c + minC) * cellSize;
+			p.position.y = originY + static_cast<float>(anchorPos.r + minR) * cellSize;
 
-				// Snap the piece's screen position exactly to the board grid,
-				// so future hit-tests line up perfectly with what's drawn.
-				p.position.x = originX + static_cast<float>(anchorPos.c + minC) * cellSize;
-				p.position.y = originY + static_cast<float>(anchorPos.r + minR) * cellSize;
+			// Play sound only when we successfully drop the tile into place
+			playSound("src/resources/music/hitmarker.mp3");
 
-				// WIN CONDITION: if every playable cell is filled, go back to main menu
-				if (gameBoard.isSolved()) {
-					stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
-					return; // leave handleInput immediately after state change
-				}
+			// WIN CONDITION: if every playable cell is filled, go back to main menu
+			if (gameBoard.isSolved()) {
+				stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
+				return; // leave handleInput immediately after state change
 			}
-
-			// If we couldn't place it, snap back to its original tray position
-			if (!placed) {
-				p.position = p.homePosition;
-			}
-        }
-
-        activePieceIndex = -1;
-    }
+		}
+	}
 }
 
 // Useful for time-based logic (example stuff: timers)
