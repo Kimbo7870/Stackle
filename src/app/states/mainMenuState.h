@@ -10,6 +10,7 @@
 #include "raylib.h"
 #include "../ui/components/Button.h"
 #include "../ui/components/Label.h"
+#include "optionsState.h"
 
 #ifndef SRC_APP_STATES_MAINMENUSTATE_H_
 #define SRC_APP_STATES_MAINMENUSTATE_H_
@@ -37,6 +38,8 @@ private:
     app::ui::Button playButton;
     app::ui::Button scoreboardButton;
     app::ui::Button quitButton;
+
+    app::ui::Button optionsButton;
 
     Font titleFont;
 };

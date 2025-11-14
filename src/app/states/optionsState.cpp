@@ -10,6 +10,18 @@ optionsState::optionsState(StateMachine& sm) :
         WHITE, 
         app::ui::TextAlignment::CENTER
     ),
+    volumeSlider(
+        GetScreenWidth() / 2.0f - 300.0f,
+        GetScreenHeight() / 2.0f - 80.0f,
+        600.0f, 40.0f,
+        "Music Volume",
+        0.0f, 1.0f, 0.5f,
+        [](float value) {
+            // Callback: adjust music volume here
+            std::cout << "Music volume set to: " << value << std::endl;
+            SetMasterVolume(value);
+        }
+    ),
     backButton(
         (GetScreenWidth() - 400) / 2.0f,
         GetScreenHeight() / 2.0f + 220,
@@ -37,6 +49,8 @@ void optionsState::handleInput() {
 
 void optionsState::update(float dt) {
     // Update any animated UI elements here
+
+    volumeSlider.update();
 }
 
 void optionsState::render() {
@@ -44,6 +58,8 @@ void optionsState::render() {
 
     titleLabel.render(font);
     backButton.render(font);
+
+    volumeSlider.render(font);
 }
 
 void optionsState::onExit() {

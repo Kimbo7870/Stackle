@@ -12,6 +12,7 @@
 #include "../stateMachine.h"
 #include "../ui/components/Label.h"
 #include "../ui/components/Button.h"
+#include "../ui/components/Slider.h"
 #include "raylib.h"
 
 class optionsState : public IState {
@@ -29,6 +30,8 @@ private:
     Font font;
     app::ui::Label titleLabel;
     app::ui::Button backButton;
+
+    app::ui::Slider volumeSlider;
 };
 
 

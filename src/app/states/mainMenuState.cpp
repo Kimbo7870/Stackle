@@ -20,9 +20,16 @@ mainMenuState::mainMenuState(StateMachine& sm) :
         GetScreenHeight() / 2.0f + 20,
         400, 80, "SCOREBOARD", 40, nullptr
     ),
-    quitButton(
+    optionsButton(  // <-- Add this button
         (GetScreenWidth() - 400) / 2.0f,
         GetScreenHeight() / 2.0f + 120,
+        400, 80, "OPTIONS", 40, [this] () {
+            stateMachine.pushState(std::make_unique<optionsState>(stateMachine));
+        }
+    ),
+    quitButton(
+        (GetScreenWidth() - 400) / 2.0f,
+        GetScreenHeight() / 2.0f + 220,
         400, 80, "QUIT", 40, [this] () {
             stateMachine.popState();
         }
@@ -46,6 +53,7 @@ void mainMenuState::handleInput() {
     // If level select clicked, change to levelSelectState, etc.
     playButton.update();
     scoreboardButton.update();
+    optionsButton.update();
     quitButton.update();
 }
 
@@ -62,6 +70,7 @@ void mainMenuState::render() {
 
     playButton.render(titleFont);
     scoreboardButton.render(titleFont);
+    optionsButton.render(titleFont);
     quitButton.render(titleFont);
 }
 
