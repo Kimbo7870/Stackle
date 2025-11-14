@@ -1,17 +1,31 @@
 /*
  * saveData.h
  *
- * Defines the struct for persisting game progress.
+ *  Created on: Oct 20, 2025
+ *      Author: jeremy
+ *
+ *      Save data tyoes
  */
+
 
 #pragma once
 #include <vector>
 #include <string>
 
+struct SavedLevelData {
+    int levelID;
+    int bestScore;
+    double elapsedSeconds;
+    int stars;
+    SavedLevelData(int LevelID, int bestScore = 0, double elapsedSeconds = 0.0, int stars = 0) :
+        levelID(levelID), bestScore(bestScore), elapsedSeconds(elapsedSeconds, stars(stars)) {}
+};
+
 struct SaveData {
-    int highestLevelUnlocked = 1;      // player can play 1..highestLevelUnlocked
-    int softCurrency = 0;              // coins, stars, whatever
-    int bestScore = 0;                 // global best, maybe change this to best score for each level
-    std::vector<int> levelStars;       // index = level-1, value = 0..3 stars
     std::string playerName;            
+    int highestLevelUnlocked;
+    int currency;
+    std::vector<SavedLevelData> savedLevels;
+    SaveData(std::string playerNameParam = "Unknown", int highestLevelUnlockedParam, int currencyParam) :
+        playerName(playerNameParam), highestLevelUnlocked(highestLevelUnlockedParam), currency(currencyParam) {}
 };
