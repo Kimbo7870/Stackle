@@ -1,17 +1,6 @@
-/*
- * app.h
- *
- *  Created on: Nov 6, 2025
- *      Author: jyeun
- *
- *      App is where the main game loop lives inside run. Run will be call
- *      processSystemEvents, handleInput, update, and render every frame
- */
-
 #include "app.h"
-#include "stateMachine.h"
 #include "states/mainMenuState.h"
-#include <iostream>
+#include <algorithm>
 
 static const int currentMonitor = GetCurrentMonitor();
 static const int screenWidth = GetMonitorWidth(currentMonitor);
@@ -27,11 +16,11 @@ void App::run() {
     //SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(screenWidth, screenHeight, "Stackle");
     InitAudioDevice();
-	Music backgroundMusic = LoadMusicStream("src/resources/music/Candy Crush Soda Saga Music Extended HQ OST.mp3");
-	PlayMusicStream (backgroundMusic);
     SetTextLineSpacing(16);
     SetTargetFPS(60);
 
+	const auto backgroundMusic = LoadMusicStream("src/resources/music/Candy Crush Soda Saga Music Extended HQ OST.mp3");
+	PlayMusicStream(backgroundMusic);
 
     /*
         !!! We are using raylib for rendering and input handling, so refer to its documentation as needed. !!!
@@ -52,16 +41,21 @@ void App::run() {
 
     // main while loop
     while (running && !stateMachine.empty() && !WindowShouldClose()) {
-		UpdateMusicStream(backgroundMusic);
         stateMachine.applyPendingChanges();
+
         // OS / window events
         processSystemEvents();
         
+		// load the next bit of the BGM file
+		UpdateMusicStream(backgroundMusic);
+
         // delta time
-        auto now = clock::now();
-        float dt = std::chrono::duration<float>(now - lastFrameTime).count();
+        const auto now = clock::now();
+        const auto dt = std::min(
+			std::chrono::duration<float>(now - lastFrameTime).count(),
+			0.1f
+		);
         lastFrameTime = now;
-        if (dt > 0.1f) dt = 0.1f;
 
         // game input
         handleInput();
@@ -69,7 +63,7 @@ void App::run() {
         // update game logic
         update(dt);
         
-        //draw
+        // draw
         render();
     }
 
@@ -86,7 +80,7 @@ void App::handleInput() {
     stateMachine.handleInput();
 }
 
-void App::update(float dt) {
+void App::update(const float dt) {
     stateMachine.update(dt);
 }
 

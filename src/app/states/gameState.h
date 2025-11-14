@@ -5,20 +5,15 @@
  * - Respond to player input (mouse + keyboard)
  * - frame-by-frame game logic
  * - draw board, pieces, UI
- * 
- * NOTE TO TALK TO GROUP ABOUT
- * - More complicated todos: drag and drop logic (not implemented yet, plan for this tbd idk yet)
  */
 
-#ifndef SRC_APP_STATES_GAMESTATE_H_
-#define SRC_APP_STATES_GAMESTATE_H_
+#pragma once
 #include "app/stateMachine.h"
-#include "core/board.h" // note: pulls Board, which consequentially pulls LevelData
+#include "core/board.h"
 #include "../ui/components/Label.h"
 
 class GameState : public IState {
 public:
-    //
     // GameState constructor
     // - level: LevelData describing one puzzle (rows/cols, boardMask, pieces)
     // - stateMachineInstance: reference to the global StateMachine
@@ -57,5 +52,3 @@ private:
 
 	Font hudFont;
 };
-
-#endif

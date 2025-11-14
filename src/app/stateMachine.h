@@ -5,8 +5,7 @@
  *      Author: jyeun
  */
 
-#ifndef SRC_APP_STATEMACHINE_H_
-#define SRC_APP_STATEMACHINE_H_
+#pragma once
 #include <memory>
 #include <vector>
 
@@ -32,8 +31,6 @@ public:
 
 class StateMachine {
 public:
-    void applyPendingChanges();
-
     // Put a new state on top (e.g. open Pause over Game)
     void pushState(std::unique_ptr<IState> state);
 
@@ -45,8 +42,9 @@ public:
 
     // Call from your main loop
     void handleInput();
-    void update(float dt);
+    void update(const float dt);
     void render();
+    void applyPendingChanges();
 
     // Is there any state at all?
     bool empty() const { return states.empty(); }
@@ -55,10 +53,7 @@ private:
     std::vector<std::unique_ptr<IState>> states;
 
     // we queue operations so we don't modify the vector while iterating
-    bool shouldPop   = false;
+    bool shouldPop = false;
     bool shouldChange = false;
     std::unique_ptr<IState> pendingState;
 };
-
-
-#endif /* SRC_APP_STATEMACHINE_H_ */

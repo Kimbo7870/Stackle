@@ -1,35 +1,27 @@
-// filepath: src/app/states/gameState.cpp
 #include "gameState.h"
 #include "raylib.h"
 #include <algorithm>
-#include <memory>   // for std::make_unique
-#include <fstream>  // for ifstream used to read levelsList.json
-#include <stdexcept>
+#include <memory> // for std::make_unique
 #include <string>
 
-#include "app/states/mainMenuState.h" // so we can go back to main menu or wherever
 #include "core/level.h"
-#include "third_party/nlohmann/json.hpp"
+#include "app/states/mainMenuState.h" // so we can go back to main menu or wherever
 
-#include "app/ui/components/Label.h" 
 using app::ui::Label; 
 using app::ui::TextAlignment;   
 
+#include "third_party/nlohmann/json.hpp"
 using nlohmann::json;
 
-
 // GameState constructor containing reference to the State Machine and the actual Game Board
-GameState::GameState(const LevelData& level, StateMachine& stateMachineInstance, int levelIdValue): stateMachine(stateMachineInstance),gameBoard(level),levelId(levelIdValue)
-{
+GameState::GameState(const LevelData& level, StateMachine& stateMachineInstance, int levelIdValue): stateMachine(stateMachineInstance),gameBoard(level),levelId(levelIdValue) {
     levelLabelText = std::string("Level: ") + level.name; // text for name of curr level (ex: Level: level_01")
 }
-
 
 // Run when GameState becomes active (example stuff it might do: reset score/timers)
 void GameState::onEnter(){
     hudFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 64, nullptr, 250);
 }
-
 
 // Called once every frame to handle player input (probably where the drag and drop logic goes)
 void GameState::handleInput(){
@@ -67,12 +59,10 @@ void GameState::handleInput(){
     // [[DROP AND DROP TILE logic maybe/perhaps goes here]] for later~ NOT IMPLEMENTED YET
 }
 
-
 // Useful for time-based logic (example stuff: timers)
 void GameState::update(float dt) { // dt - the number of seconds since the last frame
     (void)dt; // doesn't do anything expect suporess terminal warning when ./build.sh
 } 
-
 
 void GameState::render() {
     // Called every frame inside App::render() which is in App.cpp
@@ -229,12 +219,9 @@ void GameState::render() {
 
     // P14: Label to be clear what stage in development we're at
     DrawText("Temporary placeholder Game Screen (need to adjust color/styling/sizing and implement drag and drop/buttons/other functionality (tiles, score, timer, etc))", 40, GetScreenHeight() - 50, 18, WHITE);
-
-   
 }
 
 // Called when leaving the game state (example stuff: unload dynamic data)
 void GameState::onExit() {
     UnloadFont(hudFont);
 }
-

@@ -8,13 +8,9 @@
  *      processSystemEvents, handleInput, update, and render every frame
  */
 
-#ifndef SRC_APP_APP_H_
-#define SRC_APP_APP_H_
-
+#pragma once
 #include "stateMachine.h"
-#include <memory>
 #include <chrono>
-#include "raylib.h"
 
 class App {
 public:
@@ -32,10 +28,6 @@ private:
 
     void processSystemEvents();   // poll window / input events
     void handleInput();           // tell the current state to handle input
-    void update(float dt);        // tell the current state to update
+    void update(const float dt);        // tell the current state to update
     void render();                // tell the current state to draw
 };
-
-
-
-#endif /* SRC_APP_APP_H_ */
