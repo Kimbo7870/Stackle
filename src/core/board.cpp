@@ -22,15 +22,15 @@
 
 #include "core/board.h"
 #include <stdexcept>
-#include <algorithm>
+#include <algorithm> // for std::fill
 
 // mask is if playable or not, grid is the id of piece and no piece means -1
-Board::Board(int rows, int cols)
-: m_rows(rows), m_cols(cols), mask(rows*cols, 1u), grid(rows*cols, -1) {}
+Board::Board(int rows, int cols) :
+	m_rows(rows), m_cols(cols), mask(rows*cols, 1u), grid(rows*cols, -1) {}
 
 // Constructor: copy dimension/mask of level, init grid, and check mask size
-Board::Board(const LevelData& level)
-: m_rows(level.rows), m_cols(level.cols), mask(level.boardMask), grid(level.rows*level.cols, -1) {
+Board::Board(const LevelData& level) :
+	m_rows(level.rows), m_cols(level.cols), mask(level.boardMask), grid(level.rows*level.cols, -1) {
     if ((int)mask.size() != m_rows * m_cols)
         throw std::runtime_error("Level mask size mismatch");
 }
@@ -56,7 +56,7 @@ CellOffset Board::rot(CellOffset v, int rotation) {
         case 2: return { -v.dr, -v.dc }; // 180°
         case 3: return {  v.dc, -v.dr }; // 270°
     }
-    return v; // 'compiler keeps saying warning: non-void function does not return a value in all control paths [-Wreturn-type]' grrrr
+    return v; // Should be unreachable
 }
 
 // canPlace(t, anchor, rotation):
@@ -66,8 +66,8 @@ CellOffset Board::rot(CellOffset v, int rotation) {
 // function checks for each tile position, converts each position to rotated position, and checks if valid
 bool Board::canPlace(const Tile& t, Pos anchor, int rotation) const {
     for (auto off : t.getCells()) {
-        auto roff = rot(off, rotation); // roff contains new dr, dc coords for specified rotation
-        Pos p{ anchor.r + roff.dr, anchor.c + roff.dc }; // new positionto check
+        auto roff = rot(off, rotation);
+        Pos p{ anchor.r + roff.dr, anchor.c + roff.dc };
         if (!inBounds(p) || !isPlayable(p) || !isEmpty(p)) return false;
     }
     return true;
@@ -75,7 +75,7 @@ bool Board::canPlace(const Tile& t, Pos anchor, int rotation) const {
 
 // writes piece onto the board
 void Board::place(const Tile& t, Pos anchor, int rotation, Tile::Id marker) {
-    // Check all part of the tile to see if new position is placable
+	// First, check if all cells are valid.
     for (auto off : t.getCells()) {
         auto roff = rot(off, rotation);
         Pos p{ anchor.r + roff.dr, anchor.c + roff.dc };
@@ -83,7 +83,7 @@ void Board::place(const Tile& t, Pos anchor, int rotation, Tile::Id marker) {
             throw std::runtime_error("place(): invalid placement");
         }
     }
-    // if the full tile can be placed, then you place it
+	// If check passes, stamp the tile.
     for (auto off : t.getCells()) {
         auto roff = rot(off, rotation);
         Pos p{ anchor.r + roff.dr, anchor.c + roff.dc };
@@ -97,7 +97,7 @@ void Board::place(const Tile& t, Pos anchor, int rotation, Tile::Id marker) {
 void Board::remove(const Tile& t, Pos anchor, int rotation) {
     for (auto off : t.getCells()) {
         auto roff = rot(off, rotation);
-        Pos p{ anchor.r + roff.dr, anchor.c + roff.dc }; // position of the curr tile
+        Pos p{ anchor.r + roff.dr, anchor.c + roff.dc };
         if (inBounds(p)) grid[index(p)] = -1;
     }
 }

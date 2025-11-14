@@ -13,11 +13,12 @@
  */
 
 #include "core/level.h"
-#include "third_party/nlohmann/json.hpp" // JSON library
-#include <fstream> // help read files
-#include <stdexcept> // for errors
+#include "third_party/nlohmann/json.hpp"
+#include <fstream>
+#include <stdexcept>
+#include <string>
 
-using nlohmann::json; // json library thing
+using nlohmann::json;
 
 /*
  * Helper function: parseBoardMaskStrLines
@@ -30,18 +31,21 @@ using nlohmann::json; // json library thing
  *   a flat std::vector<uint8_t> of length rows*cols where each entry is 1 (playable) or 0 (void).
  */
 static std::vector<std::uint8_t> parseBoardMaskStrLines(const json& lines, int rows, int cols) {
-    if (!lines.is_array()) throw std::runtime_error("boardMask must be an array of strings"); // check dtype
-    if ((int)lines.size() != rows) throw std::runtime_error("boardMask lines != rows"); // check dimensions
+    if (!lines.is_array())
+		throw std::runtime_error("boardMask must be an array of strings");
+    if ((int)lines.size() != rows)
+		throw std::runtime_error("boardMask lines != rows");
 
     std::vector<std::uint8_t> mask;
     
-    mask.reserve(rows * cols); // reserve capacity at start
+    mask.reserve(rows * cols);
 
-    for (int r = 0; r < rows; ++r) { // for each row
-        if (!lines[r].is_string()) throw std::runtime_error("boardMask line must be string"); // check type
-        const std::string line = lines[r].get<std::string>();   // convert JSON -> std::string
+    for (int r = 0; r < rows; ++r) {
+        if (!lines[r].is_string()) throw std::runtime_error("boardMask line must be string");
+        const std::string line = lines[r].get<std::string>();
 
-        if ((int)line.size() != cols) throw std::runtime_error("boardMask col count mismatch"); // check dimensions
+        if ((int)line.size() != cols)
+			throw std::runtime_error("boardMask col count mismatch");
 
         // convert each character to 1 (playable) or 0 (void)
         for (int c = 0; c < cols; ++c) {
@@ -54,75 +58,69 @@ static std::vector<std::uint8_t> parseBoardMaskStrLines(const json& lines, int r
     return mask; // return the filled and flat vector
 }
 
-/*
- * LevelLoader::fromJsonString
- * ---------------------------
- * Stuff it do:
- *   Take a JSON text in memory (std::string_view jsonText), 
- *   parse it into a json object, 
- *   and then fills LevelData with required fields.
- */
 LevelData LevelLoader::fromJsonString(std::string_view jsonText) {
-    json j = json::parse(jsonText); // parse into JSON
+    json j;
+    try {
+        j = json::parse(jsonText);
+    } catch (json::parse_error& e) {
+        throw std::runtime_error(std::string("JSON parse error: ") + e.what());
+    }
 
-    LevelData L;  // the output bag of values
+    LevelData L;
 
-    // Read simple fields
-    L.name = j.value("name", std::string{}); // optional: if missing, use empty string
-    L.rows = j.at("rows").get<int>(); // note: '.at' throws if missing/not an int
-    L.cols = j.at("cols").get<int>();
+    try {
+        L.name = j.value("name", std::string{});
+        L.rows = j.at("rows").get<int>();
+        L.cols = j.at("cols").get<int>();
 
-    // Handle boardMask in two possible formats:
-    //   A) ["...", "..#", ".##"] (array of strings)
-    //   B) [[1,1,1],[1,1,0],[1,0,0]] (array of arrays of ints)
-    if (j.contains("boardMask") && j["boardMask"].is_array() && j["boardMask"].size() > 0 && j["boardMask"][0].is_string()) {
+        // Handle boardMask
+        if (!j.contains("boardMask")) throw std::runtime_error("boardMask missing");
+        
+        const auto& maskNode = j["boardMask"];
+        if (!maskNode.is_array() || maskNode.empty()) throw std::runtime_error("boardMask must be a non-empty array");
 
-        // lines-of-text form like ["...", "..#", ".##"]
-        L.boardMask = parseBoardMaskStrLines(j["boardMask"], L.rows, L.cols);
+        if (maskNode[0].is_string()) {
+            // Format A: Array of strings ["...", "..#", ".##"]
+            L.boardMask = parseBoardMaskStrLines(maskNode, L.rows, L.cols);
 
-    } else if (j.contains("boardMask") && j["boardMask"].is_array() && j["boardMask"].size() == (size_t)L.rows) {
+        } else if (maskNode[0].is_array()) {
+            // Format B: Array of arrays of ints [[1,1,1], [1,1,0], [1,0,0]]
+            if ((int)maskNode.size() != L.rows) throw std::runtime_error("boardMask row count mismatch");
+            
+            L.boardMask.reserve(L.rows * L.cols);
+            for (int r = 0; r < L.rows; ++r) {
+                const auto& row = maskNode[r];
+                if (!row.is_array() || (int)row.size() != L.cols)
+                    throw std::runtime_error("boardMask column count mismatch");
 
-        // numeric matrix form: [[1,1,1], [1,1,0], [1,0,0]]
-        const auto& arr = j["boardMask"];          // reference to outer array
-        L.boardMask.reserve(L.rows * L.cols);      // allocate once
-
-        // Validate each row, each column
-        for (int r = 0; r < L.rows; ++r) {
-            const auto& row = arr[r];
-            if (!row.is_array() || (int)row.size() != L.cols)
-                throw std::runtime_error("boardMask row size mismatch");
-
-            for (int c = 0; c < L.cols; ++c) {
-                // Any non-zero becomes 1, zero stays 0 (normalize to 0/1)
-                L.boardMask.push_back(row[c].get<int>() ? 1u : 0u);
+                for (int c = 0; c < L.cols; ++c) {
+                    L.boardMask.push_back(row[c].get<int>() ? 1u : 0u); // non-zero = 1, zero = 0
+                }
             }
+        } else {
+            throw std::runtime_error("boardMask has unknown format");
         }
 
-    } else {
-        // Neither format detected -> error out with a clear message
-        throw std::runtime_error("boardMask missing/invalid");
-    }
+        // Parse pieces array: [ {id, cells:[[dr,dc],...], count}, ... ]
+        L.pieces.clear();
+        for (const auto& p : j.at("pieces")) {
+            PieceDef def;
+            def.id = p.at("id").get<Tile::Id>();
+            def.count = p.value("count", 1); // count is optional; default = 1
 
-    // Parse pieces array into L.pieces
-    // We expect: pieces: [ {id, cells:[[dr,dc],...], count}, ... ]
-    L.pieces.clear();
-    for (const auto& p : j.at("pieces")) {
-        PieceDef def; // temporary piece definition
+            for (const auto& cell : p.at("cells")) {
+                if (!cell.is_array() || cell.size() != 2)
+                    throw std::runtime_error("piece cell must be [dr,dc]");
 
-        def.id = p.at("id").get<Tile::Id>(); // piece id (integer)
-
-        def.count = p.value("count", 1); // count is optional; default = 1
-
-        // cells is required: array of [dr, dc] pairs
-        for (const auto& cell : p.at("cells")) {
-            if (!cell.is_array() || cell.size() != 2) // Validate each cell is a 2-element array (dr, dc)
-                throw std::runtime_error("piece cell must be [dr,dc]");
-
-            CellOffset off{ cell[0].get<int>(), cell[1].get<int>() }; // Extract the two ints
-            def.cells.push_back(off);
+                def.cells.push_back({ cell[0].get<int>(), cell[1].get<int>() });
+            }
+            L.pieces.push_back(std::move(def));
         }
-        L.pieces.push_back(std::move(def));  // Move the filled def into L.pieces
+    } catch (std::exception& e) {
+        // Re-throw nlohmann::json exceptions as std::runtime_error for consistent error type
+        throw std::runtime_error(std::string("JSON data error: ") + e.what());
     }
+    
     return L;
 }
 

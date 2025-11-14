@@ -1,5 +1,5 @@
 #include "stateMachine.h"
-#include <utility>
+#include <utility> // for std::move
 
 void StateMachine::pushState(std::unique_ptr<IState> state) {
     states.push_back(std::move(state));
@@ -16,21 +16,17 @@ void StateMachine::changeState(std::unique_ptr<IState> state) {
 }
 
 void StateMachine::handleInput() {
-    // commented out applyPendingChanges() calls to prevent multiple calls per frame
-    // this is now handled in App::run once per frame which should be totally fine
-    // applyPendingChanges();
+    // Pending changes are applied once in App::run()
     if (!states.empty())
         states.back()->handleInput();
 }
 
 void StateMachine::update(const float dt) {
-    // applyPendingChanges();
     if (!states.empty())
         states.back()->update(dt);
 }
 
 void StateMachine::render() {
-    // applyPendingChanges();
     if (!states.empty())
         states.back()->render();
 }

@@ -10,8 +10,9 @@
 #pragma once
 #include "app/stateMachine.h"
 #include "core/board.h"
-#include "../ui/components/Label.h"
+#include "app/ui/components/Label.h"
 #include <vector>
+#include "raylib.h"
 
 class GameState : public IState {
 public:
@@ -49,22 +50,16 @@ public:
 
 private:
     StateMachine& stateMachine; // Reference to global StateMachine
-
+    Board gameBoard; // live board the player fills
     std::vector<DraggablePiece> pieces;  // all draggable pieces for this level
     int activePieceIndex = -1;           // index into pieces, or -1 = none selected
-										 //
-    Board gameBoard; // live board the player fills
 	int currentScore;
 
     std::string levelLabelText; // from the JSON file, level name, stored here
-
-    // current level numeric ID  (start w/ 1)
     int levelId = 1;
 
-    // x button hover state (to change color)
+    // UI state
     bool exitHovered = false;
-    // x button active state boolean
     bool exitPressed = false;
-
 	Font hudFont;
 };

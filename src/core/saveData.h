@@ -1,10 +1,7 @@
 /*
- * board.h
+ * saveData.h
  *
- *  Created on: Oct 20, 2025
- *      Author: jyeun
- *
- *      Save data tyoes
+ * Defines the struct for persisting game progress.
  */
 
 #pragma once

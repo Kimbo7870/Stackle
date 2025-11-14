@@ -12,7 +12,6 @@
 #include "stateMachine.h"
 #include "states/mainMenuState.h"
 #include "states/optionsState.h"
-#include <algorithm>
 #include <chrono>
 
 class App {

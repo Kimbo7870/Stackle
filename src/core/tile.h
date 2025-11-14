@@ -15,7 +15,6 @@ class Tile {
 public:
     using Id = int;
 
-    // constructor
     Tile(Id id, std::vector<CellOffset> cells);
 
     // getters (const so they work with const Tile&)

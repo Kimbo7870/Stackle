@@ -1,19 +1,16 @@
 #include "gameState.h"
 #include "raylib.h"
-#include <algorithm>
-#include <memory> // for std::make_unique
+#include <algorithm> // for std::min, std::max
+#include <memory>    // for std::make_unique
+#include <limits>    // for std::numeric_limits
 #include <string>
-#include <limits>
 
 #include "core/level.h"
-#include "app/states/mainMenuState.h" // so we can go back to main menu or wherever
-#include "../audio/Sound.h"
+#include "app/states/mainMenuState.h" // For exit button
+#include "app/audio/Sound.h"
 
 using app::ui::Label; 
 using app::ui::TextAlignment;   
-
-#include "third_party/nlohmann/json.hpp"
-using nlohmann::json;
 
 static CellOffset rotateOffset(CellOffset v, int rotation) {
     int r = ((rotation % 4) + 4) % 4; // normalize  ...,-1,0,1,2,3,... -> 0..3
@@ -59,13 +56,8 @@ static void computeTileBounds(const Tile& tile, int rotation,
 }
 
 // GameState constructor containing reference to the State Machine and the actual Game Board
-GameState::GameState(const LevelData& level,
-                     StateMachine& stateMachineInstance,
-                     int levelIdValue)
-    : stateMachine(stateMachineInstance),
-      gameBoard(level),
-      levelId(levelIdValue)
-{
+GameState::GameState(const LevelData& level, StateMachine& stateMachineInstance, int levelIdValue) :
+	gameBoard(level), stateMachine(stateMachineInstance), levelId(levelIdValue) {
     // Label at the top of the screen
     levelLabelText = std::string("Level: ") + level.name;
 	currentScore = 0;
@@ -74,7 +66,6 @@ GameState::GameState(const LevelData& level,
 
     const float screenW = static_cast<float>(GetScreenWidth());
     const float screenH = static_cast<float>(GetScreenHeight());
-
     const int rows = gameBoard.rows();
     const int cols = gameBoard.cols();
 
@@ -83,7 +74,7 @@ GameState::GameState(const LevelData& level,
     const float maxBoardW = screenW - 2.0f * margin;
     const float maxBoardH = screenH - 2.0f * margin;
     const float cellSize  = std::min(maxBoardW / static_cast<float>(cols),
-                                     maxBoardH / static_cast<float>(rows));
+    	maxBoardH / static_cast<float>(rows));
 
     // Lay the pieces out in a diagonal line
     float nextX = margin;
@@ -118,6 +109,7 @@ void GameState::handleInput() {
     // Screen dimensions (used for both x button and tile logic)
     const float screenW = static_cast<float>(GetScreenWidth());
     const float screenH = static_cast<float>(GetScreenHeight());
+    const Vector2 mouse = GetMousePosition();
 
     // exit button (top right square X button)
     constexpr float buttonSize = 32.0f;
@@ -131,7 +123,6 @@ void GameState::handleInput() {
     };
 
     //// Start logic for x button at top right of screen ////
-    const Vector2 mouse = GetMousePosition();
     exitHovered = CheckCollisionPointRec(mouse, exitRect);
 
     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && exitHovered)
@@ -159,7 +150,7 @@ void GameState::handleInput() {
     const float maxBoardW = screenW - 2.0f * boardMargin;
     const float maxBoardH = screenH - 2.0f * boardMargin;
     const float cellSize  = std::min(maxBoardW / static_cast<float>(cols),
-                                     maxBoardH / static_cast<float>(rows));
+    	maxBoardH / static_cast<float>(rows));
 
     const float boardPixelW = cellSize * static_cast<float>(cols);
     const float boardPixelH = cellSize * static_cast<float>(rows);
@@ -179,12 +170,8 @@ void GameState::handleInput() {
 			bool hit = false;
 			for (auto off : p.tile.getCells()) {
 				auto roff = rotateOffset(off, p.rotation);
-
-				const float x = p.position.x +
-					static_cast<float>(roff.dc - minC) * cellSize;
-				const float y = p.position.y +
-					static_cast<float>(roff.dr - minR) * cellSize;
-
+				const float x = p.position.x + static_cast<float>(roff.dc - minC) * cellSize;
+				const float y = p.position.y + static_cast<float>(roff.dr - minR) * cellSize;
 				Rectangle cellRect{ x, y, cellSize, cellSize };
 
 				if (CheckCollisionPointRec(mouse, cellRect)) {
@@ -210,7 +197,6 @@ void GameState::handleInput() {
 
 			// Play sound when we pick up a tile
 			playSound("src/resources/music/hitmarker.mp3");
-
 			break;
 		}
 	}
@@ -221,21 +207,21 @@ void GameState::handleInput() {
         if (p.isDragging) {
             p.position.x = mouse.x - p.dragOffset.x;
             p.position.y = mouse.y - p.dragOffset.y;
+            
+            if (IsKeyPressed(KEY_R))
+                p.rotation = (p.rotation + 1) % 4; // Rotate 90°
         }
-    }
-    if (activePieceIndex >= 0) {
-        DraggablePiece& p = pieces[activePieceIndex];
-        if (p.isDragging && IsKeyPressed(KEY_R))
-            p.rotation = (p.rotation + 1) % 4; // Rotate 90° clockwise
     }
 
     // 3) On mouse release, attempt to drop onto the board
 	if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON) && activePieceIndex >= 0) {
 		DraggablePiece& p = pieces[activePieceIndex];
-
-		if (!p.isDragging)
+		if (!p.isDragging) {
+			activePieceIndex = -1;
 			return;
+		}
 		p.isDragging = false;
+		activePieceIndex = -1;
 
 		// Compute bounds for the rotated piece
 		int minR, maxR, minC, maxC;
@@ -245,6 +231,7 @@ void GameState::handleInput() {
 		// After rotation, (0,0) stays (0,0), so it's at ( -minC, -minR ) in our local grid.
 		const float anchorX = p.position.x + static_cast<float>(-minC) * cellSize;
 		const float anchorY = p.position.y + static_cast<float>(-minR) * cellSize;
+
 		const float anchorCenterX = anchorX + cellSize * 0.5f;
 		const float anchorCenterY = anchorY + cellSize * 0.5f;
 
@@ -252,15 +239,11 @@ void GameState::handleInput() {
 		const int boardRow = static_cast<int>((anchorCenterY - originY) / cellSize);
 		Pos anchorPos{ boardRow, boardCol };
 
-		const bool anchorInside = gameBoard.inBounds(anchorPos);
-		bool placed = false;
-
-		if (anchorInside && gameBoard.canPlace(p.tile, anchorPos, p.rotation)) {
+		if (gameBoard.inBounds(anchorPos) && gameBoard.canPlace(p.tile, anchorPos, p.rotation)) {
 			// Stamp the tile id onto the board grid
 			gameBoard.place(p.tile, anchorPos, p.rotation, p.tile.getId());
 			p.isPlaced  = true;
 			p.anchorPos = anchorPos;
-			placed      = true;
 
 			// Snap the piece visually to the board grid
 			p.position.x = originX + static_cast<float>(anchorPos.c + minC) * cellSize;
@@ -275,13 +258,14 @@ void GameState::handleInput() {
 				stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
 				return; // leave handleInput immediately after state change
 			}
+		} else {
+
 		}
 	}
 }
 
-// Useful for time-based logic (example stuff: timers)
-void GameState::update(float dt) { // dt - the number of seconds since the last frame
-    (void)dt; // doesn't do anything expect suporess terminal warning when ./build.sh
+void GameState::update(float dt) {
+    (void)dt; // No time-based logic yet
 } 
 
 void GameState::render() {
@@ -304,49 +288,33 @@ void GameState::render() {
     // P2: Get board dimensions (info set in the level data JSON files)
     const int rows = gameBoard.rows();
     const int cols = gameBoard.cols();
-
-    // Check for invalid neg vals
     if (rows <= 0 || cols <= 0) {
         DrawText("GameState: invalid board (rows/cols <= 0)", 20, 20, 20, RED);
         return;
     }
 
-
-    // P3: Screen dimensions (set in App.cpp)
     const float screenW = static_cast<float>(GetScreenWidth());
     const float screenH = static_cast<float>(GetScreenHeight());
 
-    // P4: Draw HUD text (level label + score) using our shared Label UI component
     constexpr int hudFontSize = 48;
-
     const Font uiFont = hudFont;
 
-    {
-        const Vector2 levelLabelPos{ 80.0f, 40.0f };
-        const Label levelLabel(
-            levelLabelPos,
-            levelLabelText,
-            hudFontSize,
-            WHITE,
-            TextAlignment::RIGHT 
-        );
-        levelLabel.render(uiFont);
-    }
+    const Label levelLabel(
+        { 80.0f, 40.0f },
+        levelLabelText,
+        hudFontSize, WHITE, TextAlignment::RIGHT 
+    );
+    levelLabel.render(uiFont);
 
-    {
-        const std::string scoreText = "Score: " + std::to_string(currentScore);
-        const Vector2 scoreLabelPos{ screenW * 0.5f, 40.0f };
-        const Label scoreLabel(
-            scoreLabelPos,
-            scoreText,
-            hudFontSize,
-            WHITE,
-            TextAlignment::CENTER
-        );
-        scoreLabel.render(uiFont);
-    }
+    const std::string scoreText = "Score: " + std::to_string(currentScore);
+    const Label scoreLabel(
+        { screenW * 0.5f, 40.0f },
+        scoreText,
+        hudFontSize, WHITE, TextAlignment::CENTER
+    );
+    scoreLabel.render(uiFont);
 
-    // P6: X button, top right (for now, goes back to main menu)
+    // --- Draw Exit Button ---
     constexpr float buttonSize = 32.0f;
     constexpr float padding = 20.0f;
     const Rectangle exitRect{
@@ -356,50 +324,37 @@ void GameState::render() {
 		buttonSize
 	};
 
-    // X button coloring
     const Color exitColorNormal  = WHITE;
-    const Color exitColorHover   = { 200, 200, 200, 255 }; // Hover - Gray
-    const Color exitColorPressed = {  80,  80,  80, 255 }; // Active - Black
+    const Color exitColorHover   = { 200, 200, 200, 255 }; // Gray
+    const Color exitColorPressed = {  80,  80,  80, 255 }; // Black
     const Color exitColor = exitPressed ? exitColorPressed :
 		exitHovered ? exitColorHover : exitColorNormal;
     
-    DrawRectangleLinesEx(exitRect, 2.0f, exitColor);  // Draw X button
-
-    // Draw the "X" inside the square using two diagonal lines
+    DrawRectangleLinesEx(exitRect, 2.0f, exitColor);
     constexpr float inset = 6.0f;
-    const Vector2 a1{ exitRect.x + inset,                 exitRect.y + inset };
-    const Vector2 a2{ exitRect.x + exitRect.width - inset, exitRect.y + exitRect.height - inset };
-    const Vector2 b1{ exitRect.x + inset,                 exitRect.y + exitRect.height - inset };
-    const Vector2 b2{ exitRect.x + exitRect.width - inset, exitRect.y + inset };
-    DrawLineEx(a1, a2, 2.0f, exitColor); /////// draw X first diagonal
-    DrawLineEx(b1, b2, 2.0f, exitColor); /////// draw second X diagonal with hover/pressed color
+    DrawLineEx({ exitRect.x + inset, exitRect.y + inset },
+    	{ exitRect.x + exitRect.width - inset, exitRect.y + exitRect.height - inset },
+        2.0f, exitColor);
+    DrawLineEx({ exitRect.x + inset, exitRect.y + exitRect.height - inset },
+        { exitRect.x + exitRect.width - inset, exitRect.y + inset },
+        2.0f, exitColor);
 
-    // P7: Set margins to board so like its not stuck to game window border (adjust as needed when adding tiles)
+    // --- Board Sizing ---
     constexpr float margin = 320.0f;
-
     const float maxBoardW = screenW  - 2.0f * margin;
     const float maxBoardH = screenH - 2.0f * margin;
-
-    // P8: Compute cell size so the board fits within maxBoardW x maxBoardH.
     const float cellSize = std::min(maxBoardW / static_cast<float>(cols), maxBoardH / static_cast<float>(rows));
-
-    // P9: Compute Game Board pixel width and height.
     const float boardPixelW = cellSize * static_cast<float>(cols);
     const float boardPixelH = cellSize * static_cast<float>(rows);
-
-    // P10: Center board
     const float originX = (screenW  - boardPixelW) * 0.5f; // top-left x
     const float originY = (screenH - boardPixelH) * 0.5f; // top-left y
 
-    // P11: Colors (temporary for now)
+    // --- Draw Board Cells ---
     const Color voidCellColor     = {  60,  60,  60, 255 }; // non-playable cells (mask == 0) - dark gray (like a crossword)
     const Color playableCellColor = { 255, 255, 255, 255 }; // empty playable cells - white
     const Color gridLineColor     = { 160, 160, 160, 255 }; // outlines between cells - gray
     const Color boardBorderColor  = { 0, 0, 0, 255 }; // Separate color for the outer board border (pure black)
 
-    // P12: Draw each cell.
-
-    //// Mask/grid logic written in board.cpp
     for (int r = 0; r < rows; ++r) {
         for (int c = 0; c < cols; ++c) {
             const Rectangle cellRect{
@@ -409,48 +364,40 @@ void GameState::render() {
                 cellSize
             };
 
-            // mask == 0: "hole" / void cell.
             const Pos p{ r, c };
             if (!gameBoard.isPlayable(p)) {
 				DrawRectangleRec(cellRect, voidCellColor);
-			} else { // mask == 1: playable.
+			} else {
 				Color cellColor = playableCellColor;
-
 				const int cellValue = gameBoard.cell(p); // -1 empty, >=0 = piece id
 				if (cellValue != -1)
 					cellColor = colorForTileId(cellValue);
-
 				DrawRectangleRec(cellRect, cellColor);
 			}
 
-            // Outline every cell so the grid is visible.
             DrawRectangleLinesEx(cellRect, 2.0f, gridLineColor);
         }
     }
 
-    // P13: After all cells are drawn, draw a border around the entire board rectangle in black
-    Rectangle boardRect{ originX, originY, boardPixelW, boardPixelH };
-    DrawRectangleLinesEx(boardRect, 4.0f, boardBorderColor);
+    // Draw border around the entire board
+    DrawRectangleLinesEx({ originX, originY, boardPixelW, boardPixelH }, 4.0f, boardBorderColor);
 
-    // P14: Draw the draggable pieces from the level (tray + dragged)
+    // --- Draw Draggable Pieces ---
     for (const DraggablePiece& piece : pieces) {
-        // once placed, we only draw it via the board cells
+        // Placed pieces are drawn as part of the board grid
 		if (piece.isPlaced)
 			continue;
 
 		int minR, maxR, minC, maxC;
 		computeTileBounds(piece.tile, piece.rotation, minR, maxR, minC, maxC);
-
 		Color pieceColor = colorForTileId(piece.tile.getId());
 
 		for (auto off : piece.tile.getCells()) {
 			auto roff = rotateOffset(off, piece.rotation);
 
-			const float x = piece.position.x +
-				static_cast<float>(roff.dc - minC) * cellSize;
-			const float y = piece.position.y +
-				static_cast<float>(roff.dr - minR) * cellSize;
-
+            // Calculate screen x, y for this cell
+			const float x = piece.position.x + static_cast<float>(roff.dc - minC) * cellSize;
+			const float y = piece.position.y + static_cast<float>(roff.dr - minR) * cellSize;
 			const Rectangle cellRect{ x, y, cellSize, cellSize };
 
 			DrawRectangleRec(cellRect, pieceColor);
@@ -459,7 +406,6 @@ void GameState::render() {
 	}
 }
 
-// Called when leaving the game state (example stuff: unload dynamic data)
 void GameState::onExit() {
     UnloadFont(hudFont);
 }

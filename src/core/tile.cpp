@@ -1,7 +1,8 @@
 #include "core/tile.h"
+#include <utility> // for std::move
 
-Tile::Tile(Id id_, std::vector<CellOffset> cells_)
-    : id(id_), cells(std::move(cells_)) {}
+Tile::Tile(Id idParam, std::vector<CellOffset> cellsParam) :
+	id(idParam), cells(std::move(cellsParam)) {}
 
 int Tile::getId() const {
     return id;
