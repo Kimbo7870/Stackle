@@ -4,6 +4,6 @@
 
 void playSound(const char* soundFile) {
 	const Sound sound = LoadSound(soundFile);
-	SetSoundVolume(sound, optionsState::musicVolume);
+	SetSoundVolume(sound, optionsState::sfxVolume);
 	PlaySound(sound);
 }
