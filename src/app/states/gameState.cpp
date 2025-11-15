@@ -60,7 +60,21 @@ static void computeTileBounds(const Tile& tile, int rotation,
 
 // GameState constructor containing reference to the State Machine and the actual Game Board
 GameState::GameState(const LevelData& level, StateMachine& stateMachineInstance, int levelIdValue) :
-	gameBoard(level), stateMachine(stateMachineInstance), levelId(levelIdValue) {
+	gameBoard(level), stateMachine(stateMachineInstance), levelId(levelIdValue),
+    optionsButton(
+        17.0f,
+        17.0f,
+        50.0f,
+        50.0f,
+        "",
+        0,
+        [this]() {
+            stateMachine.pushState(std::make_unique<optionsState>(stateMachine));
+        }
+    ),
+    optionsIcon()
+    
+    {
     // Label at the top of the screen
     levelLabelText = level.name;
 	currentScore = 0;
@@ -100,11 +114,18 @@ GameState::GameState(const LevelData& level, StateMachine& stateMachineInstance,
 			nextY -= cellSize * 1.5f;
         }
     }
+
+    optionsButton.setCornerRadius(0.3f);
+    optionsButton.setBackgroundColor({255, 255, 255, 50});
+    optionsButton.setHoverColor({255, 255, 255, 120});
+    optionsButton.setPressedColor({200, 200, 200, 150});
 }
 
 // Run when GameState becomes active (example stuff it might do: reset score/timers)
 void GameState::onEnter(){
     hudFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 64, nullptr, 250);
+    optionsIcon.load("src/resources/icons/settings.png");
+    optionsIcon.setSize(28.0f);
 }
 
 // Called once every frame to handle player input (probably where the drag and drop logic goes)
@@ -113,6 +134,8 @@ void GameState::handleInput() {
     const float screenW = static_cast<float>(GetScreenWidth());
     const float screenH = static_cast<float>(GetScreenHeight());
     const Vector2 mouse = GetMousePosition();
+
+    optionsButton.update();
 
     // exit button (top right square X button)
     constexpr float buttonSize = 32.0f;
@@ -319,6 +342,13 @@ void GameState::render() {
         hudFontSize, WHITE, TextAlignment::CENTER
     );
     scoreLabel.render(uiFont);
+    optionsButton.render(uiFont);
+
+    // Draw options icon centered in the button
+    Rectangle btnRect = optionsButton.getRect();
+    float iconX = btnRect.x + btnRect.width / 2.0f;
+    float iconY = btnRect.y + btnRect.height / 2.0f;
+    optionsIcon.render(iconX, iconY, WHITE);
 
     // --- Draw Exit Button ---
     constexpr float buttonSize = 32.0f;

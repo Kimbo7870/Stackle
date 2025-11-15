@@ -11,6 +11,8 @@
 #include "app/stateMachine.h"
 #include "core/board.h"
 #include "app/ui/components/Label.h"
+#include "app/ui/components/Button.h"
+#include "app/ui/components/Icon.h"
 #include <vector>
 #include "raylib.h"
 
@@ -62,4 +64,8 @@ private:
     bool exitHovered = false;
     bool exitPressed = false;
 	Font hudFont;
+
+    // Options button
+    app::ui::Button optionsButton;
+    app::ui::Icon optionsIcon;
 };

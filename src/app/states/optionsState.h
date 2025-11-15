@@ -28,16 +28,30 @@ public:
 
     // used to control music and sound effect volumes separately
     static float musicVolume;
+    static float sfxVolume;
+    static std::string playerName;
 private:
     StateMachine& stateMachine;
     Font font;
     app::ui::Label titleLabel;
     app::ui::Label volumeValueLabel;
+    app::ui::Label sfxValueLabel;
     app::ui::Button backButton;
     app::ui::Slider volumeSlider;
+    app::ui::Slider sfxSlider;
     app::ui::Icon musicIcon;
+    app::ui::Icon sfxIcon;
 
     float _musicIconX;
     float _musicIconY;
+
+    float _sfxIconX;
+    float _sfxIconY;
+
+    app::ui::Label nameLabel;
+    Rectangle nameInputBox;
+    bool nameInputActive;
+    int letterCount;
+    static constexpr int MAX_NAME_LENGTH = 20;
 };
 #endif

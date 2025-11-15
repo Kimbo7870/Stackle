@@ -4,6 +4,8 @@
 // For now, this is a basic options menu with volume control and a back button
 
 float optionsState::musicVolume = 1.0f;
+float optionsState::sfxVolume = 1.0f;
+std::string optionsState::playerName = "";
 
 optionsState::optionsState(StateMachine& sm) : 
     stateMachine(sm),
@@ -15,7 +17,7 @@ optionsState::optionsState(StateMachine& sm) :
         app::ui::TextAlignment::CENTER
     ),
     volumeValueLabel(
-        { GetScreenWidth() / 2.0f + 270.0f, GetScreenHeight() - 320.0f },  // Same Y as slider center
+        { GetScreenWidth() / 2.0f + 270.0f, GetScreenHeight() - 420.0f },  // Same Y as slider center
         "",
         20,
         WHITE,
@@ -23,7 +25,7 @@ optionsState::optionsState(StateMachine& sm) :
     ),
     volumeSlider(
         (GetScreenWidth() - 420) / 2.0f,
-        GetScreenHeight() - 340.0f,
+        GetScreenHeight() - 440.0f,
         420.0f, 40.0f,
         0.0f, 1.0f, musicVolume,
         [this](float value) {
@@ -41,25 +43,96 @@ optionsState::optionsState(StateMachine& sm) :
             stateMachine.popState();
         }
     ),
-    musicIcon()
+    musicIcon(),
+    // Name input
+    nameLabel(
+        { GetScreenWidth() / 2.0f - 120, GetScreenHeight() / 2.0f - 150.0f },
+        "Enter your name",
+        24,
+        WHITE,
+        app::ui::TextAlignment::CENTER
+    ),
+    nameInputBox{
+        (GetScreenWidth() - 420) / 2.0f,
+        GetScreenHeight() / 2.0f - 130.0f,
+        420.0f,
+        60.0f
+    },
+    nameInputActive(false),
+    letterCount(playerName.length()),
+
+    sfxValueLabel(
+        { GetScreenWidth() / 2.0f + 270.0f, GetScreenHeight() / 2.0f - 10.0f },
+        "",
+        20,
+        WHITE,
+        app::ui::TextAlignment::CENTER
+    ),
+    sfxSlider(
+        (GetScreenWidth() - 420) / 2.0f,
+        GetScreenHeight() / 2.0f - 30.0f,
+        420.0f, 40.0f,
+        0.0f, 1.0f, sfxVolume,
+        [this](float value) {
+            sfxVolume = value;
+            sfxValueLabel.setText(sfxSlider.getValueText());
+        }
+    ),
+    sfxIcon()
 {
     // we need to do this here everytime the optionsState is initialized
     // since the volumeSlider callback only triggers on value change
     // and we want to show the current volume when opening the options menu
     volumeValueLabel.setText(volumeSlider.getValueText());
+    sfxValueLabel.setText(sfxSlider.getValueText());
     _musicIconX = (GetScreenWidth() - 420) / 2.0f - 40.0f;
-    _musicIconY = GetScreenHeight() - 320.0f;
+    _musicIconY = GetScreenHeight() - 420.0f;
+
+    _sfxIconX = (GetScreenWidth() - 420) / 2.0f - 40.0f;
+    _sfxIconY = GetScreenHeight() / 2.0f - 10.0f;
 }
 
 void optionsState::onEnter() {
     font = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 160, 0, 250);
-    musicIcon.load("src/resources/icons/volume.png");
+    musicIcon.load("src/resources/icons/music.png");
     musicIcon.setSize(40.0f);
+
+    sfxIcon.load("src/resources/icons/sfx.png");
+    sfxIcon.setSize(40.0f);
 }
 
 void optionsState::handleInput() {
     backButton.update();
     volumeSlider.update();
+    sfxSlider.update();
+
+    if (CheckCollisionPointRec(GetMousePosition(), nameInputBox)) {
+        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+            nameInputActive = true;
+        }
+    } else {
+        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+            nameInputActive = false;
+        }
+    }
+
+    if (nameInputActive) {
+        int key = GetCharPressed();
+        while (key > 0) {
+            if ((key >= 32) && (key <= 125) && (letterCount < MAX_NAME_LENGTH)) {
+                playerName.push_back(static_cast<char>(key));
+                letterCount++;
+            }
+            key = GetCharPressed();
+        }
+
+        if (IsKeyPressed(KEY_BACKSPACE) && !playerName.empty()) {
+            if (letterCount > 0) {
+                playerName.pop_back();
+                letterCount--;
+            }
+        }
+    }
 
     // You can still keep the ESC key as a shortcut
     if (IsKeyPressed(KEY_ESCAPE)) {
@@ -81,8 +154,29 @@ void optionsState::render() {
     volumeSlider.render();
 
     musicIcon.render(_musicIconX, _musicIconY, WHITE);
+    nameLabel.render(font);
+
+    Color boxColor = nameInputActive ? Color{255, 255, 255, 100} : Color{255, 255, 255, 50};
+    DrawRectangleRounded(nameInputBox, 0.2f, 20, boxColor);
+    DrawRectangleRoundedLines(nameInputBox, 0.2f, 20, WHITE);
+
+    const char* displayText = playerName.c_str();
+    Color textColor = playerName.empty() ? Color{255, 255, 255, 100} : WHITE;
+
+    Vector2 textSize = MeasureTextEx(font, displayText, 24, 1.0f);
+    float textX = nameInputBox.x + (nameInputBox.width - textSize.x) / 2.0f;
+    float textY = nameInputBox.y + (nameInputBox.height - textSize.y) / 2.0f;
+
+    DrawTextEx(font, displayText, {textX, textY}, 24, 1.0f, textColor);
+
+    // SFX volume
+    sfxIcon.render(_sfxIconX, _sfxIconY, WHITE);
+    sfxSlider.render();
+    sfxValueLabel.render(font);
 }
 
 void optionsState::onExit() {
     UnloadFont(font);
+    musicIcon.unload();
+    sfxIcon.unload();
 }
