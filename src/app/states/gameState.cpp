@@ -284,7 +284,7 @@ void GameState::handleInput() {
 
 			// WIN CONDITION: if every playable cell is filled, go back to main menu
 			if (gameBoard.isSolved()) {
-				stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
+				stateMachine.changeState(std::make_unique<levelCompletedState>(stateMachine, levelId, currentScore));
 				return; // leave handleInput immediately after state change
 			}
 		} else {

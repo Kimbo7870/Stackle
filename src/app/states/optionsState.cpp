@@ -1,8 +1,5 @@
 #include "optionsState.h"
 
-// I (jan) will be finishing this implementation
-// For now, this is a basic options menu with volume control and a back button
-
 float optionsState::musicVolume = 1.0f;
 float optionsState::sfxVolume = 1.0f;
 std::string optionsState::playerName = "";

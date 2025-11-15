@@ -1,12 +1,12 @@
-#include <string>
-#include <functional>
-#include "types.h"
-#include "Label.h"
-#include "raylib.h"
-
-
 #ifndef SRC_APP_UI_COMPONENTS_SLIDER_H_
 #define SRC_APP_UI_COMPONENTS_SLIDER_H_
+
+#include <string>
+#include "Label.h"
+#include <cmath>
+#include <sstream>
+#include <iomanip>
+#include "raylib.h"
 
 namespace app::ui {
 class Slider {

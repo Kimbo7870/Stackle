@@ -12,6 +12,7 @@
 #include "../stateMachine.h"
 #include "../ui/components/Button.h"
 #include "../ui/components/Label.h"
+#include "levelCompletedState.h"
 #include "optionsState.h"
 
 class mainMenuState : public IState {
