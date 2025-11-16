@@ -17,8 +17,9 @@ struct SavedLevelData {
     int bestScore;
     double elapsedSeconds;
     int stars;
+    bool completed;
     SavedLevelData(int LevelID, int bestScore = 0, double elapsedSeconds = 0.0, int stars = 0) :
-        levelID(levelID), bestScore(bestScore), elapsedSeconds(elapsedSeconds, stars(stars)) {}
+        levelID(LevelID), bestScore(bestScore), elapsedSeconds(elapsedSeconds), stars(stars) {}
 };
 
 struct SaveData {

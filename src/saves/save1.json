@@ -1,0 +1,10 @@
+{
+  "playerName": "Player",
+  "highestLevelUnlocked": 1,
+  "currency": 0,
+  "savedLevels": [
+    {"levelID": 1, "bestScore": 0, "elapsedSeconds": 0.0, "stars": 0, "completed": false},
+    {"levelID": 2, "bestScore": 0, "elapsedSeconds": 0.0, "stars": 0, "completed": false},
+    {"levelID": 3, "bestScore": 0, "elapsedSeconds": 0.0, "stars": 0, "completed": false}
+  ]
+}
