@@ -24,6 +24,16 @@ void Board::setValue(Pos position, int value) {
     board[row][col] = value;
 }
 
+void Board::clearBoard() {
+    for (int r = 0; r < rows; r++) {
+        for (int c = 0; c < cols; c++) {
+            if (board[r][c] == 1) {
+                board[r][c] = 0;
+            }
+        }
+    }
+}
+
 // other
 bool Board::isEmpty() const {
     for (int r = 0; r < rows; r++) {

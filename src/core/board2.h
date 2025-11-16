@@ -26,6 +26,7 @@ public:
 
     // setters
     void setValue(Pos position, int value);
+    bool clearBoard();
 
     // other
     bool isEmpty() const;
