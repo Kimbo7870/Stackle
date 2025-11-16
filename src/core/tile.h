@@ -20,8 +20,12 @@ public:
     // getters (const so they work with const Tile&)
     int getId() const;
     const std::vector<CellOffset>& getCells() const;
+    bool getIsPlaced() const;
+    Pos getPosition() const;
 
 private:
     Id id;
     std::vector<CellOffset> cells;
+    bool isPlaced;
+    Pos position;
 };

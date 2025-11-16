@@ -11,3 +11,11 @@ int Tile::getId() const {
 const std::vector<CellOffset>& Tile::getCells() const {
     return cells;
 }
+
+int Tile::getIsPlaced() const {
+    return isPlaced;
+}
+
+int Tile::getPosition() const {
+    return position;
+}
