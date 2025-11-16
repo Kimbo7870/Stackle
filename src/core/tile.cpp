@@ -1,3 +1,12 @@
+/*
+ * tile.cpp
+ *
+ *  Created on: Nov 16, 2025
+ *      Author: Jeremy
+ *
+ *      Implementation of Tiles.
+ */
+ 
 #include "core/tile.h"
 #include <utility> // for std::move
 

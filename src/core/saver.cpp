@@ -4,7 +4,7 @@
  *  Created on: Nov 16, 2025
  *      Author: jeremy
  *
- *      Saves and recalls data between games
+ *      Implements the saving functions.
  */
 
 #include "core/saver.h"

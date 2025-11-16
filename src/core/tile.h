@@ -1,8 +1,8 @@
 /*
  * tile.h
  *
- *  Created on: Oct 20, 2025
- *      Author: jyeun
+ *  Created on: Nov 16, 2025
+ *      Author: Jeremy
  *
  *      Class to represent tiles. Basicaly an id as well as a set of coordinates.
  */
