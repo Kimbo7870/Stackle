@@ -2,7 +2,10 @@
 #include <utility> // for std::move
 
 Tile::Tile(Id idParam, std::vector<CellOffset> cellsParam) :
-	id(idParam), cells(std::move(cellsParam)) {}
+	id(idParam), cells(std::move(cellsParam), isPlaced(false), position({0,0})) {}
+
+Tile::Tile(Id idParam, std::vector<CellOffset> cellsParam, bool isPlaced, Pos position) :
+	id(idParam), cells(std::move(cellsParam), isPlaced(isPlaced), position(position)) {}
 
 int Tile::getId() const {
     return id;

@@ -16,6 +16,7 @@ public:
     using Id = int;
 
     Tile(Id id, std::vector<CellOffset> cells);
+    Tile(Id id, std::vector<CellOffset> cells, bool isPlaced, Pos position);
 
     // getters (const so they work with const Tile&)
     int getId() const;
