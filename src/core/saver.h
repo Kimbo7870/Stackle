@@ -1,23 +1,31 @@
 /*
  * saver.h
  *
- *  Created on: Oct 20, 2025
- *      Author: jyeun
+ *  Created on: Nov 16, 2025
+ *      Author: jeremy
  *
- *      Saves various aspects of the game to a json file
+ *      Saves and recalls data between games
  */
 
 #pragma once
 #include "core/saveData.h"
-#include <filesystem>
-#include <optional>
+#include <string>
 
 class Saver {
 public:
-    // write SaveData -> JSON file
-    static bool save(const SaveData& data, const std::filesystem::path& file);
+    static bool saveToFile(const SaveData& data, const std::string& filename);
+    static bool loadFromFile(const SaveData& data, const std::string& filename);
 
-    // read JSON file -> SaveData
-    // std::optional so we can return "nothing" if the file is missing/bad
-    static std::optional<SaveData> load(const std::filesystem::path& file);
+private:
+    // Level Data
+    static void to_json(json& j, const LevelData& d);
+    static void from_json(const json& j, LevelData& d);
+
+    // Board Data
+    static void to_json(json& j, const BoardData& d);
+    static void from_json(const json& j, BoardData& d);
+
+    // Save Data
+    static void to_json(json& j, const SaveData& d);
+    static void from_json(const json& j, SaveData& d);
 };

@@ -24,6 +24,10 @@ public:
     bool getIsPlaced() const;
     Pos getPosition() const;
 
+    //setters
+    void setPosition();
+    void setPosition(Pos position);
+
 private:
     Id id;
     std::vector<CellOffset> cells;

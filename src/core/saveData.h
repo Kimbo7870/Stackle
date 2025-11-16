@@ -24,8 +24,8 @@ struct LevelData {
     int stars;
     bool completed;
 
-    LevelData(int LevelID, int bestScore = 0, double elapsedSeconds = 0.0, int stars = 0, bool completed = false) :
-        levelID(LevelID), bestScore(bestScore), elapsedSeconds(elapsedSeconds), stars(stars), completed(completed) {}
+    LevelData(int LevelIDParam, int bestScoreParam = 0, double elapsedSecondsParam = 0.0, int starsParam = 0, bool completedParam = false) :
+        levelID(LevelIDParam), bestScore(bestScoreParam), elapsedSeconds(elapsedSecondsParam), stars(starsParam), completed(completedParam) {}
 };
 
 struct BoardData {
@@ -35,8 +35,8 @@ struct BoardData {
     std::vector<std::string> mask;
     std::vector<Tile> pieces;
 
-    BoardData(int LevelID, int rows = 0, int cols = 0, std::vector<std::string> mask = {}, std::vector<Tile> pieces = {}) :
-        levelID(LevelID), rows(rows), cols(cols), mask(mask), pieces(pieces) {}
+    BoardData(int LevelIDParam, int rowsParam = 0, int colsParam = 0, std::vector<std::string> maskParam = {}, std::vector<Tile> piecesParam = {}) :
+        levelID(LevelIDParam), rows(rowsParam), cols(colsParam), mask(maskParam), pieces(piecesParam) {}
 };
 
 struct SaveData {
@@ -46,7 +46,7 @@ struct SaveData {
     std::vector<LevelData> savedLevels;
     std::vector<BoardData> savedBoards;
 
-    SaveData(std::string playerName = "Unknown", int highestLevelUnlocked, int currency, std::vector<LevelData> savedLevels = {}, std::vector<BoardData> savedBoards = {}) :
-        playerName(playerName), highestLevelUnlocked(highestLevelUnlocked), currency(currency), savedLevels(savedLevels), savedBoards(savedBoards) {}
+    SaveData(std::string playerNameParam = "Unknown", int highestLevelUnlockedParam, int currencyParam, std::vector<LevelData> savedLevelsParam = {}, std::vector<BoardData> savedBoardsParam = {}) :
+        playerName(playerNameParam), highestLevelUnlocked(highestLevelUnlockedParam), currency(currencyParam), savedLevels(savedLevelsParam), savedBoards(savedBoardsParam) {}
 };
 

@@ -4,8 +4,8 @@
 Tile::Tile(Id idParam, std::vector<CellOffset> cellsParam) :
 	id(idParam), cells(std::move(cellsParam), isPlaced(false), position({0,0})) {}
 
-Tile::Tile(Id idParam, std::vector<CellOffset> cellsParam, bool isPlaced, Pos position) :
-	id(idParam), cells(std::move(cellsParam), isPlaced(isPlaced), position(position)) {}
+Tile::Tile(Id idParam, std::vector<CellOffset> cellsParam, bool isPlacedParam, Pos positionParam) :
+	id(idParam), cells(std::move(cellsParam), isPlaced(isPlacedParam), position(positionParam)) {}
 
 int Tile::getId() const {
     return id;
@@ -21,4 +21,14 @@ int Tile::getIsPlaced() const {
 
 int Tile::getPosition() const {
     return position;
+}
+
+void Tile::setPosition() {
+    position = {0, 0};
+    isPlaced = false;
+}
+
+void Tile::setPosition(Pos positionParam) {
+    position = positionParam;
+    isPlaced = true;
 }
