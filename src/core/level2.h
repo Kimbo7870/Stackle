@@ -29,7 +29,7 @@ public:
 
     // setters
     void addTileToBoard(Tile tile);
-    void removeTileFromBoard(int tileId);
+    void removeTileFromBoard(Tile tile);
     void saveLevel();
 
 private:
