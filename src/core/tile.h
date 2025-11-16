@@ -9,27 +9,29 @@
 
 #pragma once
 #include <vector>
-#include "core/types.h"   // brings in CellOffset { int dr; int dc; }
+#include "core/types.h"
 
 class Tile {
 public:
-    using Id = int;
+    // constructors
+    Tile(int id, std::vector<CellOffset> cells);
+    Tile(int id, std::vector<CellOffset> cells, bool isPlaced, Pos position);
 
-    Tile(Id id, std::vector<CellOffset> cells);
-    Tile(Id id, std::vector<CellOffset> cells, bool isPlaced, Pos position);
+    // deconstructors
+    ~Tile() = default;
 
-    // getters (const so they work with const Tile&)
-    int getId() const;
-    const std::vector<CellOffset>& getCells() const;
-    bool getIsPlaced() const;
-    Pos getPosition() const;
+    // getters
+    int getId() const { return id; };
+    std::vector<CellOffset>& getCells() const { return cells; };
+    bool getIsPlaced() const { return isPlaced; };
+    Pos getPosition() const { return position; };
 
-    //setters
-    void setPosition();
+    // setters
+    void setPosition(); // set position to 0,0
     void setPosition(Pos position);
 
 private:
-    Id id;
+    int id;
     std::vector<CellOffset> cells;
     bool isPlaced;
     Pos position;
