@@ -35,6 +35,7 @@ public:
     // other
     bool isEmpty() const;
     bool isComplete() const;
+    bool isPlayable(Pos position) const;
     json toJson() const;
     static Board fromJson(const json& j);
 
