@@ -68,7 +68,7 @@ void gameOverState::handleInput() {
         goToMainMenu();
     }
 
-    if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE)) {
+    if ((IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE)) && FileExists(buildLevelPath(nextLevel).c_str()) {
         goToNextLevel();
     }
 }
@@ -114,6 +114,14 @@ void gameOverState::restartLevel() {
 //next level by loading the level with level id + 1 
 void gameOverState::goToNextLevel() {
     int nextLevel = currentLevelId + 1;
+
+    // level doesn't exist (last level)
+    if (!FileExists(buildLevelPath(nextLevel).c_str())) {
+        TraceLog(LOG_INFO, "Next level %d does not exist — returning to main menu", nextLevel);
+        goToMainMenu();
+        return;
+    }
+
     try {
         const Level level = Level::loadLevel(nextLevel);
         stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, nextLevel));
