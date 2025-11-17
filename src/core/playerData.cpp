@@ -40,7 +40,25 @@ void PlayerData::subCurrency(int value) {
     currency -= value;
 }
 
-// other
+// save
+json PlayerData::toJson() const {
+    json j;
+    j["username"] = username;
+    j["highestLevelUnlocked"] = highestLevelUnlocked;
+    j["currency"] = currency;
+    return j;
+}
+
+PlayerData PlayerData::fromJson(const json& j) {
+    PlayerData data;
+
+    data.username = j.value("username", "Player1");
+    data.highestLevelUnlocked = j.value("highestLevelUnlocked", 1);
+    data.currency = j.value("currency", 0);
+
+    return data;
+}
+
 bool PlayerData::save() const {
     try {
         std::string path = "app/saves/player_" + username + ".json";
