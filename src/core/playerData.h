@@ -16,6 +16,7 @@ using json = nlohmann::json;
 class PlayerData {
 public:
     // constructors
+    PlayerData();
     PlayerData(std::string username);
     PlayerData(std::string username, int highestLevelUnlocked, int currency);
 
@@ -33,8 +34,8 @@ public:
     void setCurrency(int value);
 
     // other
-    nlohmann::json toJson() const;
-    static PlayerData fromJson(const nlohmann::json& j);
+    json toJson() const;
+    static PlayerData fromJson(const json& j);
 
 private:
     std::string username;
