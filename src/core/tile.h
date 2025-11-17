@@ -8,8 +8,11 @@
  */
 
 #pragma once
-#include <vector>
 #include "core/types.h"
+#include <vector>
+#include <nlohmann/json.hpp>
+
+using json = nlohmann::json;
 
 class Tile {
 public:
@@ -29,6 +32,10 @@ public:
     // setters
     void setPosition(); // set position to 0,0
     void setPosition(Pos position);
+
+    // other
+    nlohmann::json toJson() const;
+    static Tile fromJson(const nlohmann::json& j);
 
 private:
     int id;

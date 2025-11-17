@@ -9,6 +9,9 @@
 
 #pragma once
 #include <vector>
+#include <nlohmann/json.hpp>
+
+using json = nlohmann::json;
 
 class Board {
 public:
@@ -26,11 +29,13 @@ public:
 
     // setters
     void setValue(Pos position, int value);
-    bool clearBoard();
+    void clearBoard();
 
     // other
     bool isEmpty() const;
     bool isComplete() const;
+    nlohmann::json toJson() const;
+    static Board fromJson(const nlohmann::json& j);
 
 private:
     int id;

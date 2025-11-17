@@ -4,7 +4,7 @@
  *  Created on: Nov 16, 2025
  *      Author: Jeremy
  *
- *      Class to represent levels.
+ *      Class to represent levels states.
  */
 
 #pragma once
@@ -12,6 +12,10 @@
 #include "core/types.h"
 #include "core/tile.h"
 #include "core/board.h"
+#include <fstream>
+#include <nlohmann/json.hpp>
+
+using json = nlohmann::json;
 
 class Level {
 public:
@@ -28,9 +32,12 @@ public:
     std::vector<Tile> getPieces() const { return pieces; }
 
     // setters
-    void addTileToBoard(Tile tile);
-    void removeTileFromBoard(Tile tile);
-    void saveLevel();
+    bool addTileToBoard(Tile tile);
+    bool removeTileFromBoard(Tile tile);
+
+    // other
+    bool saveLevel();
+    static Level loadLevel(int id);
 
 private:
     int id;

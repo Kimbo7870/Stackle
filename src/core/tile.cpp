@@ -8,7 +8,6 @@
  */
  
 #include "core/tile.h"
-#include <utility> // for std::move
 
 // constructors
 Tile::Tile(int idParam, std::vector<CellOffset> cellsParam) :
@@ -26,4 +25,47 @@ void Tile::setPosition() {
 void Tile::setPosition(Pos positionParam) {
     position = positionParam;
     isPlaced = true;
+}
+
+// other
+json Tile::toJson() const {
+    json j;
+    j["id"] = id;
+    j["isPlaced"] = isPlaced;
+
+    j["position"] = {
+        {"row", position.row},
+        {"col", position.col}
+    };
+
+    json cellsJson = json::array();
+    for (const auto& cell : cells) {
+        cellsJson.push_back({
+            {"dr", cell.dr},
+            {"dc", cell.dc}
+        });
+    }
+
+    j["cells"] = cellsJson;
+
+    return j;
+}
+
+Tile Tile::fromJson(const json& j) {
+    int id = j.at("id").get<int>();
+    bool isPlaced = j.at("isPlaced").get<bool>();
+
+    Pos pos;
+    pos.row = j.at("position").at("row").get<int>();
+    pos.col = j.at("position").at("col").get<int>();
+
+    std::vector<CellOffset> cells;
+    for (const auto& c : j.at("cells")) {
+        CellOffset off;
+        off.dr = c.at("dr").get<int>();
+        off.dc = c.at("dc").get<int>();
+        cells.push_back(off);
+    }
+
+    return Tile(id, cells, isPlaced, pos);
 }

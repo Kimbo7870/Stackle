@@ -1,17 +1,22 @@
+/*
+ * board.cpp
+ *
+ *  Created on: Nov 16, 2025
+ *      Author: Jeremy
+ *
+ *      Implementation of the board.
+ */
+
 #include "board2.h"
-#include <stdexcept>
 
 // constructors
 Board::Board(int id, int rows, int cols) 
-    : id(id), rows(rows), cols(cols), board(rows, std::vector<int>(cols, 0)) 
-{
-    // Initialize all cells to 0 by default
-}
+    : id(id), rows(rows), cols(cols), board(rows, std::vector<int>(cols, 0)) {}
 
 // getters
 int Board::getValue(Pos position) const {
     if (position.r < 0 || position.r >= rows || position.c < 0 || position.c >= cols) {
-        throw std::out_of_range("Board::getValue - Index out of bounds");
+        return -1;
     }
     return board[row][col];
 }
@@ -19,7 +24,7 @@ int Board::getValue(Pos position) const {
 // setters
 void Board::setValue(Pos position, int value) {
     if (position.r < 0 || position.r >= rows || position.c < 0 || position.c >= cols) {
-        throw std::out_of_range("Board::setValue - Index out of bounds");
+        return;
     }
     board[row][col] = value;
 }
@@ -55,4 +60,40 @@ bool Board::isComplete() const {
         }
     }
     return true;
+}
+
+json Board::toJson() const {
+    json j;
+    j["id"] = id;
+    j["rows"] = rows;
+    j["cols"] = cols;
+
+    json mask = json::array();
+    for (int r = 0; r < rows; ++r) {
+        json rowArr = json::array();
+        for (int c = 0; c < cols; ++c) {
+            rowArr.push_back(board[r][c]);
+        }
+        mask.push_back(rowArr);
+    }
+
+    j["mask"] = mask;
+    return j;
+}
+
+Board Board::fromJson(const json& j) {
+    int id = j.at("id").get<int>();
+    int rows = j.at("rows").get<int>();
+    int cols = j.at("cols").get<int>();
+
+    Board board(id, rows, cols);
+
+    const auto& mask = j.at("mask");
+    for (int r = 0; r < rows; ++r) {
+        for (int c = 0; c < cols; ++c) {
+            board.setValue({r, c}, mask[r][c].get<int>());
+        }
+    }
+
+    return board;
 }
