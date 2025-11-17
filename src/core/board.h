@@ -10,6 +10,7 @@
 #pragma once
 #include <vector>
 #include <nlohmann/json.hpp>
+#include "core/types.h"
 
 using json = nlohmann::json;
 

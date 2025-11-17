@@ -25,7 +25,7 @@ public:
 
     // getters
     int getId() const { return id; };
-    std::vector<CellOffset>& getCells() const { return cells; };
+    const std::vector<CellOffset>& getCells() const { return cells; };
     bool getIsPlaced() const { return isPlaced; };
     Pos getPosition() const { return position; };
 

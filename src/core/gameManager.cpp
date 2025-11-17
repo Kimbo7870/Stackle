@@ -14,9 +14,10 @@ GameManager::GameManager() : currentLevel(std::nullopt), score(0) {}
 // Internal helpers
 Tile* GameManager::getTile(int tileId) {
     if (!currentLevel) return nullptr;
-    for (auto& t : const_cast<std::vector<Tile>&>(currentLevel->getPieces())) {
-        if (t.getId() == tileId) return &t;
-    }
+	auto& pieces = currentLevel->getPieces();
+	for (int i = 0; i < pieces.size(); ++i)
+		if (pieces[i].getId() == tileId)
+			return &(pieces.data()[i]);
     return nullptr;
 }
 
@@ -31,7 +32,6 @@ bool GameManager::loadLevel(int levelId) {
         score = 0;
         levelTimer.reset();
         levelTimer.start();
-        resetScore();
         return true;
     } catch (...) {
         return false;
@@ -142,9 +142,9 @@ bool GameManager::mirrorTileV(int tileId) {
 }
 
 // Status checks
-bool GameManager::isLevelComplete() const {
-    if (!currentLevel) return false;
-
+bool GameManager::isLevelComplete() {
+    if (!currentLevel)
+		return false;
     bool complete = currentLevel->getBoard().isComplete();
 
     if (complete && levelTimer.isRunning()) {
@@ -158,7 +158,7 @@ bool GameManager::isLevelComplete() const {
         const_cast<Level*>(currentLevel.operator->())->setHighScore(getScore());
 
         // Save level with new stats
-        lvl->saveLevel();
+        currentLevel->saveLevel();
     }
 
     return complete;
@@ -167,7 +167,7 @@ bool GameManager::isLevelComplete() const {
 bool GameManager::isTilePlaced(int tileId) const {
     if (!currentLevel) return false;
 
-    for (const auto& t : currentLevel->getPieces()) {
+    for (const auto& t : const_cast<Level*>(currentLevel.operator->())->getPieces()) {
         if (t.getId() == tileId && t.getIsPlaced())
             return true;
     }
@@ -198,5 +198,5 @@ const Board& GameManager::getBoard() const {
 }
 
 const std::vector<Tile>& GameManager::getTiles() const {
-    return currentLevel->getPieces();
+    return const_cast<Level*>(currentLevel.operator->())->getPieces();
 }

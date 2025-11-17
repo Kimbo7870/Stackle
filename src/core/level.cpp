@@ -7,6 +7,7 @@
  *      Implementation of level states.
  */
  
+#include <fstream>
 #include "core/level.h"
 
 // constructors
@@ -17,12 +18,12 @@ Level::Level(int id, Board board, std::vector<Tile> pieces)
 
 
 // setters
-void setBestTime(double time) { 
+void Level::setBestTime(double time) { 
     if (bestTime == 0.0 || time < bestTime) 
         bestTime = time; 
 }
 
-void setHighScore(int score) {
+void Level::setHighScore(int score) {
     if (score > highScore)
         highScore = score;
 }

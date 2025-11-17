@@ -5,7 +5,6 @@
 #include <limits>    // for std::numeric_limits
 #include <string>
 
-#include "core/level.h"
 #include "app/states/mainMenuState.h" // For exit button
 #include "app/audio/Sound.h"
 
@@ -26,7 +25,7 @@ static CellOffset rotateOffset(CellOffset v, int rotation) {
     return v; // should never get here, but keeps compiler happy
 }
 
-static Color colorForTileId(Tile::Id id) {
+static Color colorForTileId(int id) {
     static const Color palette[7] = {
         { 255,   0,   0, 255 }, // Red
         { 255, 127,   0, 255 }, // Orange
@@ -59,8 +58,8 @@ static void computeTileBounds(const Tile& tile, int rotation,
 }
 
 // GameState constructor containing reference to the State Machine and the actual Game Board
-GameState::GameState(const LevelData& level, StateMachine& stateMachineInstance, int levelIdValue) :
-	gameBoard(level), stateMachine(stateMachineInstance), levelId(levelIdValue),
+GameState::GameState(const Level& level, StateMachine& stateMachineInstance, int levelIdValue) :
+	gameBoard(level.getBoard()), stateMachine(stateMachineInstance), levelId(levelIdValue),
     optionsButton(
         17.0f,
         17.0f,
@@ -76,15 +75,17 @@ GameState::GameState(const LevelData& level, StateMachine& stateMachineInstance,
     
     {
     // Label at the top of the screen
-    levelLabelText = level.name;
+	// Zero-pad the levelId
+	const auto levelIdStr = std::to_string(levelId);
+    levelLabelText = "Level " + std::string(2 - levelIdStr.length(), '0') + levelIdStr;
 	currentScore = 0;
 
     // --- Build draggable pieces from LevelData::pieces ------------------
 
     const float screenW = static_cast<float>(GetScreenWidth());
     const float screenH = static_cast<float>(GetScreenHeight());
-    const int rows = gameBoard.rows();
-    const int cols = gameBoard.cols();
+    const int rows = gameBoard.getRows();
+    const int cols = gameBoard.getCols();
 
     // Same sizing logic as in render()
     constexpr float margin = 320.0f;
@@ -97,22 +98,20 @@ GameState::GameState(const LevelData& level, StateMachine& stateMachineInstance,
     float nextX = margin;
     float nextY = screenH - cellSize * 2.0f;
 
-    for (const auto& def : level.pieces) {
-        for (int copy = 0; copy < def.count; ++copy) {
-			const DraggablePiece piece{
-				{ def.id, def.cells },
-				{ nextX, nextY },
-				piece.position,
-				0,
-				false,
-				false,
-				{ 0.0f, 0.0f },
-				{ 0, 0 }
-			};
-            pieces.push_back(piece);
-            nextX += cellSize * 2.5f;
-			nextY -= cellSize * 1.5f;
-        }
+    for (const auto& tile : level.getPieces()) {
+		const DraggablePiece piece{
+			{ tile.getId(), tile.getCells() },
+			{ nextX, nextY },
+			piece.position,
+			0,
+			false,
+			false,
+			{ 0.0f, 0.0f },
+			{ 0, 0 }
+		};
+		pieces.push_back(piece);
+		nextX += cellSize * 2.5f;
+		nextY -= cellSize * 1.5f;
     }
 
     optionsButton.setCornerRadius(0.3f);
@@ -167,8 +166,8 @@ void GameState::handleInput() {
     //// End logic for x button at top right of screen ////
 
     // --- Drag & drop for pieces ----------------------------------------
-    const int rows = gameBoard.rows();
-    const int cols = gameBoard.cols();
+    const int rows = gameBoard.getRows();
+    const int cols = gameBoard.getCols();
     if (rows <= 0 || cols <= 0)
 		return;
 
@@ -315,8 +314,8 @@ void GameState::render() {
     DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), topBg, bottomBg);
 
     // P2: Get board dimensions (info set in the level data JSON files)
-    const int rows = gameBoard.rows();
-    const int cols = gameBoard.cols();
+    const int rows = gameBoard.getRows();
+    const int cols = gameBoard.getCols();
     if (rows <= 0 || cols <= 0) {
         DrawText("GameState: invalid board (rows/cols <= 0)", 20, 20, 20, RED);
         return;

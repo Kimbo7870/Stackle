@@ -1,51 +1,51 @@
-#include "levelCompletedState.h"
+#include "app/states/gameState.h"
+#include "app/states/levelCompletedState.h"
+#include "core/level.h"
+#include "app/states/mainMenuState.h"
 
-levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int finalScore)
-    : stateMachine(sm),
-      currentLevelId(levelId),
-      score(finalScore),
-      titleLabel(
-          { GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f - 120.0f },
-          "Level " + std::to_string(levelId) + " Completed!",
-          80,
-          WHITE,
-          app::ui::TextAlignment::CENTER
-      ),
-      nextLevelButton(
-          (GetScreenWidth() - 500) / 2.0f,
-          GetScreenHeight() / 2.0f + 20.0f,
-          500, 100,
-          "NEXT LEVEL",
-          50,
-          [this]() {
-              int nextLevel = currentLevelId + 1;
-                std::string levelPath = std::string("src/levels/level") 
-                    + (nextLevel < 10 ? "0" : "") 
-                    + std::to_string(nextLevel) 
-                    + ".json";
-                try {
-                    const LevelData level = LevelLoader::fromFile(levelPath);
-                    stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, nextLevel));
-                } catch (...) {
-                  stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
-              }
-          }
-      ),
-      homeButton(
-          (GetScreenWidth() - 400) / 2.0f,
-          GetScreenHeight() / 2.0f + 150.0f,
-          400, 80,
-          "HOME",
-          40,
-          [this]() {
-              stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
-          }
-      ),displayedScore(0.0f),
-      scoreAnimTime(0.0f),
-      scoreAnimDuration(1.6f),
-      scoreFontSizeBase(50.0f),
-      scoreFontScale(1.0f),
-      scoreAnimDone(false)
+levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int finalScore) :
+	stateMachine(sm),
+    currentLevelId(levelId),
+    score(finalScore),
+    titleLabel(
+    	{ GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f - 120.0f },
+        "Level " + std::to_string(levelId) + " Completed!",
+        80,
+        WHITE,
+        app::ui::TextAlignment::CENTER
+	),
+    nextLevelButton(
+        (GetScreenWidth() - 500) / 2.0f,
+        GetScreenHeight() / 2.0f + 20.0f,
+        500, 100,
+        "NEXT LEVEL",
+        50,
+        [this]() {
+			int nextLevel = currentLevelId + 1;
+			try {
+				const Level level = Level::loadLevel(nextLevel);
+                stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, nextLevel));
+            } catch (...) {
+                stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
+            }
+        }
+    ),
+    homeButton(
+        (GetScreenWidth() - 400) / 2.0f,
+        GetScreenHeight() / 2.0f + 150.0f,
+        400, 80,
+        "HOME",
+        40,
+        [this]() {
+            stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
+        }
+    ),
+	displayedScore(0.0f),
+    scoreAnimTime(0.0f),
+    scoreAnimDuration(1.6f),
+    scoreFontSizeBase(50.0f),
+    scoreFontScale(1.0f),
+    scoreAnimDone(false)
 {
     nextLevelButton.setBackgroundColor({50, 200, 50, 200});
     nextLevelButton.setHoverColor({70, 220, 70, 255});

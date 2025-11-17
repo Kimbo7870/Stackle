@@ -1,14 +1,7 @@
-#ifndef SRC_APP_STATES_LEVELCOMPLETEDSTATE_H_
-#define SRC_APP_STATES_LEVELCOMPLETEDSTATE_H_
-
+#pragma once
 #include "../stateMachine.h"
 #include "../ui/components/Label.h"
 #include "../ui/components/Button.h"
-#include "gameState.h"
-#include "mainMenuState.h"
-#include "core/level.h"
-#include <string>
-#include <cmath>
 
 class levelCompletedState : public IState {
 public:
@@ -38,4 +31,3 @@ private:
     app::ui::Button nextLevelButton;
     app::ui::Button homeButton;
 };
-#endif

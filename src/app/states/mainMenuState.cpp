@@ -15,7 +15,7 @@ mainMenuState::mainMenuState(StateMachine& sm) :
             // On click, change to GameState (placeholder level data for now)
             // You would replace LevelData{} with actual level selection logic
             // stateMachine.changeState...
-            const LevelData level = LevelLoader::fromFile("src/levels/exampleLevel.json");
+			const Level level = Level::loadLevel(1);
             stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, 1));
         }
     ),

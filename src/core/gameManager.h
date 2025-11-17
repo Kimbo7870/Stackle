@@ -13,7 +13,6 @@
 #include "core/tile.h"
 #include "core/timer.h"
 #include <optional>
-#include <iostream>
 
 class GameManager {
 public:
@@ -33,7 +32,7 @@ public:
     bool mirrorTileV(int tileId);
 
     // Status
-    bool isLevelComplete() const;
+    bool isLevelComplete();
     bool isTilePlaced(int tileId) const;
 
     // Score & Timer

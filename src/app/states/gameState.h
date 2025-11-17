@@ -10,6 +10,8 @@
 #pragma once
 #include "app/stateMachine.h"
 #include "core/board.h"
+#include "core/level.h"
+#include "core/tile.h"
 #include "app/ui/components/Label.h"
 #include "app/ui/components/Button.h"
 #include "app/ui/components/Icon.h"
@@ -22,7 +24,7 @@ public:
     // - level: LevelData describing one puzzle (rows/cols, boardMask, pieces)
     // - stateMachineInstance: reference to the global StateMachine
     // - levelIdValue: numeric ID for this level (1..4 per RAD)
-    GameState(const LevelData& level, StateMachine& stateMachineInstance, int levelIdValue);
+    GameState(const Level& level, StateMachine& stateMachineInstance, int levelIdValue);
 
     // call onEnter when gameState becomes the active state, which sets up buttons and behaviors of GUI
     void onEnter() override;

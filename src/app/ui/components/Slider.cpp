@@ -1,4 +1,7 @@
 #include "Slider.h"
+#include <sstream>
+#include <iomanip>
+#include <cmath>
 
 namespace app::ui {
 

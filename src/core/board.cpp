@@ -18,7 +18,7 @@ int Board::getValue(Pos position) const {
     if (position.r < 0 || position.r >= rows || position.c < 0 || position.c >= cols) {
         return -1;
     }
-    return board[row][col];
+    return board[position.r][position.c];
 }
 
 // setters
@@ -26,7 +26,7 @@ void Board::setValue(Pos position, int value) {
     if (position.r < 0 || position.r >= rows || position.c < 0 || position.c >= cols) {
         return;
     }
-    board[row][col] = value;
+    board[position.r][position.c] = value;
 }
 
 void Board::clearBoard() {

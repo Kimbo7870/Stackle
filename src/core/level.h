@@ -9,13 +9,8 @@
 
 #pragma once
 #include <vector>
-#include "core/types.h"
 #include "core/tile.h"
 #include "core/board.h"
-#include <fstream>
-#include <nlohmann/json.hpp>
-
-using json = nlohmann::json;
 
 class Level {
 public:
@@ -28,8 +23,8 @@ public:
 
     // getters
     int getId() const { return id; };
-    Board getBoard() const { return board; }
-    std::vector<Tile> getPieces() const { return pieces; }
+    const Board& getBoard() const { return board; }
+    std::vector<Tile>& getPieces() { return pieces; }
     double getBestTime() const { return bestTime; }
     int getHighScore() const { return highScore; }
 

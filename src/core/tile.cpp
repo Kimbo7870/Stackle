@@ -11,10 +11,10 @@
 
 // constructors
 Tile::Tile(int idParam, std::vector<CellOffset> cellsParam) :
-	id(idParam), cells(std::move(cellsParam), isPlaced(false), position({0,0})) {}
+	id(idParam), cells(std::move(cellsParam)), isPlaced(false), position({0, 0}) {}
 
 Tile::Tile(int idParam, std::vector<CellOffset> cellsParam, bool isPlacedParam, Pos positionParam) :
-	id(idParam), cells(std::move(cellsParam), isPlaced(isPlacedParam), position(positionParam)) {}
+	id(idParam), cells(std::move(cellsParam)), isPlaced(isPlacedParam), position(positionParam) {}
 
 // setters
 void Tile::setPosition() {
@@ -88,8 +88,8 @@ json Tile::toJson() const {
     j["isPlaced"] = isPlaced;
 
     j["position"] = {
-        {"row", position.row},
-        {"col", position.col}
+        {"row", position.r},
+        {"col", position.c}
     };
 
     json cellsJson = json::array();
@@ -110,8 +110,8 @@ Tile Tile::fromJson(const json& j) {
     bool isPlaced = j.at("isPlaced").get<bool>();
 
     Pos pos;
-    pos.row = j.at("position").at("row").get<int>();
-    pos.col = j.at("position").at("col").get<int>();
+    pos.r = j.at("position").at("row").get<int>();
+    pos.c = j.at("position").at("col").get<int>();
 
     std::vector<CellOffset> cells;
     for (const auto& c : j.at("cells")) {
