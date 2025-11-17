@@ -33,8 +33,13 @@ public:
     void setPosition(); // set position to 0,0
     void setPosition(Pos position);
 
+    // rotate
+    void rotate90CW();
+    void rotate90CCW();
+    void mirrorHorizontal();
+    void mirrorVertical();
+
     // other
-    void rotate90();
     nlohmann::json toJson() const;
     static Tile fromJson(const nlohmann::json& j);
 

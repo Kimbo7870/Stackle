@@ -27,18 +27,42 @@ void Tile::setPosition(Pos positionParam) {
     isPlaced = true;
 }
 
-// other
-void Tile::rotate90() {
+// rotate
+// (dr, dc) -> (-dc, dr)
+void Tile::rotate90CW() {
     for (auto& cell : cells) {
         int oldDr = cell.dr;
         int oldDc = cell.dc;
-
-        // (dr, dc) → (-dc, dr)
         cell.dr = -oldDc;
         cell.dc = oldDr;
     }
 }
 
+// (dr, dc) -> (dc, -dr)
+void Tile::rotate90CCW() {
+    for (auto& cell : cells) {
+        int oldDr = cell.dr;
+        int oldDc = cell.dc;
+        cell.dr = oldDc;
+        cell.dc = -oldDr;
+    }
+}
+
+// (dr, dc) -> (dr, -dc)
+void Tile::mirrorHorizontal() {
+    for (auto& cell : cells) {
+        cell.dc = -cell.dc;
+    }
+}
+
+// (dr, dc) -> (-dr, dc)
+void Tile::mirrorVertical() {
+    for (auto& cell : cells) {
+        cell.dr = -cell.dr;
+    }
+}
+
+// other
 json Tile::toJson() const {
     json j;
     j["id"] = id;
