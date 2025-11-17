@@ -110,8 +110,8 @@ GameState::GameState(const Level& level, StateMachine& stateMachineInstance, int
 			{ 0, 0 }
 		};
 		pieces.push_back(piece);
-		nextX += cellSize * 2.5f;
-		nextY -= cellSize * 1.5f;
+		nextX += cellSize * 1.5f;
+		nextY -= cellSize * 0.5f;
     }
 
     optionsButton.setCornerRadius(0.3f);
@@ -282,7 +282,7 @@ void GameState::handleInput() {
 			currentScore += 10;
 
 			// WIN CONDITION: if every playable cell is filled, go back to main menu
-			if (gameBoard.isSolved()) {
+			if (gameBoard.isComplete()) {
 				stateMachine.changeState(std::make_unique<levelCompletedState>(stateMachine, levelId, currentScore));
 				return; // leave handleInput immediately after state change
 			}
@@ -404,8 +404,8 @@ void GameState::render() {
 				DrawRectangleRec(cellRect, voidCellColor);
 			} else {
 				Color cellColor = playableCellColor;
-				const int cellValue = gameBoard.cell(p); // -1 empty, >=0 = piece id
-				if (cellValue != -1)
+				const int cellValue = gameBoard.getValue(p); // 0 empty, -1 wall, >=0 = piece id
+				if (cellValue > 0)
 					cellColor = colorForTileId(cellValue);
 				DrawRectangleRec(cellRect, cellColor);
 			}

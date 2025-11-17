@@ -24,11 +24,13 @@ int Board::getValue(Pos position) const {
 bool Board::isPlayable(Pos p) const {
     if (!inBounds(p))
 		return false;
-    return getValue(p) == 0;
+    return getValue(p) != -1;
 }
 
 bool Board::isEmpty(Pos p) const {
-    return isPlayable(p);
+    if (!inBounds(p))
+		return false;
+    return getValue(p) == 0;
 }
 
 bool Board::canPlace(const Tile& t, Pos anchor, int rotation) const {
@@ -98,6 +100,15 @@ bool Board::isEmpty() const {
     return true;
 }
 
+void Board::remove(const Tile& t, Pos anchor, int rotation) {
+    for (auto off : t.getCells()) {
+        auto roff = rot(off, rotation);
+        Pos p{ anchor.r + roff.dr, anchor.c + roff.dc };
+        if (inBounds(p))
+			setValue(p, 0);
+    }
+}
+
 bool Board::isComplete() const {
     for (int r = 0; r < rows; r++) {
         for (int c = 0; c < cols; c++) {
@@ -124,7 +135,7 @@ json Board::toJson() const {
         mask.push_back(rowArr);
     }
 
-    j["mask"] = mask;
+    j["board"] = mask;
     return j;
 }
 
@@ -135,7 +146,7 @@ Board Board::fromJson(const json& j) {
 
     Board board(id, rows, cols);
 
-    const auto& mask = j.at("mask");
+    const auto& mask = j.at("board");
     for (int r = 0; r < rows; ++r) {
         for (int c = 0; c < cols; ++c) {
             board.setValue({r, c}, mask[r][c].get<int>());

@@ -88,8 +88,8 @@ json Tile::toJson() const {
     j["isPlaced"] = isPlaced;
 
     j["position"] = {
-        {"row", position.r},
-        {"col", position.c}
+        {"r", position.r},
+        {"c", position.c}
     };
 
     json cellsJson = json::array();
@@ -110,8 +110,8 @@ Tile Tile::fromJson(const json& j) {
     bool isPlaced = j.at("isPlaced").get<bool>();
 
     Pos pos;
-    pos.r = j.at("position").at("row").get<int>();
-    pos.c = j.at("position").at("col").get<int>();
+    pos.r = j.at("position").at("r").get<int>();
+    pos.c = j.at("position").at("c").get<int>();
 
     std::vector<CellOffset> cells;
     for (const auto& c : j.at("cells")) {
