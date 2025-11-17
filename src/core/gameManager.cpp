@@ -193,10 +193,10 @@ int GameManager::getHighScore() const {
 }
 
 // Accessors
-const Board& GameManager::getBoard() const {
+Board GameManager::getBoard() const {
     return currentLevel->getBoard();
 }
 
-const std::vector<Tile>& GameManager::getTiles() const {
+std::vector<Tile> GameManager::getTiles() const {
     return const_cast<Level*>(currentLevel.operator->())->getPieces();
 }
