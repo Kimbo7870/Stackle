@@ -32,6 +32,8 @@ public:
     void setUsername(std::string text);
     void setHighestLevelUnlocked(int value);
     void setCurrency(int value);
+    void addCurrency(int value);
+    void subCurrency(int value);
 
     // other
     json toJson() const;
