@@ -8,16 +8,11 @@
  *
  */
 
-#ifndef SRC_APP_STATES_GAMEOVERSTATE_H_
-#define SRC_APP_STATES_GAMEOVERSTATE_H_
-
+#pragma once
 #include "raylib.h"
 #include "../stateMachine.h"
 #include "../ui/components/Label.h"
 #include "../ui/components/Button.h"
-#include "gameState.h"
-#include "mainMenuState.h"
-#include "../../core/level.h"
 #include <string>
 
 class gameOverState : public IState {
@@ -51,8 +46,3 @@ private:
     void goToMainMenu();
     std::string buildLevelPath(int levelId) const;
 };
-
-
-
-
-#endif /* SRC_APP_STATES_GAMEOVERSTATE_H_ */

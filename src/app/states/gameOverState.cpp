@@ -1,5 +1,8 @@
 #include "gameOverState.h"
 
+#include "gameState.h"
+#include "mainMenuState.h"
+#include "core/level.h"
 #include <algorithm>
 #include <exception>
 #include <sstream>
@@ -97,7 +100,7 @@ void gameOverState::onExit() {
 //restart level by trying to load level with the same id
 void gameOverState::restartLevel() {
     try {
-        const LevelData level = LevelLoader::fromFile(buildLevelPath(currentLevelId));
+        const Level level = Level::loadLevel(currentLevelId);
         stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, currentLevelId));
     } catch (const std::exception& ex) {
         TraceLog(LOG_WARNING, "Failed to reload level %d: %s", currentLevelId, ex.what());
@@ -112,7 +115,7 @@ void gameOverState::restartLevel() {
 void gameOverState::goToNextLevel() {
     int nextLevel = currentLevelId + 1;
     try {
-        const LevelData level = LevelLoader::fromFile(buildLevelPath(nextLevel));
+        const Level level = Level::loadLevel(nextLevel);
         stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, nextLevel));
     } catch (const std::exception& ex) {
         TraceLog(LOG_WARNING, "Failed to load next level %d: %s", nextLevel, ex.what());
