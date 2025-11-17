@@ -14,7 +14,7 @@ GameManager::GameManager() : currentLevel(std::nullopt), score(0) {}
 // Internal helpers
 Tile* GameManager::getTile(int tileId) {
     if (!currentLevel) return nullptr;
-	auto& pieces = currentLevel->getPieces();
+	auto& pieces = currentLevel->getPiecesMutable();
 	for (int i = 0; i < pieces.size(); ++i)
 		if (pieces[i].getId() == tileId)
 			return &(pieces.data()[i]);

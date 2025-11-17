@@ -24,7 +24,8 @@ public:
     // getters
     int getId() const { return id; };
     const Board& getBoard() const { return board; }
-    std::vector<Tile>& getPieces() { return pieces; }
+    const std::vector<Tile>& getPieces() const { return pieces; }
+    std::vector<Tile>& getPiecesMutable() { return pieces; }
     double getBestTime() const { return bestTime; }
     int getHighScore() const { return highScore; }
 
