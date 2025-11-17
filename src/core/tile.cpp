@@ -63,6 +63,25 @@ void Tile::mirrorVertical() {
 }
 
 // other
+void Tile::normalize() {
+    if (cells.empty()) return;
+
+    // Find minimum row and column among all cells
+    int minDr = cells[0].dr;
+    int minDc = cells[0].dc;
+
+    for (const auto& cell : cells) {
+        if (cell.dr < minDr) minDr = cell.dr;
+        if (cell.dc < minDc) minDc = cell.dc;
+    }
+
+    // Shift all cells so that top-left-most cell is (0,0)
+    for (auto& cell : cells) {
+        cell.dr -= minDr;
+        cell.dc -= minDc;
+    }
+}
+
 json Tile::toJson() const {
     json j;
     j["id"] = id;

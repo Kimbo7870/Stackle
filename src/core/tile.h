@@ -40,6 +40,7 @@ public:
     void mirrorVertical();
 
     // other
+    void normalize();
     nlohmann::json toJson() const;
     static Tile fromJson(const nlohmann::json& j);
 
