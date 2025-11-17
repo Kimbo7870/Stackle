@@ -34,6 +34,7 @@ public:
     void setPosition(Pos position);
 
     // other
+    void rotate90();
     nlohmann::json toJson() const;
     static Tile fromJson(const nlohmann::json& j);
 

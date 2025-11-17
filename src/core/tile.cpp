@@ -28,6 +28,17 @@ void Tile::setPosition(Pos positionParam) {
 }
 
 // other
+void Tile::rotate90() {
+    for (auto& cell : cells) {
+        int oldDr = cell.dr;
+        int oldDc = cell.dc;
+
+        // (dr, dc) → (-dc, dr)
+        cell.dr = -oldDc;
+        cell.dc = oldDr;
+    }
+}
+
 json Tile::toJson() const {
     json j;
     j["id"] = id;
