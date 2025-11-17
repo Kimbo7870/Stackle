@@ -120,10 +120,6 @@ bool Board::isComplete() const {
     return true;
 }
 
-bool Board::isPlayable(Pos position) const {
-    return (getValue(position) == 0);
-}
-
 json Board::toJson() const {
     json j;
     j["id"] = id;
