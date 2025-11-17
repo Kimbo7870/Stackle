@@ -41,8 +41,8 @@ public:
 
     // other
     void normalize();
-    nlohmann::json toJson() const;
-    static Tile fromJson(const nlohmann::json& j);
+    json toJson() const;
+    static Tile fromJson(const json& j);
 
 private:
     int id;

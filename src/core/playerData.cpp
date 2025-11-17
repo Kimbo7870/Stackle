@@ -41,20 +41,35 @@ void PlayerData::subCurrency(int value) {
 }
 
 // other
-json PlayerData::toJson() const {
-    json j;
-    j["username"] = username;
-    j["highestLevelUnlocked"] = highestLevelUnlocked;
-    j["currency"] = currency;
-    return j;
+bool PlayerData::save() const {
+    try {
+        std::string path = "app/saves/player_" + username + ".json";
+
+        std::ofstream file(path);
+        if (!file.is_open())
+            return false;
+
+        file << toJson().dump(4);
+        return true;
+    }
+    catch (...) {
+        return false;
+    }
 }
 
-PlayerData PlayerData::fromJson(const json& j) {
-    PlayerData data;
+PlayerData PlayerData::load(const std::string& username) {
+    std::string path = "app/saves/player_" + username + ".json";
+    std::ifstream file(path);
 
-    data.username = j.value("username", "Player1");
-    data.highestLevelUnlocked = j.value("highestLevelUnlocked", 1);
-    data.currency = j.value("currency", 0);
+    if (!file.is_open()) {
+        // If file doesn't exist, create a default save
+        PlayerData defaultData(username);
+        defaultData.save();
+        return defaultData;
+    }
 
-    return data;
+    json j;
+    file >> j;
+
+    return PlayerData::fromJson(j);
 }
