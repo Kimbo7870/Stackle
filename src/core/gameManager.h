@@ -22,6 +22,15 @@ public:
     void resetLevel();
     int getCurrentLevelId() const;
 
+    // Score management
+    void resetScore();
+    void addScore(int points);
+    void subtractScore(int points);
+    int getScore() const;
+
+    // Timer access
+    double getElapsedTime() const;
+
     // Tile actions
     bool placeTile(int tileId, Pos position);
     bool removeTile(int tileId);
@@ -36,4 +45,6 @@ public:
 
 private:
     std::optional<Level> currentLevel; // none if no level loaded
+    Timer levelTimer;
+    int score = 0;
 };

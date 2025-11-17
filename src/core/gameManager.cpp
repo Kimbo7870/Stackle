@@ -15,6 +15,9 @@ GameManager::GameManager() : currentLevel(std::nullopt) {}
 bool GameManager::loadLevel(int levelId) {
     try {
         currentLevel = Level::loadLevel(levelId);
+        levelTimer.reset();
+        levelTimer.start();
+        resetScore();
         return true;
     } catch (...) {
         return false;
@@ -34,6 +37,29 @@ void GameManager::resetLevel() {
     }
 }
 
+// Score
+void GameManager::resetScore() {
+    score = 0;
+}
+
+void GameManager::addScore(int points) {
+    score += points;
+}
+
+void GameManager::subtractScore(int points) {
+    score -= points;
+    if (score < 0) score = 0;
+}
+
+int GameManager::getScore() const {
+    return score;
+}
+
+// Timer
+double GameManager::getElapsedTime() const {
+    return levelTimer.getElapsedSeconds();
+}
+
 // Tile actions
 int GameManager::getCurrentLevelId() const {
     return currentLevel ? currentLevel->getId() : -1;
@@ -43,7 +69,13 @@ bool GameManager::placeTile(int tileId, Pos position) {
     if (!currentLevel)
         return false;
 
-    return currentLevel->addTileToBoard(tileId, position);
+    bool success = currentLevel->addTileToBoard(tileId, position);
+    if (success) {
+        addScore(10); // successful tile placement
+    } else {
+        subtractScore(5); // penalty for invalid placement
+    }
+    return success;
 }
 
 bool GameManager::removeTile(int tileId) {
@@ -58,7 +90,19 @@ bool GameManager::isLevelComplete() const {
     if (!currentLevel)
         return false;
 
-    return currentLevel->getBoard().isComplete();
+    bool complete = currentLevel->getBoard().isComplete();
+
+    // Stop timer if completed
+    if (complete && levelTimer.isRunning()) {
+        levelTimer.stop();
+
+        // Example scoring based on time: faster completion = higher score
+        double elapsed = levelTimer.getElapsedSeconds();
+        int timeBonus = static_cast<int>(1000.0 / (1.0 + elapsed)); // arbitrary formula
+        const_cast<GameManager*>(this)->addScore(timeBonus);
+    }
+
+    return complete;
 }
 
 bool GameManager::isTilePlaced(int tileId) const {
