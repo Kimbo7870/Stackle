@@ -32,6 +32,14 @@ void PlayerData::setCurrency(int value) {
     currency = value;
 }
 
+void PlayerData::addCurrency(int value) {
+    currency += value;
+}
+
+void PlayerData::subCurrency(int value) {
+    currency -= value;
+}
+
 // other
 json PlayerData::toJson() const {
     json j;
