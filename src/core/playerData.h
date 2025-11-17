@@ -36,8 +36,8 @@ public:
     void subCurrency(int value);
 
     // other
-    json toJson() const;
-    static PlayerData fromJson(const json& j);
+    bool save() const;
+    static PlayerData load(const std::string& username);
 
 private:
     std::string username;

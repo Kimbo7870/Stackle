@@ -35,8 +35,8 @@ public:
     // other
     bool isEmpty() const;
     bool isComplete() const;
-    nlohmann::json toJson() const;
-    static Board fromJson(const nlohmann::json& j);
+    json toJson() const;
+    static Board fromJson(const json& j);
 
 private:
     int id;
