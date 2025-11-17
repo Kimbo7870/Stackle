@@ -7,7 +7,7 @@
  *      Implementation of the game state.
  */
 
-#include "gameManager.h"
+#include "core/gameManager.h"
 
 GameManager::GameManager() : currentLevel(std::nullopt) {}
 
