@@ -404,7 +404,7 @@ void GameState::render() {
 				DrawRectangleRec(cellRect, voidCellColor);
 			} else {
 				Color cellColor = playableCellColor;
-				const int cellValue = gameBoard.cell(p); // -1 empty, >=0 = piece id
+				const int cellValue = gameBoard.getValue(p); // -1 empty, >=0 = piece id
 				if (cellValue != -1)
 					cellColor = colorForTileId(cellValue);
 				DrawRectangleRec(cellRect, cellColor);
