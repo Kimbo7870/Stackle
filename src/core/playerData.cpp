@@ -6,15 +6,18 @@
  *
  *      Implementation of player data.
  */
- 
+
 #include "core/playerData.h"
 
-// constructors
-PlayerData:: PlayerData(std::string username) :
-    username(username), highestLevelUnlocked(1), currency(0) {}
+ // constructors
+PlayerData::PlayerData()
+    : username("Player1"), highestLevelUnlocked(1), currency(0) {}
 
-PlayerData::PlayerData(std::string username, int highestLevelUnlocked, int currency) :
-    username(username), highestLevelUnlocked(highestLevelUnlocked), currency(currency) {}
+PlayerData::PlayerData(std::string username)
+    : username(username), highestLevelUnlocked(1), currency(0) {}
+
+PlayerData::PlayerData(std::string username, int highestLevelUnlocked, int currency)
+    : username(username), highestLevelUnlocked(highestLevelUnlocked), currency(currency) {}
 
 // setters
 void PlayerData::setUsername(std::string text) {
@@ -38,10 +41,12 @@ json PlayerData::toJson() const {
     return j;
 }
 
-static PlayerData::PlayerData fromJson(const json& j) {
+PlayerData PlayerData::fromJson(const json& j) {
     PlayerData data;
-    data.playerName = j.value("username", "Player1");
+
+    data.username = j.value("username", "Player1");
     data.highestLevelUnlocked = j.value("highestLevelUnlocked", 1);
     data.currency = j.value("currency", 0);
+
     return data;
 }
