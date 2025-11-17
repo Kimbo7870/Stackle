@@ -1,14 +1,13 @@
 /*
- * gameManager.cpp
+ * gameManager.h
  *
  *  Created on: Nov 16, 2025
  *      Author: Jeremy
  *
- *      Class representation of multiple levels of the game.
+ *      Class representation of the game state.
  */
 
 #pragma once
-
 #include "core/level.h"
 #include "core/board.h"
 #include "core/tile.h"

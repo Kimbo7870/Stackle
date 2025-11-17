@@ -1,4 +1,13 @@
-#include "game_manager.h"
+/*
+ * gameManager.cpp
+ *
+ *  Created on: Nov 16, 2025
+ *      Author: Jeremy
+ *
+ *      Implementation of the game state.
+ */
+
+#include "gameManager.h"
 
 GameManager::GameManager() : currentLevel(std::nullopt) {}
 

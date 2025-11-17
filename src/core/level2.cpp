@@ -17,7 +17,6 @@ Level::Level(int id, Board board, std::vector<Tile> pieces)
 
 
 // setters
-
 bool Level::addTileToBoard(int tileId, Pos position) {
     // 1. Verify tile exists
     Tile* tile = getTile(tileId);

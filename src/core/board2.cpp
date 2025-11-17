@@ -4,7 +4,7 @@
  *  Created on: Nov 16, 2025
  *      Author: Jeremy
  *
- *      Implementation of the board.
+ *      Implementation of the board state.
  */
 
 #include "board2.h"
