@@ -42,8 +42,8 @@ public:
     int getHighScore() const;
 
     // Accessors
-    const Board& getBoard() const;
-    const std::vector<Tile>& getTiles() const;
+    Board getBoard() const;
+    std::vector<Tile> getTiles() const;
 
 private:
     std::optional<Level> currentLevel;
