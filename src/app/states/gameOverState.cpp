@@ -65,7 +65,7 @@ void gameOverState::handleInput() {
         goToMainMenu();
     }
 
-    if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE)) {
+    if ((IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE)) && FileExists(buildLevelPath(nextLevel).c_str()) {
         goToNextLevel();
     }
 }
@@ -97,8 +97,8 @@ void gameOverState::onExit() {
 //restart level by trying to load level with the same id
 void gameOverState::restartLevel() {
     try {
-        const LevelData level = LevelLoader::fromFile(buildLevelPath(currentLevelId));
-        stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, currentLevelId));
+        //const LevelData level = LevelLoader::fromFile(buildLevelPath(currentLevelId));
+        stateMachine.changeState(std::make_unique<GameState>(stateMachine, currentLevelId));
     } catch (const std::exception& ex) {
         TraceLog(LOG_WARNING, "Failed to reload level %d: %s", currentLevelId, ex.what());
         goToMainMenu();
@@ -111,9 +111,17 @@ void gameOverState::restartLevel() {
 //next level by loading the level with level id + 1 
 void gameOverState::goToNextLevel() {
     int nextLevel = currentLevelId + 1;
+
+    // level doesn't exist (last level)
+    if (!FileExists(buildLevelPath(nextLevel).c_str())) {
+        TraceLog(LOG_INFO, "Next level %d does not exist — returning to main menu", nextLevel);
+        goToMainMenu();
+        return;
+    }
+
     try {
-        const LevelData level = LevelLoader::fromFile(buildLevelPath(nextLevel));
-        stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, nextLevel));
+        //const LevelData level = LevelLoader::fromFile(buildLevelPath(nextLevel));
+        stateMachine.changeState(std::make_unique<GameState>(stateMachine, nextLevel));
     } catch (const std::exception& ex) {
         TraceLog(LOG_WARNING, "Failed to load next level %d: %s", nextLevel, ex.what());
         goToMainMenu();
