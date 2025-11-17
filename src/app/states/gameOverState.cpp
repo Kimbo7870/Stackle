@@ -68,7 +68,7 @@ void gameOverState::handleInput() {
         goToMainMenu();
     }
 
-    if ((IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE)) && FileExists(buildLevelPath(currentLevelId + 1).c_str()) {
+    if ((IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_SPACE)) && FileExists(buildLevelPath(currentLevelId + 1).c_str())) {
         goToNextLevel();
     }
 }
