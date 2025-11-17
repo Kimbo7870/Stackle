@@ -23,7 +23,7 @@ FetchContent_MakeAvailable(raylib)
 FetchContent_Declare(
     nlohmann_json
     GIT_REPOSITORY https://github.com/nlohmann/json.git
-    GIT_TAG main   # pick a released tag you want
+    GIT_TAG v3.12.0   # pick a released tag you want
 )
 FetchContent_MakeAvailable(nlohmann_json)
 
