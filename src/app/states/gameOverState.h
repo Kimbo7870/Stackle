@@ -10,11 +10,19 @@
 
 #ifndef SRC_APP_STATES_GAMEOVERSTATE_H_
 #define SRC_APP_STATES_GAMEOVERSTATE_H_
-#include "stateMachine.h"
+
+#include "raylib.h"
+#include "../stateMachine.h"
+#include "../ui/components/Label.h"
+#include "../ui/components/Button.h"
+#include "gameState.h"
+#include "mainMenuState.h"
+#include "../../core/level.h"
+#include <string>
 
 class gameOverState : public IState {
 public:
-    gameOverState(StateMachine& sm) {}
+    gameOverState(StateMachine& sm, int levelId, int finalScore);
 
     void onEnter() override;
 
@@ -28,6 +36,20 @@ public:
 
 private:
     StateMachine& stateMachine;
+    Font font;
+
+    int currentLevelId;
+    int score;
+
+    app::ui::Label titleLabel;
+    app::ui::Button nextLevelButton;
+    app::ui::Button retryButton;
+    app::ui::Button homeButton;
+
+    void restartLevel();
+    void goToNextLevel();
+    void goToMainMenu();
+    std::string buildLevelPath(int levelId) const;
 };
 
 
