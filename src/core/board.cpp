@@ -21,6 +21,53 @@ int Board::getValue(Pos position) const {
     return board[position.r][position.c];
 }
 
+bool Board::isPlayable(Pos p) const {
+    if (!inBounds(p))
+		return false;
+    return getValue(p) == 0;
+}
+
+bool Board::isEmpty(Pos p) const {
+    return isPlayable(p);
+}
+
+bool Board::canPlace(const Tile& t, Pos anchor, int rotation) const {
+    for (auto off : t.getCells()) {
+        auto roff = rot(off, rotation);
+        Pos p{ anchor.r + roff.dr, anchor.c + roff.dc };
+        if (!inBounds(p) || !isPlayable(p) || !isEmpty(p)) return false;
+    }
+    return true;
+}
+
+void Board::place(const Tile& t, Pos anchor, int rotation, int tileId) {
+	// First, check if all cells are valid.
+    for (auto off : t.getCells()) {
+        auto roff = rot(off, rotation);
+        Pos p{ anchor.r + roff.dr, anchor.c + roff.dc };
+        if (!inBounds(p) || !isPlayable(p) || !isEmpty(p)) {
+            throw std::runtime_error("place(): invalid placement");
+        }
+    }
+	// If check passes, stamp the tile.
+    for (auto off : t.getCells()) {
+        auto roff = rot(off, rotation);
+        Pos p{ anchor.r + roff.dr, anchor.c + roff.dc };
+        setValue(p, tileId);
+    }
+}
+
+CellOffset Board::rot(CellOffset v, int rotation) {
+    int r = ((rotation % 4) + 4) % 4;  // normalized into {0,1,2,3}
+    switch (r) {
+        case 0: return v;                // 0°
+        case 1: return { -v.dc,  v.dr }; // 90°
+        case 2: return { -v.dr, -v.dc }; // 180°
+        case 3: return {  v.dc, -v.dr }; // 270°
+    }
+    return v; // Should be unreachable
+}
+
 // setters
 void Board::setValue(Pos position, int value) {
     if (position.r < 0 || position.r >= rows || position.c < 0 || position.c >= cols) {

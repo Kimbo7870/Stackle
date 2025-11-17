@@ -54,5 +54,4 @@ private:
     Tile* getTile(int tileId);
     void addScore(int points);
     void subtractScore(int points);
-    void updateLevelStats();
 };
