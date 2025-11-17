@@ -32,10 +32,12 @@ public:
     std::vector<Tile> getPieces() const { return pieces; }
 
     // setters
-    bool addTileToBoard(Tile tile);
-    bool removeTileFromBoard(Tile tile);
+    bool addTileToBoard(int tileId, Pos position);
+    bool removeTileFromBoard(int tileId);
 
     // other
+    bool hasTile(int tileId) const;
+    Tile* getTile(int tileId);
     bool saveLevel();
     static Level loadLevel(int id);
 

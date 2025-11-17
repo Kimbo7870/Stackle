@@ -17,78 +17,90 @@ Level::Level(int id, Board board, std::vector<Tile> pieces)
 
 
 // setters
-bool Level::addTileToBoard(Tile tile) {
-    Pos anchor = tile.getPosition();
 
-    // 1. Validate placement (inside bounds and no collisions)
-    for (const auto& offset : tile.getCells()) {
-        int r = anchor.r + offset.dr;
-        int c = anchor.c + offset.dc;
+bool Level::addTileToBoard(int tileId, Pos position) {
+    // 1. Verify tile exists
+    Tile* tile = getTile(tileId);
+    if (!tile)
+        return false;
 
-        // Check bounds
+    // 2. Validate placement
+    for (const auto& offset : tile->getCells()) {
+        int r = position.r + offset.dr;
+        int c = position.c + offset.dc;
+
+        // Bounds check
         if (r < 0 || r >= board.getRows() ||
             c < 0 || c >= board.getCols()) {
-            return false; // out of board
+            return false;
         }
 
-        // Check collision
+        // Collision check
         if (board.getValue({r, c}) != 0) {
-            return false; // space already occupied
+            return false;
         }
     }
 
-    // 2. Placement is valid → write tile id into board cells
-    for (const auto& offset : tile.getCells()) {
-        int r = anchor.r + offset.dr;
-        int c = anchor.c + offset.dc;
-        board.setValue({r, c}, tile.getId());
+    // 3. Apply placement
+    for (const auto& offset : tile->getCells()) {
+        int r = position.r + offset.dr;
+        int c = position.c + offset.dc;
+        board.setValue({r, c}, tileId);
     }
 
-    // 3. Mark tile as placed inside vector
-    for (auto& t : pieces) {
-        if (t.getId() == tile.getId()) {
-            t.setPosition(anchor);
-            return true;
-        }
-    }
+    // 4. Update tile state
+    tile->setPosition(position);
 
     return true;
 }
 
-bool Level::removeTileFromBoard(Tile tile) {
-    Pos anchor = tile.getPosition();
-    bool removedSomething = false;
+bool Level::removeTileFromBoard(int tileId) {
+    // 1. Verify tile exists
+    Tile* tile = getTile(tileId);
+    if (!tile)
+        return false;
 
-    // Set any matching tile-id cells back to 0
-    for (const auto& offset : tile.getCells()) {
+    Pos anchor = tile->getPosition();
+    bool cleared = false;
+
+    // 2. Clear cells occupied by this tile
+    for (const auto& offset : tile->getCells()) {
         int r = anchor.r + offset.dr;
         int c = anchor.c + offset.dc;
 
-        // Bounds check
         if (r < 0 || r >= board.getRows() ||
             c < 0 || c >= board.getCols()) {
             continue;
         }
 
-        // Clear if this tile occupies this cell
-        if (board.getValue({r, c}) == tile.getId()) {
+        if (board.getValue({r, c}) == tileId) {
             board.setValue({r, c}, 0);
-            removedSomething = true;
+            cleared = true;
         }
     }
 
-    // Reset stored tile data
-    for (auto& t : pieces) {
-        if (t.getId() == tile.getId()) {
-            t.setPosition(); // resets to 0,0
-            break;
-        }
-    }
+    // 3. Reset tile state
+    tile->setPosition(); // reset to (0,0)
 
-    return removedSomething;
+    return cleared;
 }
 
 // other
+bool Level::hasTile(int tileId) const {
+    for (const auto& t : pieces) {
+        if (t.getId() == tileId)
+            return true;
+    }
+    return false;
+}
+
+Tile* Level::getTile(int tileId) {
+    for (auto& t : pieces)
+        if (t.getId() == tileId)
+            return &t;
+    return nullptr;
+}
+
 bool Level::saveLevel() {
     try {
         json j;
