@@ -17,6 +17,16 @@ Level::Level(int id, Board board, std::vector<Tile> pieces)
 
 
 // setters
+void setBestTime(double time) { 
+    if (bestTime == 0.0 || time < bestTime) 
+        bestTime = time; 
+}
+
+void setHighScore(int score) {
+    if (score > highScore)
+        highScore = score;
+}
+
 bool Level::addTileToBoard(int tileId, Pos position) {
     // 1. Verify tile exists
     Tile* tile = getTile(tileId);
@@ -113,6 +123,8 @@ bool Level::saveLevel() {
         }
 
         j["pieces"] = piecesJson;
+        j["bestTime"] = bestTime;
+        j["highScore"] = highScore;
 
         std::ofstream file("src/levels/level_" + std::to_string(id) + ".json");
         if (!file.is_open())
@@ -145,6 +157,11 @@ Level Level::loadLevel(int id) {
     for (const auto& tileJson : j.at("pieces")) {
         pieces.push_back(Tile::fromJson(tileJson));
     }
+    Level lvl(id, board, pieces);
 
-    return Level(levelId, board, pieces);
+    // Load best time and high score
+    if (j.contains("bestTime")) lvl.bestTime = j["bestTime"];
+    if (j.contains("highScore")) lvl.highScore = j["highScore"];
+
+    return lvl;
 }

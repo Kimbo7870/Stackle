@@ -30,8 +30,12 @@ public:
     int getId() const { return id; };
     Board getBoard() const { return board; }
     std::vector<Tile> getPieces() const { return pieces; }
+    double getBestTime() const { return bestTime; }
+    int getHighScore() const { return highScore; }
 
     // setters
+    void setBestTime(double time);
+    void setHighScore(int score);
     bool addTileToBoard(int tileId, Pos position);
     bool removeTileFromBoard(int tileId);
 
@@ -45,4 +49,6 @@ private:
     int id;
     Board board;
     std::vector<Tile> pieces;
+    double bestTime = 0.0;
+    int highScore = 0;
 };

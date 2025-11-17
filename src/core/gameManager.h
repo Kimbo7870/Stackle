@@ -11,7 +11,9 @@
 #include "core/level.h"
 #include "core/board.h"
 #include "core/tile.h"
+#include "core/timer.h"
 #include <optional>
+#include <iostream>
 
 class GameManager {
 public:
@@ -22,29 +24,36 @@ public:
     void resetLevel();
     int getCurrentLevelId() const;
 
-    // Score management
-    void resetScore();
-    void addScore(int points);
-    void subtractScore(int points);
-    int getScore() const;
-
-    // Timer access
-    double getElapsedTime() const;
-
     // Tile actions
     bool placeTile(int tileId, Pos position);
     bool removeTile(int tileId);
+    bool rotateTileCW(int tileId);
+    bool rotateTileCCW(int tileId);
+    bool mirrorTileH(int tileId);
+    bool mirrorTileV(int tileId);
 
-    // Status checks
+    // Status
     bool isLevelComplete() const;
     bool isTilePlaced(int tileId) const;
+
+    // Score & Timer
+    int getScore() const;
+    double getElapsedTime() const;
+    double getBestTime() const;
+    int getHighScore() const;
 
     // Accessors
     const Board& getBoard() const;
     const std::vector<Tile>& getTiles() const;
 
 private:
-    std::optional<Level> currentLevel; // none if no level loaded
+    std::optional<Level> currentLevel;
     Timer levelTimer;
     int score = 0;
+
+    // Internal helpers
+    Tile* getTile(int tileId);
+    void addScore(int points);
+    void subtractScore(int points);
+    void updateLevelStats();
 };
