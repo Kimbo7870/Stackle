@@ -33,7 +33,6 @@ void GameManager::resetLevel() {
 
     for (auto& tile : const_cast<std::vector<Tile>&>(currentLevel->getPieces())) {
         tile.setPosition(); // resets to (0,0)
-        tile.isPlaced = false; // if you track it
     }
 }
 
@@ -96,9 +95,9 @@ bool GameManager::isLevelComplete() const {
     if (complete && levelTimer.isRunning()) {
         levelTimer.stop();
 
-        // Example scoring based on time: faster completion = higher score
+        // Faster completion = higher score
         double elapsed = levelTimer.getElapsedSeconds();
-        int timeBonus = static_cast<int>(1000.0 / (1.0 + elapsed)); // arbitrary formula
+        int timeBonus = static_cast<int>(1000.0 / (0.5 + elapsed)); // random formula
         const_cast<GameManager*>(this)->addScore(timeBonus);
     }
 
