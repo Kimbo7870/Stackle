@@ -20,6 +20,7 @@ class Button {
         void setFontSize(int size) { _label.setFontSize(size); }
         void setTextColor(Color color) { _textColor = color; }
         void setTextAlignment(TextAlignment alignment);
+        void setLabel(const std::string& newText) {_label.setText(newText);}
 
         void setCornerRadius(float radius) { _cornerRadius = radius; }
         void setBackgroundColor(Color color) { _bgColor = color; }
