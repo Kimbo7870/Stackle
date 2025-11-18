@@ -1,0 +1,28 @@
+{
+    "id": 8,
+    "board": {
+      "id": 8,
+      "rows": 7,
+      "cols": 7,
+      "board": [
+        [0, 0, -1, 0, -1, 0, 0],
+        [0, 0, -1, 0, -1, 0, 0],
+        [0, 0, -1, 0, -1, 0, 0],
+        [0, 0,  0, 0,  0, 0, 0],
+        [0, -1, -1, 0, -1,-1, 0],
+        [0, 0,  0, 0,  0, 0, 0],
+        [0, 0,  0,-1,  0, 0, 0]
+      ]
+    },
+    "pieces": [
+      { "id": 1, "cells":[{"dr":0,"dc":0},{"dr":0,"dc":1},{"dr":0,"dc":2},{"dr":0,"dc":3}], "isPlaced":false, "position":{"r":0,"c":0} },
+      { "id": 2, "cells":[{"dr":0,"dc":0},{"dr":1,"dc":0},{"dr":2,"dc":0},{"dr":2,"dc":1}], "isPlaced":false, "position":{"r":0,"c":0} }, 
+      { "id": 3, "cells":[{"dr":0,"dc":0},{"dr":0,"dc":1},{"dr":1,"dc":0},{"dr":1,"dc":1}], "isPlaced":false, "position":{"r":0,"c":0} }, 
+      { "id": 4, "cells":[{"dr":0,"dc":0},{"dr":1,"dc":0},{"dr":1,"dc":-1}], "isPlaced":false, "position":{"r":0,"c":0} },              
+      { "id": 5, "cells":[{"dr":0,"dc":0},{"dr":0,"dc":1},{"dr":1,"dc":1},{"dr":2,"dc":1}], "isPlaced":false, "position":{"r":0,"c":0} }, 
+      { "id": 6, "cells":[{"dr":0,"dc":0},{"dr":1,"dc":0}], "isPlaced":false, "position":{"r":0,"c":0} },
+      { "id": 7, "cells":[{"dr":0,"dc":0},{"dr":0,"dc":1},{"dr":1,"dc":1},{"dr":0,"dc":-1}], "isPlaced":false, "position":{"r":0,"c":0} }
+    ],
+    "bestTime": 0.0,
+    "highScore": 0
+}  
