@@ -33,6 +33,7 @@ private:
     app::ui::Button playButton3;
 
     app::ui::Button backButton;
+    app::ui::Icon backIcon;
 
     Font titleFont;
 

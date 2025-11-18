@@ -44,19 +44,23 @@ levelSelectorState::levelSelectorState(StateMachine& sm) :
     ),
     backButton(
         20, 20,
-        50, 50, "<", 40, [this] () {
+        50, 50, "", 40, [this] () {
         // On click, changes back to main menu state
         stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
         }
     ),
+    backIcon(),
     selectLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f }, "SELECT LEVEL", 160, WHITE, app::ui::TextAlignment::CENTER)
 {
-    // Currently empty constructor body
+
 }
 
 void levelSelectorState::onEnter() {
     playerData.load();
     titleFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 160, 0, 250);
+
+    backIcon.load("src/resources/icons/arrow.backward.png");
+    backIcon.setSize(28.0f);
 }
 
 void levelSelectorState::setButtonLabel(app::ui::Button& button, const int buttonNumber) {
@@ -102,6 +106,11 @@ void levelSelectorState::render() {
     drawStars(playButton1.getRect().x + 400 + 10, playButton1.getRect().y + 40, playerData.getStars(1));
     drawStars(playButton2.getRect().x + 400 + 10, playButton2.getRect().y + 40, playerData.getStars(2));
     drawStars(playButton3.getRect().x + 400 + 10, playButton3.getRect().y + 40, playerData.getStars(3));
+
+    Rectangle btnRect = backButton.getRect();
+    float iconX = btnRect.x + btnRect.width / 2.0f;
+    float iconY = btnRect.y + btnRect.height / 2.0f + 2.5f;
+    backIcon.render(iconX, iconY, WHITE);
 }
 
 void levelSelectorState::onExit() {
