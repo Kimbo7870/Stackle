@@ -2,11 +2,14 @@
 #include "app/states/levelCompletedState.h"
 #include "core/level.h"
 #include "app/states/mainMenuState.h"
+#include "core/playerData.h"
+#include <algorithm>
 
-levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int finalScore) :
+levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int levelPiecesCount, int movesMade) :
 	stateMachine(sm),
     currentLevelId(levelId),
-    score(finalScore),
+	levelPieces(levelPiecesCount),
+    moves(movesMade),
     titleLabel(
     	{ GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f - 120.0f },
         "Level " + std::to_string(levelId) + " Completed!",
@@ -40,12 +43,12 @@ levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int fina
             stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
         }
     ),
-	displayedScore(0.0f),
-    scoreAnimTime(0.0f),
-    scoreAnimDuration(1.6f),
-    scoreFontSizeBase(50.0f),
-    scoreFontScale(1.0f),
-    scoreAnimDone(false)
+	displayedMoves(0.0f),
+    movesAnimTime(0.0f),
+    movesAnimDuration(1.6f),
+    movesFontSizeBase(50.0f),
+    movesFontScale(1.0f),
+    movesAnimDone(false)
 {
     nextLevelButton.setBackgroundColor({50, 200, 50, 200});
     nextLevelButton.setHoverColor({70, 220, 70, 255});
@@ -55,10 +58,19 @@ levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int fina
 void levelCompletedState::onEnter() {
     font = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 160, 0, 250);
 
-    displayedScore = 0.0f;
-    scoreAnimTime = 0.0f;
-    scoreAnimDone = false;
-    scoreFontScale = 1.0f;
+    displayedMoves = 0.0f;
+    movesAnimTime = 0.0f;
+    movesAnimDone = false;
+    movesFontScale = 1.0f;
+	
+	PlayerData playerData;
+	playerData.load();
+	// stars shouldn't be negative so clamp to 0
+	// moves can't be less than levelPieces, so stars is at most 3
+	const int stars = std::max(3 - (moves - levelPieces), 0);
+	playerData.setStars(currentLevelId, stars);
+	playerData.setHighestLevelUnlocked(currentLevelId + 1);
+	playerData.save();
 }
 
 void levelCompletedState::handleInput() {
@@ -81,19 +93,19 @@ void levelCompletedState::update(float dt) {
         - smoothly interpolate scoreFontScale towards targetScale
     */
 
-    if (!scoreAnimDone) {
+    if (!movesAnimDone) {
         // use dt here to progress animation
-        scoreAnimTime += dt;
+        movesAnimTime += dt;
         // divide by duration to get 0..1 and stop at 1
-        float t = scoreAnimTime / scoreAnimDuration;
+        float t = movesAnimTime / movesAnimDuration;
         if (t >= 1.0f) {
             t = 1.0f;
-            scoreAnimDone = true;
+            movesAnimDone = true;
         }
 
         // ease-out for counting
         float ease = 1.0f - (1.0f - t) * (1.0f - t);
-        displayedScore = std::round(score * ease);
+        displayedMoves = std::round(moves * ease);
 
         // make score max of 1.22x size at peak of animation
         const float amplitude = 0.22f;
@@ -101,14 +113,14 @@ void levelCompletedState::update(float dt) {
 
         const float followSpeed = 12.0f;     // higher = faster follow
         float lerpFactor = std::min(1.0f, dt * followSpeed);
-        scoreFontScale += (targetScale - scoreFontScale) * lerpFactor;
+        movesFontScale += (targetScale - movesFontScale) * lerpFactor;
     } else {
         const float returnSpeed = 12.0f;
         // lerpFactor describes how much of the remaining distance to cover this frame 
         float lerpFactor = std::min(1.0f, dt * returnSpeed);
-        scoreFontScale += (1.0f - scoreFontScale) * lerpFactor;
+        movesFontScale += (1.0f - movesFontScale) * lerpFactor;
 
-        displayedScore = static_cast<float>(score);
+        displayedMoves = static_cast<float>(moves);
     }
 }
 
@@ -118,9 +130,9 @@ void levelCompletedState::render() {
     titleLabel.render(font);
 
     // use custom label here for animated score since what we are rendering is a bit tricky with the animation
-    std::string scoreText = "Score: " + std::to_string(static_cast<int>(displayedScore));
+    std::string scoreText = "Moves: " + std::to_string(static_cast<int>(displayedMoves));
     // calculate font size based on scale (set in ::update)
-    float fontSize = scoreFontSizeBase * scoreFontScale;
+    float fontSize = movesFontSizeBase * movesFontScale;
     Vector2 textSize = MeasureTextEx(font, scoreText.c_str(), fontSize, 1.0f);
     Vector2 pos = { GetScreenWidth() / 2.0f - textSize.x / 2.0f, GetScreenHeight() / 2.0f - 80.0f };
     DrawTextEx(font, scoreText.c_str(), pos, fontSize, 1.0f, WHITE);

@@ -9,7 +9,7 @@
 #include "app/audio/Sound.h"
 
 //TODO: change pickup/palce sounds from hitmarker
-//TODO: add timer label
+//TODO: arrange pieces in a better way, so they all fit on screen
 
 using app::ui::Label; 
 using app::ui::TextAlignment;   
@@ -75,8 +75,8 @@ GameState::GameState(const Level& level, StateMachine& stateMachineInstance, int
     backButton(
         17.0f, 17.0f,
         50.0f, 50.0f, "", 0, [this] () {
-        // On click, changes back to main menu state
-        stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
+			// On click, changes back to main menu state
+			stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
         }
     ),
     backIcon()
@@ -86,7 +86,7 @@ GameState::GameState(const Level& level, StateMachine& stateMachineInstance, int
 	// Zero-pad the levelId
 	const auto levelIdStr = std::to_string(levelId);
     levelLabelText = "Level " + std::string(2 - levelIdStr.length(), '0') + levelIdStr;
-	currentScore = 0;
+	movesMade = 0;
 
     // --- Build draggable pieces from LevelData::pieces ------------------
 
@@ -140,8 +140,6 @@ void GameState::handleInput() {
     const float screenH = static_cast<float>(GetScreenHeight());
     const Vector2 mouse = GetMousePosition();
 
-    optionsButton.update();
-
     // --- Drag & drop for pieces ----------------------------------------
     const int rows = gameBoard.getRows();
     const int cols = gameBoard.getCols();
@@ -194,7 +192,6 @@ void GameState::handleInput() {
 			// If this piece is currently stamped on the board, remove it first
 			if (p.isPlaced) {
 				gameBoard.remove(p.tile, p.anchorPos, p.rotation);
-				currentScore -= 10;
 				p.isPlaced = false;
 			}
 			p.isDragging = true;
@@ -256,11 +253,11 @@ void GameState::handleInput() {
 
 			// Play sound only when we successfully drop the tile into place
 			playSound("src/resources/music/hitmarker.mp3");
-			currentScore += 10;
+			++movesMade;
 
 			// WIN CONDITION: if every playable cell is filled, go back to main menu
 			if (gameBoard.isComplete()) {
-				stateMachine.changeState(std::make_unique<levelCompletedState>(stateMachine, levelId, currentScore));
+				stateMachine.changeState(std::make_unique<levelCompletedState>(stateMachine, levelId, pieces.size(), movesMade));
 				return; // leave handleInput immediately after state change
 			}
 		} else {
@@ -272,6 +269,7 @@ void GameState::handleInput() {
 void GameState::update(float dt) {
     (void)dt; // No time-based logic yet
     backButton.update();
+	optionsButton.update();
 } 
 
 void GameState::render() {
@@ -312,13 +310,13 @@ void GameState::render() {
     );
     levelLabel.render(uiFont);
 
-    const std::string scoreText = "Score: " + std::to_string(currentScore);
-    const Label scoreLabel(
+    const std::string movesText = "Moves: " + std::to_string(movesMade);
+    const Label movesLabel(
         { screenW * 0.5f, 40.0f },
-        scoreText,
+        movesText,
         hudFontSize, WHITE, TextAlignment::CENTER
     );
-    scoreLabel.render(uiFont);
+    movesLabel.render(uiFont);
     optionsButton.render(uiFont);
     backButton.render(uiFont);
 

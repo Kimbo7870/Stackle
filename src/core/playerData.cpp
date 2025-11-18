@@ -42,6 +42,10 @@ void PlayerData::subCurrency(int value) {
     currency -= value;
 }
 
+void PlayerData::setStars(const int levelId, const int stars) {
+	this->stars[levelId - 1] = stars;
+}
+
 // save
 json PlayerData::toJson() const {
     json j;

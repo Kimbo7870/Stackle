@@ -5,7 +5,7 @@
 
 class levelCompletedState : public IState {
 public:
-    levelCompletedState(StateMachine& sm, int levelId, int finalScore);
+    levelCompletedState(StateMachine& sm, int levelId, int levelPiecesCount, int movesMade);
 
     void onEnter() override;
     void handleInput() override;
@@ -18,14 +18,15 @@ private:
     Font font;
     
     int currentLevelId;
-    int score;
+    int levelPieces;
+    int moves;
 
-    float displayedScore;        // current displayed (animated) score value
-    float scoreAnimTime;         // elapsed time of animation
-    float scoreAnimDuration;     // total duration for counting animation
-    float scoreFontSizeBase;     // base font size for score text
-    float scoreFontScale;        // current scale multiplier for the score (pulsing)
-    bool scoreAnimDone;
+    float displayedMoves;        // current displayed (animated) moves value
+    float movesAnimTime;         // elapsed time of animation
+    float movesAnimDuration;     // total duration for counting animation
+    float movesFontSizeBase;     // base font size for moves text
+    float movesFontScale;        // current scale multiplier for the moves (pulsing)
+    bool movesAnimDone;
     
     app::ui::Label titleLabel;
     app::ui::Button nextLevelButton;

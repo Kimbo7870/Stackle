@@ -57,7 +57,7 @@ private:
     Board gameBoard; // live board the player fills
     std::vector<DraggablePiece> pieces;  // all draggable pieces for this level
     int activePieceIndex = -1;           // index into pieces, or -1 = none selected
-	int currentScore;
+	int movesMade;
 
     std::string levelLabelText; // from the JSON file, level name, stored here
     int levelId = 1;
