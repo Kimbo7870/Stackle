@@ -61,7 +61,7 @@ static void computeTileBounds(const Tile& tile, int rotation,
 GameState::GameState(const Level& level, StateMachine& stateMachineInstance, int levelIdValue) :
 	gameBoard(level.getBoard()), stateMachine(stateMachineInstance), levelId(levelIdValue),
     optionsButton(
-        17.0f,
+        static_cast<float>(GetScreenWidth()) - 17.0f - 50.0f,
         17.0f,
         50.0f,
         50.0f,
@@ -71,7 +71,15 @@ GameState::GameState(const Level& level, StateMachine& stateMachineInstance, int
             stateMachine.pushState(std::make_unique<optionsState>(stateMachine));
         }
     ),
-    optionsIcon()
+    optionsIcon(),
+    backButton(
+        17.0f, 17.0f,
+        50.0f, 50.0f, "", 0, [this] () {
+        // On click, changes back to main menu state
+        stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
+        }
+    ),
+    backIcon()
     
     {
     // Label at the top of the screen
@@ -125,6 +133,9 @@ void GameState::onEnter(){
     hudFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 64, nullptr, 250);
     optionsIcon.load("src/resources/icons/settings.png");
     optionsIcon.setSize(28.0f);
+
+    backIcon.load("src/resources/icons/arrow.backward.png");
+    backIcon.setSize(28.0f);
 }
 
 // Called once every frame to handle player input (probably where the drag and drop logic goes)
@@ -137,7 +148,7 @@ void GameState::handleInput() {
     optionsButton.update();
 
     // exit button (top right square X button)
-    constexpr float buttonSize = 32.0f;
+    /* constexpr float buttonSize = 32.0f;
     constexpr float padding    = 20.0f;
 
     Rectangle exitRect{
@@ -163,7 +174,7 @@ void GameState::handleInput() {
 
     if (!IsMouseButtonDown(MOUSE_LEFT_BUTTON))
         exitPressed = false;
-    //// End logic for x button at top right of screen ////
+    //// End logic for x button at top right of screen //// */
 
     // --- Drag & drop for pieces ----------------------------------------
     const int rows = gameBoard.getRows();
@@ -294,6 +305,7 @@ void GameState::handleInput() {
 
 void GameState::update(float dt) {
     (void)dt; // No time-based logic yet
+    backButton.update();
 } 
 
 void GameState::render() {
@@ -342,37 +354,19 @@ void GameState::render() {
     );
     scoreLabel.render(uiFont);
     optionsButton.render(uiFont);
+    backButton.render(uiFont);
 
     // Draw options icon centered in the button
-    Rectangle btnRect = optionsButton.getRect();
-    float iconX = btnRect.x + btnRect.width / 2.0f;
-    float iconY = btnRect.y + btnRect.height / 2.0f;
-    optionsIcon.render(iconX, iconY, WHITE);
+    Rectangle optionsBtnRect = optionsButton.getRect();
+    float optionsIconX = optionsBtnRect.x + optionsBtnRect.width / 2.0f;
+    float optionsIconY = optionsBtnRect.y + optionsBtnRect.height / 2.0f;
+    optionsIcon.render(optionsIconX, optionsIconY, WHITE);
 
-    // --- Draw Exit Button ---
-    constexpr float buttonSize = 32.0f;
-    constexpr float padding = 20.0f;
-    const Rectangle exitRect{
-		screenW - padding - buttonSize,
-		padding,
-		buttonSize,
-		buttonSize
-	};
-
-    const Color exitColorNormal  = WHITE;
-    const Color exitColorHover   = { 200, 200, 200, 255 }; // Gray
-    const Color exitColorPressed = {  80,  80,  80, 255 }; // Black
-    const Color exitColor = exitPressed ? exitColorPressed :
-		exitHovered ? exitColorHover : exitColorNormal;
-    
-    DrawRectangleLinesEx(exitRect, 2.0f, exitColor);
-    constexpr float inset = 6.0f;
-    DrawLineEx({ exitRect.x + inset, exitRect.y + inset },
-    	{ exitRect.x + exitRect.width - inset, exitRect.y + exitRect.height - inset },
-        2.0f, exitColor);
-    DrawLineEx({ exitRect.x + inset, exitRect.y + exitRect.height - inset },
-        { exitRect.x + exitRect.width - inset, exitRect.y + inset },
-        2.0f, exitColor);
+    // Draw back icon centered in the button
+    Rectangle backBtnRect = backButton.getRect();
+    float backIconX = backBtnRect.x + backBtnRect.width / 2.0f;
+    float backIconY = backBtnRect.y + backBtnRect.height / 2.0f + 2.5f;
+    backIcon.render(backIconX, backIconY, WHITE);
 
     // --- Board Sizing ---
     constexpr float margin = 320.0f;

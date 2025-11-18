@@ -43,8 +43,8 @@ levelSelectorState::levelSelectorState(StateMachine& sm) :
         }
     ),
     backButton(
-        20, 20,
-        50, 50, "", 40, [this] () {
+        17.0f, 17.0f,
+        50, 50, "", 0, [this] () {
         // On click, changes back to main menu state
         stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
         }
