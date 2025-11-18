@@ -121,11 +121,6 @@ GameState::GameState(const Level& level, StateMachine& stateMachineInstance, int
 		nextX += cellSize * 1.5f;
 		nextY -= cellSize * 0.5f;
     }
-
-    optionsButton.setCornerRadius(0.3f);
-    optionsButton.setBackgroundColor({255, 255, 255, 50});
-    optionsButton.setHoverColor({255, 255, 255, 120});
-    optionsButton.setPressedColor({200, 200, 200, 150});
 }
 
 // Run when GameState becomes active (example stuff it might do: reset score/timers)

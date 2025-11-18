@@ -61,6 +61,9 @@ void levelSelectorState::onEnter() {
 
     backIcon.load("src/resources/icons/arrow.backward.png");
     backIcon.setSize(28.0f);
+
+    starIcon.load("src/resources/icons/star.fill.png");
+    starIcon.setSize(24.0f);
 }
 
 void levelSelectorState::setButtonLabel(app::ui::Button& button, const int buttonNumber) {
@@ -103,9 +106,9 @@ void levelSelectorState::render() {
     playButton3.render(titleFont);
     backButton.render(titleFont);
 
-    drawStars(playButton1.getRect().x + 400 + 10, playButton1.getRect().y + 40, playerData.getStars(1));
-    drawStars(playButton2.getRect().x + 400 + 10, playButton2.getRect().y + 40, playerData.getStars(2));
-    drawStars(playButton3.getRect().x + 400 + 10, playButton3.getRect().y + 40, playerData.getStars(3));
+    drawStars(playButton1.getRect(), playerData.getStars(1));
+    drawStars(playButton2.getRect(), playerData.getStars(2));
+    drawStars(playButton3.getRect(), playerData.getStars(3));
 
     Rectangle btnRect = backButton.getRect();
     float iconX = btnRect.x + btnRect.width / 2.0f;
@@ -117,6 +120,8 @@ void levelSelectorState::onExit() {
     // Cleanup: Free resources, save state if needed.
     // Don't unload the default font if our custom one failed to load
     UnloadFont(titleFont);
+    backIcon.unload();
+    starIcon.unload();
 }
 
 // Helper function to "grey out" buttons
@@ -128,12 +133,15 @@ void levelSelectorState::greyButton(app::ui::Button& button) {
 }
 
 // Helper function to draw stars
-void levelSelectorState::drawStars(int x, int y, int count) {
-    int starSize = 24;
-    int starSpacing = 10;
+void levelSelectorState::drawStars(const Rectangle& btnRect, int count) {
+    const int starSize = 24;
+    const int starSpacing = 8;
+    const float startX = btnRect.x + btnRect.width + 12.0f;
+    const float startY = btnRect.y + (btnRect.height - starSize) / 2.0f;
 
-    for(int i = 0; i < count; i++){
-        // add star sprite later when there is access
-        DrawRectangle(x + i * (starSize + starSpacing), y, starSize, starSize, GOLD);
+    for (int i = 0; i < count; ++i) {
+        float centerX = startX + i * (starSize + starSpacing) + starSize / 2.0f;
+        float centerY = startY + starSize / 2.0f;
+        starIcon.render(centerX, centerY, WHITE);
     }
 }

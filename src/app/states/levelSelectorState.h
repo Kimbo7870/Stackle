@@ -14,7 +14,7 @@ class levelSelectorState : public IState {
 public:
     levelSelectorState(StateMachine& sm);
     void greyButton(app::ui::Button& button);
-    void drawStars(int x, int y, int count);
+    void drawStars(const Rectangle& btnRect, int count);
     void onEnter() override;
     void handleInput() override;
     void update(float dt) override;
@@ -34,6 +34,7 @@ private:
 
     app::ui::Button backButton;
     app::ui::Icon backIcon;
+    app::ui::Icon starIcon;
 
     Font titleFont;
 
