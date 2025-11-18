@@ -5,6 +5,7 @@
 
 #include "core/level.h" 
 #include "levelSelectorState.h"
+#include "statsState.h"
 
 mainMenuState::mainMenuState(StateMachine& sm) : 
     stateMachine(sm),
@@ -22,10 +23,9 @@ mainMenuState::mainMenuState(StateMachine& sm) :
     scoreboardButton(
         (GetScreenWidth() - 400) / 2.0f,
         GetScreenHeight() / 2.0f + 20,
-        400, 80, "SCOREBOARD", 40, [&] () {
-			//just to demo playSound
-			playSound("src/resources/music/hitmarker.mp3");
-		}
+        400, 80, "SCOREBOARD", 40, [this] () {
+            stateMachine.changeState(std::make_unique<statsState>(stateMachine));
+        }
     ),
     optionsButton(  // <-- Add this button
         (GetScreenWidth() - 400) / 2.0f,
