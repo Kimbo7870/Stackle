@@ -8,16 +8,18 @@
  */
 
 #include "core/playerData.h"
+#include <fstream>
+#include <iostream>
 
  // constructors
 PlayerData::PlayerData()
-    : username("Player1"), highestLevelUnlocked(1), currency(0) {}
+    : username("Player1"), highestLevelUnlocked(1), currency(0), stars(10, 0) {}
 
 PlayerData::PlayerData(std::string username)
-    : username(username), highestLevelUnlocked(1), currency(0) {}
+    : username(username), highestLevelUnlocked(1), currency(0), stars(10, 0) {}
 
 PlayerData::PlayerData(std::string username, int highestLevelUnlocked, int currency)
-    : username(username), highestLevelUnlocked(highestLevelUnlocked), currency(currency) {}
+    : username(username), highestLevelUnlocked(highestLevelUnlocked), currency(currency), stars(10, 0) {}
 
 // setters
 void PlayerData::setUsername(std::string text) {
@@ -46,24 +48,30 @@ json PlayerData::toJson() const {
     j["username"] = username;
     j["highestLevelUnlocked"] = highestLevelUnlocked;
     j["currency"] = currency;
+
+    json starsJson = json::array();
+    for (int i = 0; i < 10; ++i)
+        starsJson.push_back(stars[i]);
+    j["stars"] = starsJson;
     return j;
 }
 
 PlayerData PlayerData::fromJson(const json& j) {
     PlayerData data;
 
-    data.username = j.value("username", "Player1");
-    data.highestLevelUnlocked = j.value("highestLevelUnlocked", 1);
-    data.currency = j.value("currency", 0);
+	data.username = j.at("username").get<std::string>();
+    data.highestLevelUnlocked = j.at("highestLevelUnlocked").get<int>();
+    data.currency = j.at("currency").get<int>();
+    const auto& stars = j.at("stars");
+    for (int i = 0; i < 10; ++i)
+		data.stars[i] = stars[i].get<int>();
 
     return data;
 }
 
 bool PlayerData::save() const {
     try {
-        std::string path = "app/saves/player_" + username + ".json";
-
-        std::ofstream file(path);
+        std::ofstream file("src/saves/save.json");
         if (!file.is_open())
             return false;
 
@@ -75,19 +83,21 @@ bool PlayerData::save() const {
     }
 }
 
-PlayerData PlayerData::load(const std::string& username) {
-    std::string path = "app/saves/player_" + username + ".json";
-    std::ifstream file(path);
+void PlayerData::load() {
+    std::ifstream file("src/saves/save.json");
 
     if (!file.is_open()) {
         // If file doesn't exist, create a default save
-        PlayerData defaultData(username);
+        PlayerData defaultData;
         defaultData.save();
-        return defaultData;
+        return;
     }
 
     json j;
     file >> j;
-
-    return PlayerData::fromJson(j);
+    const auto temp = PlayerData::fromJson(j);
+	username = temp.username;
+	currency = temp.currency;
+	highestLevelUnlocked = temp.highestLevelUnlocked;
+	stars = temp.stars;
 }

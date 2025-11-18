@@ -10,8 +10,7 @@
 #pragma once
 #include <string>
 #include <nlohmann/json.hpp>
-#include <fstream>
-#include <iostream>
+#include <vector>
 
 using json = nlohmann::json;
 
@@ -29,6 +28,7 @@ public:
     std::string getUsername() const { return username; };
     int getHighestLevelUnlocked() const { return highestLevelUnlocked; };
     int getCurrency() const { return currency; };
+	int getStars(const int levelId) const { return stars[levelId - 1]; };
 
     // setters
     void setUsername(std::string text);
@@ -36,15 +36,17 @@ public:
     void setCurrency(int value);
     void addCurrency(int value);
     void subCurrency(int value);
+	void setStars(const int levelId, const int stars);
 
     // save
     json toJson() const;
     static PlayerData fromJson(const json& j);
     bool save() const;
-    static PlayerData load(const std::string& username);
+    void load();
 
 private:
     std::string username;
     int highestLevelUnlocked;
     int currency;
+	std::vector<int> stars;
 };

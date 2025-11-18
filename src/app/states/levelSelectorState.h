@@ -5,25 +5,24 @@ from the saved date files
 
 #pragma once
 
-#include "../stateMachine.h"
-#include "../ui/components/Label.h"
-#include "../ui/components/Button.h"
-#include "gameState.h"
-#include "../../core/saveData.h"
-#include "../../core/saveManager.h"
+#include "app/stateMachine.h"
+#include "app/ui/components/Label.h"
+#include "app/ui/components/Button.h"
+#include "core/playerData.h"
 
 class levelSelectorState : public IState {
 public:
     levelSelectorState(StateMachine& sm);
     void greyButton(app::ui::Button& button);
     void drawStars(int x, int y, int count);
-    void onEnter();
+    void onEnter() override;
     void handleInput() override;
     void update(float dt) override;
     void render() override;
     void onExit() override;
 
 private:
+	void setButtonLabel(app::ui::Button& button, const int buttonNumber);
 
     StateMachine& stateMachine;
 
@@ -37,5 +36,5 @@ private:
 
     Font titleFont;
 
-    SaveData currentSave;
+    PlayerData playerData;
 };

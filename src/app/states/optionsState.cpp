@@ -1,4 +1,5 @@
 #include "optionsState.h"
+#include "core/playerData.h"
 
 float optionsState::musicVolume = 1.0f;
 float optionsState::sfxVolume = 1.0f;
@@ -87,6 +88,11 @@ optionsState::optionsState(StateMachine& sm) :
 
     _sfxIconX = (GetScreenWidth() - 420) / 2.0f - 40.0f;
     _sfxIconY = GetScreenHeight() / 2.0f - 10.0f;
+
+	PlayerData playerData;
+	playerData.load();
+	playerName = playerData.getUsername();
+	letterCount = playerName.size();
 }
 
 void optionsState::onEnter() {
@@ -115,10 +121,12 @@ void optionsState::handleInput() {
 
     if (nameInputActive) {
         int key = GetCharPressed();
+		bool nameChanged = false;
         while (key > 0) {
             if ((key >= 32) && (key <= 125) && (letterCount < MAX_NAME_LENGTH)) {
                 playerName.push_back(static_cast<char>(key));
                 letterCount++;
+				nameChanged = true;
             }
             key = GetCharPressed();
         }
@@ -127,8 +135,16 @@ void optionsState::handleInput() {
             if (letterCount > 0) {
                 playerName.pop_back();
                 letterCount--;
+				nameChanged = true;
             }
         }
+
+		if (nameChanged) {
+			PlayerData playerData;
+			playerData.load();
+			playerData.setUsername(playerName);
+			playerData.save();
+		}
     }
 
     // You can still keep the ESC key as a shortcut

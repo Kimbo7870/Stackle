@@ -4,7 +4,7 @@
 #include "../audio/Sound.h"
 
 #include "core/level.h" 
-#include "gameState.h"
+#include "levelSelectorState.h"
 
 mainMenuState::mainMenuState(StateMachine& sm) : 
     stateMachine(sm),
@@ -16,7 +16,7 @@ mainMenuState::mainMenuState(StateMachine& sm) :
             // You would replace LevelData{} with actual level selection logic
             // stateMachine.changeState...
 			const Level level = Level::loadLevel(1);
-            stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, 1));
+            stateMachine.changeState(std::make_unique<levelSelectorState>(stateMachine));
         }
     ),
     scoreboardButton(

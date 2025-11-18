@@ -1,11 +1,14 @@
+#include "optionsState.h"
+#include "mainMenuState.h"
 #include "levelSelectorState.h"
-#include "../stateMachine.h"
-#include "../ui/components/Button.h"
-#include "../ui/components/label.h"
-#include "raylib.h"
-#include "../../core/saveData.h"
-#include "../../core/saveManager.h"
 #include "gameState.h"
+#include "core/level.h"
+#include "core/playerData.h"
+#include "app/stateMachine.h"
+#include "app/ui/components/Button.h"
+#include "app/ui/components/Label.h"
+#include "raylib.h"
+#include <string>
 
 levelSelectorState::levelSelectorState(StateMachine& sm) :
     stateMachine(sm),
@@ -14,8 +17,8 @@ levelSelectorState::levelSelectorState(StateMachine& sm) :
         GetScreenHeight() / 2.0f - 140,
         400, 80, "Level 1", 40, [this] () {
         // On click, changes to corresponding level
-       // Replace below with corresponding level 1
-        const LevelData level = LevelLoader::fromFile("src/levels/exampleLevel.json");
+        // Replace below with corresponding level 1
+        const Level level = Level::loadLevel(1);
         stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, 1));
         }
     ),
@@ -25,8 +28,8 @@ levelSelectorState::levelSelectorState(StateMachine& sm) :
         400, 80, "Level 2", 40, [this] () {
         // On click, changes to corresponding level
        // Replace below with corresponding level 2
-        const LevelData level = LevelLoader::fromFile("src/levels/exampleLevel.json");
-        stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, 1));
+        const Level level = Level::loadLevel(2);
+        stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, 2));
         }
     ),
     playButton3(
@@ -35,8 +38,8 @@ levelSelectorState::levelSelectorState(StateMachine& sm) :
         400, 80, "Level 3", 40, [this] () {
         // On click, changes to corresponding level
         // Replace below with corresponding level 3
-        const LevelData level = LevelLoader::fromFile("src/levels/exampleLevel.json");
-        stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, 1));
+        const Level level = Level::loadLevel(3);
+        stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, 3));
         }
     ),
     backButton(
@@ -52,51 +55,29 @@ levelSelectorState::levelSelectorState(StateMachine& sm) :
 }
 
 void levelSelectorState::onEnter() {
-    // Initialize menu elements: title, buttons (exit, level select, stats, options).
-    // Example: Load textures, set positions, etc.
-    // For simplicity, assume buttons are created here.
-    currentSave = loadSave("save1.json");
+    playerData.load();
     titleFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 160, 0, 250);
+}
+
+void levelSelectorState::setButtonLabel(app::ui::Button& button, const int buttonNumber) {
+	const auto highest = playerData.getHighestLevelUnlocked();
+	if (highest >= buttonNumber) {
+		const auto labelString = "Level " + std::to_string(buttonNumber);
+		button.setLabel(labelString);
+		if (highest > buttonNumber)
+			button.setLabel(labelString + " (completed)");
+		button.update();
+	} else
+		greyButton(button);
 }
 
 void levelSelectorState::handleInput() {
     // Handle user input: Check for button clicks or key presses.
     // Example: If exit button clicked, call stateMachine.changeState(exitState);
     // If level select clicked, change to correct level state
-
-    // Highest level is at least 1, updating level 1
-    if (currentSave.highestLevelUnlocked >= 1){
-        playButton1.setLabel("Level 1");
-        if (currentSave.savedLevels[0].completed == true){
-            playButton1.setLabel("Level 1 (completed)");
-        }
-        playButton1.update();
-    }
-    else{
-        greyButton(playButton1);
-    }
-    // Highest level is at least 2, updating level 2
-    if (currentSave.highestLevelUnlocked >= 2){
-        playButton2.setLabel("Level 2");
-        if (currentSave.savedLevels[1].completed == true){
-            playButton2.setLabel("Level 2 (completed)");
-        }
-        playButton2.update();
-    }
-    else{
-        greyButton(playButton2);
-    }
-    // Highest level is at least 3, updating level 3
-    if (currentSave.highestLevelUnlocked >= 3){
-        playButton3.setLabel("Level 3");
-        if (currentSave.savedLevels[2].completed == true){
-            playButton3.setLabel("Level 3 (completed)");
-        }
-        playButton3.update();
-    }
-    else{
-        greyButton(playButton3);
-    }
+	setButtonLabel(playButton1, 1);
+	setButtonLabel(playButton2, 2);
+	setButtonLabel(playButton3, 3);
 
     // constant button always checking for user input
     backButton.update();
@@ -118,9 +99,9 @@ void levelSelectorState::render() {
     playButton3.render(titleFont);
     backButton.render(titleFont);
 
-    drawStars(playButton1.getRect().x + 400 + 10, playButton1.getRect().y + 40, currentSave.savedLevels[0].stars);
-    drawStars(playButton2.getRect().x + 400 + 10, playButton2.getRect().y + 40, currentSave.savedLevels[1].stars);
-    drawStars(playButton3.getRect().x + 400 + 10, playButton3.getRect().y + 40, currentSave.savedLevels[2].stars);
+    drawStars(playButton1.getRect().x + 400 + 10, playButton1.getRect().y + 40, playerData.getStars(1));
+    drawStars(playButton2.getRect().x + 400 + 10, playButton2.getRect().y + 40, playerData.getStars(2));
+    drawStars(playButton3.getRect().x + 400 + 10, playButton3.getRect().y + 40, playerData.getStars(3));
 }
 
 void levelSelectorState::onExit() {
@@ -144,9 +125,6 @@ void levelSelectorState::drawStars(int x, int y, int count) {
 
     for(int i = 0; i < count; i++){
         // add star sprite later when there is access
-        DrawRectangle(x + i * (starSize + spacing), y, starSize, starSize, GOLD);
+        DrawRectangle(x + i * (starSize + starSpacing), y, starSize, starSize, GOLD);
     }
 }
-
-
-
