@@ -8,7 +8,7 @@
 #include "app/states/mainMenuState.h" // For exit button
 #include "app/audio/Sound.h"
 
-//TODO: change pickup/palce sounds from hitmarker
+//TODO: change pickup/place sounds from hitmarker
 //TODO: arrange pieces in a better way, so they all fit on screen
 
 using app::ui::Label; 

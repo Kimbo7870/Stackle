@@ -9,7 +9,7 @@
 
 #include "core/playerData.h"
 #include <fstream>
-#include <iostream>
+#include <filesystem>
 
  // constructors
 PlayerData::PlayerData()
@@ -75,7 +75,8 @@ PlayerData PlayerData::fromJson(const json& j) {
 
 bool PlayerData::save() const {
     try {
-        std::ofstream file("src/saves/save.json");
+        std::filesystem::create_directories("src/saves");
+		std::ofstream file("src/saves/save.json");
         if (!file.is_open())
             return false;
 

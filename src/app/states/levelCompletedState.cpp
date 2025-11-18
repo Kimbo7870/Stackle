@@ -68,7 +68,8 @@ void levelCompletedState::onEnter() {
 	// stars shouldn't be negative so clamp to 0
 	// moves can't be less than levelPieces, so stars is at most 3
 	const int stars = std::max(3 - (moves - levelPieces), 0);
-	playerData.setStars(currentLevelId, stars);
+	if (stars > playerData.getStars(currentLevelId))
+		playerData.setStars(currentLevelId, stars);
 	playerData.setHighestLevelUnlocked(currentLevelId + 1);
 	playerData.save();
 }
