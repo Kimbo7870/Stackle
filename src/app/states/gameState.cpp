@@ -147,35 +147,6 @@ void GameState::handleInput() {
 
     optionsButton.update();
 
-    // exit button (top right square X button)
-    /* constexpr float buttonSize = 32.0f;
-    constexpr float padding    = 20.0f;
-
-    Rectangle exitRect{
-        screenW - padding - buttonSize, // X start (from left)
-        padding,                        // Y start (from top)
-        buttonSize,                     // width
-        buttonSize                      // height
-    };
-
-    //// Start logic for x button at top right of screen ////
-    exitHovered = CheckCollisionPointRec(mouse, exitRect);
-
-    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && exitHovered)
-        exitPressed = true;
-
-    if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON)) {
-        if (exitPressed && exitHovered) {
-            stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
-            return; // don't do drag/drop logic if we just left the state
-        }
-        exitPressed = false;
-    }
-
-    if (!IsMouseButtonDown(MOUSE_LEFT_BUTTON))
-        exitPressed = false;
-    //// End logic for x button at top right of screen //// */
-
     // --- Drag & drop for pieces ----------------------------------------
     const int rows = gameBoard.getRows();
     const int cols = gameBoard.getCols();
