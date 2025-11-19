@@ -28,13 +28,11 @@ private:
 
     app::ui::Label selectLabel;
 
-    app::ui::Button playButton1;
-    app::ui::Button playButton2;
-    app::ui::Button playButton3;
-
     app::ui::Button backButton;
     app::ui::Icon backIcon;
     app::ui::Icon starIcon;
+
+    std::vector<app::ui::Button> levelButtons;
 
     Font titleFont;
 

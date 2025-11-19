@@ -12,36 +12,6 @@
 
 levelSelectorState::levelSelectorState(StateMachine& sm) :
     stateMachine(sm),
-    playButton1(
-        (GetScreenWidth() - 400) / 2.0f,
-        GetScreenHeight() / 2.0f - 140,
-        400, 80, "Level 1", 40, [this] () {
-        // On click, changes to corresponding level
-        // Replace below with corresponding level 1
-        const Level level = Level::loadLevel(1);
-        stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, 1));
-        }
-    ),
-    playButton2(
-        (GetScreenWidth() - 400) / 2.0f,
-        GetScreenHeight() / 2.0f,
-        400, 80, "Level 2", 40, [this] () {
-        // On click, changes to corresponding level
-       // Replace below with corresponding level 2
-        const Level level = Level::loadLevel(2);
-        stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, 2));
-        }
-    ),
-    playButton3(
-        (GetScreenWidth() - 400) / 2.0f,
-        GetScreenHeight() / 2.0f + 140,
-        400, 80, "Level 3", 40, [this] () {
-        // On click, changes to corresponding level
-        // Replace below with corresponding level 3
-        const Level level = Level::loadLevel(3);
-        stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, 3));
-        }
-    ),
     backButton(
         17.0f, 17.0f,
         50, 50, "", 0, [this] () {
@@ -52,6 +22,41 @@ levelSelectorState::levelSelectorState(StateMachine& sm) :
     backIcon(),
     selectLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f }, "SELECT LEVEL", 160, WHITE, app::ui::TextAlignment::CENTER)
 {
+    const int totalLevels = 10;
+    const float buttonWidth = 100.0f;
+    const float buttonHeight = 100.0f;
+    const float buttonSpacing = 40.0f;
+    const int cols = 5;
+
+    const float gridSize = cols * buttonWidth + (cols - 1) * buttonSpacing;
+
+    const float startX = (GetScreenWidth() - gridSize) / 2.0f;
+    const float startY = GetScreenHeight() * 0.25f;
+
+    levelButtons.reserve(totalLevels);
+
+    for(int i = 0; i < totalLevels; i++){
+        int currentRow = i / cols;
+        int currentCol = i % cols;
+
+        float x = startX + currentCol * (buttonWidth + buttonSpacing);
+        float y = startY + currentRow * (buttonHeight + buttonSpacing);
+
+        int levelNumber = i + 1;
+
+        levelButtons.emplace_back(
+            x,y,
+            buttonWidth, buttonHeight,
+            std::to_string(levelNumber),
+            20,
+            [this, levelNumber](){
+                const Level level = Level::loadLevel(levelNumber);
+                stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, levelNumber));
+            }
+
+        );
+        
+    }
 
 }
 
@@ -82,10 +87,10 @@ void levelSelectorState::handleInput() {
     // Handle user input: Check for button clicks or key presses.
     // Example: If exit button clicked, call stateMachine.changeState(exitState);
     // If level select clicked, change to correct level state
-	setButtonLabel(playButton1, 1);
-	setButtonLabel(playButton2, 2);
-	setButtonLabel(playButton3, 3);
-
+    for (int i = 0; i < levelButtons.size(); i++) {
+        setButtonLabel(levelButtons[i], i + 1);
+        levelButtons[i].update();
+    }
     // constant button always checking for user input
     backButton.update();
 }
@@ -101,14 +106,12 @@ void levelSelectorState::render() {
 
     selectLabel.render(titleFont);
 
-    playButton1.render(titleFont);
-    playButton2.render(titleFont);
-    playButton3.render(titleFont);
-    backButton.render(titleFont);
+    for (int i = 0; i < levelButtons.size(); i++) {
+        levelButtons[i].render(titleFont);
+        drawStars(levelButtons[i].getRect(), playerData.getStars(i + 1));
+    }
 
-    drawStars(playButton1.getRect(), playerData.getStars(1));
-    drawStars(playButton2.getRect(), playerData.getStars(2));
-    drawStars(playButton3.getRect(), playerData.getStars(3));
+    backButton.render(titleFont);
 
     Rectangle btnRect = backButton.getRect();
     float iconX = btnRect.x + btnRect.width / 2.0f;
@@ -134,10 +137,13 @@ void levelSelectorState::greyButton(app::ui::Button& button) {
 
 // Helper function to draw stars
 void levelSelectorState::drawStars(const Rectangle& btnRect, int count) {
-    const int starSize = 24;
-    const int starSpacing = 8;
-    const float startX = btnRect.x + btnRect.width + 12.0f;
-    const float startY = btnRect.y + (btnRect.height - starSize) / 2.0f;
+    const int starSize = 16;
+    const int starSpacing = 4;
+    
+    float totalWidth = count * starSize + (count - 1) * starSpacing;
+
+    const float startX = btnRect.x + (btnRect.width - totalWidth) / 2.0f;
+    const float startY = btnRect.y + (btnRect.height - starSize) - 6.0f;
 
     for (int i = 0; i < count; ++i) {
         float centerX = startX + i * (starSize + starSpacing) + starSize / 2.0f;
