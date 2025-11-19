@@ -34,7 +34,9 @@ void PlayerData::setUsername(std::string text) {
 }
 
 void PlayerData::setHighestLevelUnlocked(int value) {
-    highestLevelUnlocked = value;
+    if(value > highestLevelUnlocked){
+        highestLevelUnlocked = value;
+    }
 }
 
 void PlayerData::setStars(const int levelId, const int stars) {

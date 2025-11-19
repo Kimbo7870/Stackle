@@ -23,9 +23,9 @@ levelSelectorState::levelSelectorState(StateMachine& sm) :
     selectLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f }, "SELECT LEVEL", 160, WHITE, app::ui::TextAlignment::CENTER)
 {
     const int totalLevels = 10;
-    const float buttonWidth = 100.0f;
-    const float buttonHeight = 100.0f;
-    const float buttonSpacing = 40.0f;
+    const float buttonWidth = 180.0f;
+    const float buttonHeight = 180.0f;
+    const float buttonSpacing = 50.0f;
     const int cols = 5;
 
     const float gridSize = cols * buttonWidth + (cols - 1) * buttonSpacing;
@@ -48,10 +48,12 @@ levelSelectorState::levelSelectorState(StateMachine& sm) :
             x,y,
             buttonWidth, buttonHeight,
             std::to_string(levelNumber),
-            20,
+            40,
             [this, levelNumber](){
-                const Level level = Level::loadLevel(levelNumber);
-                stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, levelNumber));
+                if (playerData.getHighestLevelUnlocked() >= levelNumber){
+                    const Level level = Level::loadLevel(levelNumber);
+                    stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, levelNumber));
+                }
             }
 
         );
@@ -135,8 +137,8 @@ void levelSelectorState::greyButton(app::ui::Button& button) {
 
 // Helper function to draw stars
 void levelSelectorState::drawStars(const Rectangle& btnRect, int count) {
-    const int starSize = 16;
-    const int starSpacing = 4;
+    const int starSize = 32;
+    const int starSpacing = 5;
     
     float totalWidth = count * starSize + (count - 1) * starSpacing;
 
