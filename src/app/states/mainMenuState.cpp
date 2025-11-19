@@ -1,4 +1,13 @@
 #include "mainMenuState.h"
+/*
+ * mainMenuState.cpp
+ *
+ *  Author:
+ *
+ *      Implementation of the main menu state. 
+ *          -Presents the player with navigation options, applies the current theme, and manages background effects.
+ */
+
 #include "optionsState.h"
 #include "levelSelectorState.h"
 #include "statsState.h"
