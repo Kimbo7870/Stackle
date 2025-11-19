@@ -9,7 +9,6 @@ uniform vec2  uResolution;
 uniform float uAlpha;
 uniform vec3  uTint;
 
-// NEW: seconds per simulated "frame" (e.g., 1.0/24.0)
 uniform float uStep;
 
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453123); }
@@ -40,12 +39,11 @@ void main(){
     vec2 uv = gl_FragCoord.xy / uResolution;
     vec2 p  = uv * uResolution / min(uResolution.x, uResolution.y);
 
-    // Quantize time to reduce visual frame rate
     float stepSec = max(uStep, 1.0/60.0);
     float t = floor(uTime / stepSec) * stepSec;
 
     float speed = 0.035;
-    p.x += speed * t;                 // left→right only (no diagonal)
+    p.x += speed * t; // left right
 
     vec2 a1 = vec2(p.x*0.35, p.y*1.60);
     vec2 a2 = vec2(p.x*0.20, p.y*0.90);

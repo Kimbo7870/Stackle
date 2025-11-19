@@ -107,6 +107,10 @@ void optionsState::onEnter() {
     sfxIcon.setSize(40.0f);
 
     const Theme& th = ThemeManager::current();
+
+    _snowInit = false;
+    if (ThemeManager::current().effect == ThemeEffect::Snow && !_snowInit) { _snow.init(180); _snowInit = true; }
+
     titleLabel.setColor(th.textPrimary);
     nameLabel.setColor(th.textPrimary);
     volumeValueLabel.setColor(th.textPrimary);
@@ -168,11 +172,14 @@ void optionsState::handleInput() {
 
 void optionsState::update(float dt) {
     // Update any animated UI elements here
+    if (ThemeManager::current().effect == ThemeEffect::Snow && _snowInit) { _snow.update(dt); }
 }
 
 void optionsState::render() {
     const Theme& th = ThemeManager::current();
     DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), th.bgTop, th.bgBottom);
+
+    if (ThemeManager::current().effect == ThemeEffect::Snow && _snowInit) { _snow.draw(); }
 
     titleLabel.setColor(th.textPrimary);
     nameLabel.setColor(th.textPrimary);
@@ -216,4 +223,5 @@ void optionsState::onExit() {
     UnloadFont(font);
     musicIcon.unload();
     sfxIcon.unload();
+    _snowInit = false;
 }
