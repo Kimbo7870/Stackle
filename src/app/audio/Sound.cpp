@@ -1,3 +1,11 @@
+/*
+ * Sound.cpp
+ *
+ *  Author:
+ *
+ *      Implementation of sound playback with volume settings.
+ */
+
 #include "Sound.h"
 #include "raylib.h"
 #include "app/states/optionsState.h"
