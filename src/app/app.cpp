@@ -1,3 +1,11 @@
+/*
+ * app.cpp
+ *
+ *  Author:
+ *
+ *      Implementation of the main application class and game loop.
+ */
+
 #include "app.h"
 #include "raylib.h"
 #include "app/states/optionsState.h"
