@@ -1,3 +1,11 @@
+/*
+ * themeStoreState.h
+ *
+ *  Author:
+ *
+ *      Theme store state where players can view and purchase themes using in-game currency. 
+ */
+
 #pragma once
 #include "app/stateMachine.h"
 #include "app/ui/components/Button.h"

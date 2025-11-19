@@ -1,3 +1,11 @@
+/*
+ * themeStoreState.cpp
+ *
+ *  Author:
+ *
+ *      Implementation of the theme store state. Manages theme display, purchase logic, and player currency updates.
+ */
+
 #include "app/states/themeStoreState.h"
 #include "raylib.h"
 #include <algorithm>
