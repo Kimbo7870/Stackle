@@ -4,7 +4,7 @@
  *  Created on: Oct 20, 2025
  *      Author: jyeun
  *  
- *      Runs app on launch
+ *      The program entry point. Initializes and runs the application on launch.
  */
 
 #include "app/app.h"
