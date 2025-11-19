@@ -41,6 +41,9 @@ void statsState::onEnter()
     
 	// theme button colors
     const Theme& th = ThemeManager::current();
+    _snowInit = false;
+    if (ThemeManager::current().effect == ThemeEffect::Snow && !_snowInit) { _snow.init(180); _snowInit = true; }
+
     backButton.setBackgroundColor(th.buttonBg);
     backButton.setHoverColor(th.buttonHover);
     backButton.setPressedColor(th.buttonPressed);
@@ -57,6 +60,7 @@ void statsState::handleInput()
 
 void statsState::update(float dt)
 {
+    if (ThemeManager::current().effect == ThemeEffect::Snow && _snowInit) { _snow.update(dt); }
     (void)dt; // Suppress unused parameter warning
 }
 
@@ -67,6 +71,10 @@ void statsState::render()
     Color topBg    = th.bgTop;
     Color bottomBg = th.bgBottom;
     DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), topBg, bottomBg);
+
+    // snow if snow
+    if (ThemeManager::current().effect == ThemeEffect::Snow && _snowInit) { _snow.draw(); }
+
 
     // Draw title
     titleLabel.setColor(th.textPrimary);
@@ -137,4 +145,5 @@ void statsState::onExit()
     
     // TODO: Save player stats if modified
     // SaveDataManager::save(playerStats);
+    _snowInit = false;
 }

@@ -13,6 +13,7 @@
 #include "app/ui/components/Button.h"
 #include "raylib.h"
 #include "core/playerData.h"
+#include "app/ui/components/Snow.h"
 
 class statsState : public IState {
 public:
@@ -39,4 +40,7 @@ private:
     
     // Player data (would ideally be passed from global game state)
     PlayerData playerStats;
+
+    Snow _snow;
+    bool _snowInit = false;
 };

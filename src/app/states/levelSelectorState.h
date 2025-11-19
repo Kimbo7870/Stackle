@@ -28,12 +28,12 @@ private:
     app::ui::Button backButton;
     app::ui::Icon   backIcon;
     app::ui::Icon   starIcon;
-    app::ui::Icon   themeIcon;   ///
+    app::ui::Icon   themeIcon;
 
     app::ui::Label selectLabel;
 
     Font titleFont{};
-    std::string _themeIconCache; ///
+    std::string _themeIconCache;
 
     void setButtonLabel(app::ui::Button& button, int buttonNumber);
     void greyButton(app::ui::Button& button);

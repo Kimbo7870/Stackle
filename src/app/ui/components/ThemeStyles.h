@@ -1,4 +1,3 @@
-// NEW CODE //
 #ifndef APP_UI_THEMESTYLES_H
 #define APP_UI_THEMESTYLES_H
 
