@@ -1,10 +1,15 @@
 /*
  * gameState.h
- * what it do (in theory so far, can be modified):
- * - Live grid board
- * - Respond to player input (mouse + keyboard)
- * - frame-by-frame game logic
- * - draw board, pieces, UI
+ *
+ *  Author:
+ *
+ *      The main gameplay state where players interact with the puzzle board.
+ *      Manages:
+ *          - Live grid board state and piece placement
+ *          - Player input handling (mouse + keyboard)
+ *          - Frame-by-frame game logic and piece movement
+ *          - Rendering board, pieces, and game UI
+ *          - Transitions to levelCompletedState on win or back to menu
  */
 
 #pragma once

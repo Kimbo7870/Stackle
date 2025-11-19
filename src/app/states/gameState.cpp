@@ -1,3 +1,13 @@
+/*
+ * gameState.cpp
+ *
+ *  Author:
+ *
+ *      Implementation of the main gameplay state. 
+ *          -handles board rendering, piece manipulation, player input, game logic, and state transitions
+ */
+
+
 #include "gameState.h"
 #include <algorithm> // for std::min, std::max
 #include <memory>    // for std::make_unique
