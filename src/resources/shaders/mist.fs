@@ -9,6 +9,9 @@ uniform vec2  uResolution;
 uniform float uAlpha;
 uniform vec3  uTint;
 
+// NEW: seconds per simulated "frame" (e.g., 1.0/24.0)
+uniform float uStep;
+
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453123); }
 
 float noise(vec2 p){
@@ -37,15 +40,24 @@ void main(){
     vec2 uv = gl_FragCoord.xy / uResolution;
     vec2 p  = uv * uResolution / min(uResolution.x, uResolution.y);
 
-    float n1 = fbm(p * 1.20 + vec2( 0.030*uTime,  0.000*uTime));
-    float n2 = fbm(p * 0.60 + vec2(-0.010*uTime,  0.020*uTime));
+    // Quantize time to reduce visual frame rate
+    float stepSec = max(uStep, 1.0/60.0);
+    float t = floor(uTime / stepSec) * stepSec;
 
-    float fog = smoothstep(0.25, 0.75, n1*0.6 + n2*0.5);
+    float speed = 0.035;
+    p.x += speed * t;                 // left→right only (no diagonal)
 
-    float heightMask = 1.0;
-    float edgeMask   = 1.0;
+    vec2 a1 = vec2(p.x*0.35, p.y*1.60);
+    vec2 a2 = vec2(p.x*0.20, p.y*0.90);
 
-    float alpha = fog * heightMask * edgeMask * uAlpha;
+    float n1 = fbm(a1);
+    float n2 = fbm(a2 + 11.0);
+    float base = 0.65*n1 + 0.35*n2;
+
+    float fog = smoothstep(0.20, 0.92, base);
+
+    float density = 1.25;
+    float alpha = clamp(fog * density, 0.0, 1.0) * uAlpha;
 
     finalColor = vec4(uTint, alpha) * fragColor;
 }
