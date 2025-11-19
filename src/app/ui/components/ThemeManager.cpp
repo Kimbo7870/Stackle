@@ -1,3 +1,11 @@
+/*
+ * ThemeManager.cpp
+ *
+ *  Author:
+ *
+ *      Implementation of theme manager.
+ */
+
 #include "ThemeManager.h"
 #include "core/theme.h"
 

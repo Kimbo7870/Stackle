@@ -1,3 +1,12 @@
+/*
+ * ThemeManager.h
+ *
+ *  Author:
+ *
+ *      Global theme manager for selecting and retrieving the current theme.
+ *      Provides static methods to switch themes and access current theme data.
+ */
+
 #ifndef SRC_APP_UI_THEMEMANAGER_H_
 #define SRC_APP_UI_THEMEMANAGER_H_
 
