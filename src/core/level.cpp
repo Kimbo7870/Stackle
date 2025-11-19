@@ -4,7 +4,7 @@
  *  Created on: Nov 16, 2025
  *      Author: Jeremy
  *
- *      Implementation of level states.
+ *      Implementation of level management and loading.
  */
  
 #include <fstream>

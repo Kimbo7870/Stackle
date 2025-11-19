@@ -4,7 +4,8 @@
  *  Created on: Nov 16, 2025
  *      Author: Jeremy
  *
- *      Class to represent levels states.
+ *      Class to represent levels states with board state, pieces, and progression tracking.
+ *         -  loading from files and tracks best times and high scores
  */
 
 #pragma once
