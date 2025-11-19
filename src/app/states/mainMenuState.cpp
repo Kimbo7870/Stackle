@@ -197,7 +197,7 @@ void mainMenuState::onEnter() {
     // Example: Load textures, set positions, etc.
     // For simplicity, assume buttons are created here.
 
-    // Apply theme, score label, and menu music
+    // Apply theme, score and label; music is handled in App.cpp
     {
         PlayerData pd; pd.load();
         ThemeManager::setSelected(pd.getSelectedTheme());
@@ -207,9 +207,6 @@ void mainMenuState::onEnter() {
 
         _pointsCache = pd.getTotalScore();
         scoreLabel.setText("Money: " + std::to_string(_pointsCache));
-
-        if (!th.musicPath.empty()) playSound(th.musicPath.c_str());
-        else                        playSound("src/resources/music/menu.ogg");
 
         applyThemePalette(th);
 
