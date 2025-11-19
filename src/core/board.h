@@ -4,7 +4,8 @@
  *  Created on: Nov 16, 2025
  *      Author: Jeremy
  *
- *      Class to represent the board state.
+ *      Class to represent the board state with rows, columns, and cell occupancy.
+ *          - handles tile placement validation and removal
  */
 
 #pragma once
