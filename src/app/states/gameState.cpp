@@ -4,6 +4,7 @@
 #include <limits>    // for std::numeric_limits
 #include <string>
 #include "raylib.h"
+#include "raymath.h"
 #include "app/states/mainMenuState.h"
 #include "app/states/levelCompletedState.h"
 #include "app/states/optionsState.h"
@@ -285,9 +286,24 @@ void GameState::render() {
     // Currently, this ONLY just draws the board and any in-game UI.
 
     // P1: background gradient
-    const Color topBg    = { 150, 200, 255, 255 }; // top of screen - medium light blue
-    const Color bottomBg = {  90, 140, 220, 255 }; // bottom of screen - darker blue
+
+    float t = (float)GetTime();
+
+    // Faster and stronger oscillation
+    float phase = sinf(t * 0.3f) * 0.5f + 0.5f; 
+
+    // Base colors
+    Color topBase    = { 170, 210, 255, 255 };
+    Color bottomBase = {  90, 140, 220, 255 };
+
+    Color topAlt     = { 210, 240, 255, 255 }; // lighter and brighter
+    Color bottomAlt  = {  60,  100, 200, 255 }; // darker and more saturated
+
+    Color topBg    = ColorLerp(topBase,    topAlt,    phase);
+    Color bottomBg = ColorLerp(bottomBase, bottomAlt, phase);
+
     DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), topBg, bottomBg);
+
 
     // P2: Get board dimensions (info set in the level data JSON files)
     const int rows = gameBoard.getRows();
