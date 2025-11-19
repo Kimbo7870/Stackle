@@ -1,3 +1,11 @@
+/*
+ * theme.cpp
+ *
+ *  Author:
+ *
+ *      Implementation of theme definitions
+ */
+
 #include "core/theme.h"
 #include <stdexcept>
 #include <vector>
