@@ -1,11 +1,12 @@
 #include "gameState.h"
-#include "raylib.h"
 #include <algorithm> // for std::min, std::max
 #include <memory>    // for std::make_unique
 #include <limits>    // for std::numeric_limits
 #include <string>
-
-#include "app/states/mainMenuState.h" // For exit button
+#include "raylib.h"
+#include "app/states/mainMenuState.h"
+#include "app/states/levelCompletedState.h"
+#include "app/states/optionsState.h"
 #include "app/audio/Sound.h"
 
 //TODO: change pickup/place sounds from hitmarker
