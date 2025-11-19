@@ -4,7 +4,8 @@
  *  Created on: Nov 16, 2025
  *      Author: Jeremy
  *
- *      Class to represent player data.
+ *      Manages player profile data including username, level progress, stars earned,
+ *      theme ownership, and currency balance. Handles persistence via JSON file I/O.
  */
 
 #pragma once
