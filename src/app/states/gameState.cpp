@@ -21,8 +21,8 @@
 #include "app/states/optionsState.h"
 #include "app/audio/Sound.h"
 #include "core/playerData.h"
-#include "app/ui/components/ThemeManager.h" //
-#include "core/theme.h"                     // theme definitions
+#include "app/ui/components/ThemeManager.h"
+#include "core/theme.h"
 
 //TODO: change pickup/place sounds from hitmarker
 
@@ -118,7 +118,20 @@ GameState::GameState(const Level& level, StateMachine& stateMachineInstance, int
 			stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
         }
     ),
-    backIcon()
+    backIcon(),
+    restartButton( // to the left of options
+        static_cast<float>(GetScreenWidth()) - 17.0f - 50.0f - 12.0f - 50.0f,
+        17.0f,
+        50.0f,
+        50.0f,
+        "",
+        0,
+        [this]() {
+            const Level lvl = Level::loadLevel(levelId);
+            stateMachine.changeState(std::make_unique<GameState>(lvl, stateMachine, levelId)); // restart
+        }
+    ),
+    restartIcon()
     
     {
     // Label at the top of the screen
@@ -171,6 +184,9 @@ void GameState::onEnter(){
     backIcon.load("src/resources/icons/arrow.backward.png");
     backIcon.setSize(28.0f);
 
+    restartIcon.load("src/resources/icons/restart.png");
+    restartIcon.setSize(28.0f);
+
     // score/timers
     _timerSeconds = 0.0f; 
     _timerRunning = true; 
@@ -181,12 +197,15 @@ void GameState::onEnter(){
         if (th.id == "classic") {
             applyClassicButton(optionsButton);
             applyClassicButton(backButton);
+            applyClassicButton(restartButton);
         } else {
             applyThemeButton(optionsButton, th);
             applyThemeButton(backButton, th);
+            applyThemeButton(restartButton, th);
         }
         optionsButton.setTextColor(th.gameText);
         backButton.setTextColor(th.gameText);
+        restartButton.setTextColor(th.gameText);
     }
 }
 
@@ -369,7 +388,7 @@ void GameState::handleInput() {
                     time_score  = std::max(0, (int)std::round(time_score  * tFactor));
                 }
 
-                // 1% chance jackpot
+                // 1% chance 1 million point jackpot!!
                 if (GetRandomValue(1, 100) == 1) {
                     time_score += 1000000;
                 }
@@ -397,6 +416,7 @@ void GameState::update(float dt) {
     if (_timerRunning) { _timerSeconds += dt; }
     backButton.update();
 	optionsButton.update();
+    restartButton.update();
 } 
 
 void GameState::render() {
@@ -464,6 +484,7 @@ void GameState::render() {
     movesLabel.render(uiFont);
     optionsButton.render(uiFont);
     backButton.render(uiFont);
+    restartButton.render(uiFont);
 
     // Draw options icon centered in the button
     Rectangle optionsBtnRect = optionsButton.getRect();
@@ -476,6 +497,12 @@ void GameState::render() {
     float backIconX = backBtnRect.x + backBtnRect.width / 2.0f;
     float backIconY = backBtnRect.y + backBtnRect.height / 2.0f + 2.5f;
     backIcon.render(backIconX, backIconY, WHITE);
+
+    // restart
+    Rectangle restartBtnRect = restartButton.getRect();
+    float restartIconX = restartBtnRect.x + restartBtnRect.width / 2.0f;
+    float restartIconY = restartBtnRect.y + restartBtnRect.height / 2.0f;
+    restartIcon.render(restartIconX, restartIconY, WHITE);
 
     // --- Board Sizing ---
     constexpr float margin = 320.0f;

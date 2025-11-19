@@ -75,8 +75,11 @@ private:
     // Options button
     app::ui::Button optionsButton;
     app::ui::Button backButton;
+    app::ui::Button restartButton;
+
     app::ui::Icon optionsIcon;
     app::ui::Icon backIcon;
+    app::ui::Icon restartIcon;
 
 
     // timer (not shown to user)

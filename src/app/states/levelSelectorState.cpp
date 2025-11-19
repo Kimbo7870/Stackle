@@ -98,8 +98,8 @@ void levelSelectorState::onEnter() {
         ? "src/resources/icons/star.fill.png"
         : th.primaryIconPath;
     themeIcon.load(path);
-    themeIcon.setSize(32.0f);  ///
-    _themeIconCache = th.id;   ///
+    themeIcon.setSize(32.0f);
+    _themeIconCache = th.id;
 
     for (auto& b : levelButtons){
         if (th.id == "classic") applyClassicButton(b);
@@ -134,8 +134,8 @@ void levelSelectorState::update(float) {
             ? "src/resources/icons/star.fill.png"
             : th.primaryIconPath;
         themeIcon.load(path);
-        themeIcon.setSize(32.0f); ///
-        _themeIconCache = th.id;  ///
+        themeIcon.setSize(32.0f);
+        _themeIconCache = th.id;
     }
 }
 
@@ -182,6 +182,6 @@ void levelSelectorState::drawStars(const Rectangle& btnRect, int count) {
     for (int i = 0; i < count; ++i) {
         float centerX = startX + i * (starSize + starSpacing) + starSize / 2.0f;
         float centerY = startY + starSize / 2.0f;
-        themeIcon.render(centerX, centerY, WHITE); /// replaced star with theme icon
+        themeIcon.render(centerX, centerY, WHITE); // replaced star with theme icon
     }
 }

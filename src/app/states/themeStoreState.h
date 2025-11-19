@@ -14,6 +14,7 @@
 #include "core/playerData.h"
 #include "core/theme.h"
 #include "app/ui/components/ThemeManager.h"
+#include "app/ui/components/Snow.h"
 #include <vector>
 #include <string>
 #include <utility>
@@ -57,4 +58,8 @@ private:
 
     Font titleFont;
     std::string _themeIdCache;
+
+    Snow _snow;
+    bool _snowInit = false;
+
 };

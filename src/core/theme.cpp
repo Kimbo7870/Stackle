@@ -43,14 +43,25 @@ static const std::vector<Theme> kThemes = [](){
 
     // Christmas
     v.push_back(Theme{
-        "christmas","Christmas",3,
-        RGBA(24,94,24), RGBA(12,48,12),
-        RGBA(235,255,235),
+        "christmas","Christmas",1000,
+        // RGBA(24,94,24), 
+        // RGBA(11, 112, 3), 
+        RGBA(12, 65, 8),
+        // RGBA(12,48,12),
+        RGBA(6, 61, 2),
 
-        RGBA(235,255,235),
-        RGBA(235,255,235),
-        RGBA(235,255,235),
-        RGBA(235,255,235),
+        // RGBA(110, 0, 0, 200),
+        // RGBA(237, 142, 142),
+        RGBA(205, 92, 92),
+        RGBA(237, 142, 142),
+        
+
+        // RGBA(235,255,235),
+        // RGBA(235,255,235),
+        // RGBA(235,255,235),
+        RGBA(237, 142, 142),
+        RGBA(237, 142, 142),
+        RGBA(237, 142, 142),
 
         RGBA(0,120,0,220), RGBA(0,160,0,255), RGBA(0,90,0,255),
 
@@ -61,16 +72,26 @@ static const std::vector<Theme> kThemes = [](){
 
     // Halloween
     v.push_back(Theme{
-        "halloween","Halloween",3,
-        RGBA(40,20,0), RGBA(10,5,0),
-        RGBA(255,210,160),
+        "halloween","Halloween",300,
+        // RGBA(130, 119, 109),
+        RGBA(97, 91, 86),
+
+        // RGBA(209, 128, 52),
+        RGBA(191, 132, 78),
+
+        // RGBA(255,210,160),
+        RGBA(230, 200, 185),
+        // RGBA(255,210,160),
+        RGBA(230, 200, 185),
 
         RGBA(255,210,160),
         RGBA(255,210,160),
         RGBA(255,210,160),
-        RGBA(255,210,160),
 
-        RGBA(180,90,0,220), RGBA(220,120,0,255), RGBA(140,60,0,255),
+        // RGBA(180,90,0,220), 
+        RGBA(8,37,56,100),
+        RGBA(2,15,26,255), 
+        RGBA(0,0,0,255),
 
         { RGBA(143,59,0), RGBA(8,37,56), RGBA(60,30,0), RGBA(0, 0, 0), RGBA(179,71,0), RGBA(40,0,40), RGBA(120,60,0), RGBA(127,29,29), RGBA(26,46,26), RGBA(76,16,54), RGBA(90,0,90), RGBA(97,23,60) },
 

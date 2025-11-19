@@ -38,6 +38,22 @@ static bool g_mistOn = false;
 static float g_mistTime = 0.0f;                                                   
 static float g_mistAlpha = 0.5f;  
 
+static Texture2D g_halloweenBg{}; 
+static bool g_halloweenBgLoaded = false; 
+static inline void LoadHalloweenBgIfNeeded(){ 
+    if (g_halloweenBgLoaded) return; 
+    if (FileExists("src/resources/images/graveyard.png")) { 
+        g_halloweenBg = LoadTexture("src/resources/images/graveyard.png"); 
+        SetTextureFilter(g_halloweenBg, TEXTURE_FILTER_BILINEAR); 
+        g_halloweenBgLoaded = true; 
+    } 
+} 
+static inline void UnloadHalloweenBg(){ 
+    if (!g_halloweenBgLoaded) return; 
+    UnloadTexture(g_halloweenBg); 
+    g_halloweenBgLoaded = false; 
+} 
+
 static inline void LoadHalloweenMistIfNeeded(){                                   
     if (g_mistOn) return;                                                         
     g_mistShader = LoadShader(0, "src/resources/shaders/mist.fs");                
@@ -45,7 +61,7 @@ static inline void LoadHalloweenMistIfNeeded(){
     g_mist_uRes   = GetShaderLocation(g_mistShader, "uResolution");               
     g_mist_uAlpha = GetShaderLocation(g_mistShader, "uAlpha");                    
     g_mist_uTint  = GetShaderLocation(g_mistShader, "uTint");                     
-    float res[2] = { (float)GetRenderWidth(), (float)GetRenderHeight() };         
+    float res[2] = { (float)GetScreenWidth(), (float)GetScreenHeight() };
     SetShaderValue(g_mistShader, g_mist_uRes, res, SHADER_UNIFORM_VEC2);          
     SetShaderValue(g_mistShader, g_mist_uAlpha, &g_mistAlpha, SHADER_UNIFORM_FLOAT); 
     float tint[3] = { 0.95f, 0.90f, 0.80f };                                      
@@ -60,6 +76,24 @@ static inline void UnloadHalloweenMist(){
     g_mistOn = false;                                                             
 }                                                                                 
 
+static Texture2D g_christmasBg{};
+static bool g_christmasBgLoaded = false;
+static inline void LoadChristmasBgIfNeeded(){
+    if (g_christmasBgLoaded) return;
+    const char* path = nullptr;
+    if (FileExists("src/resources/images/presents.png")) path = "src/resources/images/presents.png";
+    else if (FileExists("src/resources/images/present.png")) path = "src/resources/images/present.png";
+    if (path){
+        g_christmasBg = LoadTexture(path);
+        SetTextureFilter(g_christmasBg, TEXTURE_FILTER_BILINEAR);
+        g_christmasBgLoaded = true;
+    }
+}
+static inline void UnloadChristmasBg(){
+    if (!g_christmasBgLoaded) return;
+    UnloadTexture(g_christmasBg);
+    g_christmasBgLoaded = false;
+}
 
 // Apply theme palette to menu UI
 void mainMenuState::applyThemePalette(const Theme& th){
@@ -103,6 +137,14 @@ void mainMenuState::applyThemePalette(const Theme& th){
         scoreboardButton.setTextColor(menuTxt);
         optionsButton.setTextColor(menuTxt);
         quitButton.setTextColor(menuTxt);
+
+        // overriding christmas main text on main menu screen
+        if (th.id == "christmas") {
+            Color c = {110, 0, 0, 200};
+            titleLabel.setColor(c);
+            subtitleLabel.setColor(c);
+            scoreLabel.setColor(c);
+        }
     }
 } 
 
@@ -136,7 +178,7 @@ mainMenuState::mainMenuState(StateMachine& sm) :
             stateMachine.changeState(std::make_unique<statsState>(stateMachine));
         }
     ),
-    optionsButton(  // <-- Add this button
+    optionsButton(
         (GetScreenWidth() - 400) / 2.0f,
         GetScreenHeight() / 2.0f + 20,
         400, 80, "SETTINGS", 40, [this] () {
@@ -164,7 +206,7 @@ void mainMenuState::onEnter() {
     // Example: Load textures, set positions, etc.
     // For simplicity, assume buttons are created here.
 
-    // Apply theme, score label, and menu music
+    // Apply theme, score and label; music is handled in App.cpp
     {
         PlayerData pd; pd.load();
         ThemeManager::setSelected(pd.getSelectedTheme());
@@ -175,9 +217,6 @@ void mainMenuState::onEnter() {
         _pointsCache = pd.getTotalScore();
         scoreLabel.setText("Money: " + std::to_string(_pointsCache));
 
-        if (!th.musicPath.empty()) playSound(th.musicPath.c_str());
-        else                        playSound("src/resources/music/menu.ogg");
-
         applyThemePalette(th);
 
         // Snow effect setup reset per-entry
@@ -186,8 +225,16 @@ void mainMenuState::onEnter() {
         _themeIdCache = th.id;
 
         // Halloween mist toggle on enter
-        if (th.id == "halloween") LoadHalloweenMistIfNeeded();
-        else UnloadHalloweenMist(); 
+        if (th.id == "halloween") {                       
+            LoadHalloweenMistIfNeeded();                  
+            LoadHalloweenBgIfNeeded();                    
+        } else {                                                                               
+            UnloadHalloweenMist();                        
+            UnloadHalloweenBg();                          
+        }
+
+        if (th.id == "christmas") LoadChristmasBgIfNeeded();
+        else UnloadChristmasBg();
     }
 }
 
@@ -225,11 +272,19 @@ void mainMenuState::update(float dt) {
             _themeIdCache = th.id;
 
             // halloween shader
-            if (th.id == "halloween") LoadHalloweenMistIfNeeded();                 
-            else UnloadHalloweenMist();                       
+            if (th.id == "halloween") {                       
+                LoadHalloweenMistIfNeeded();                  
+                LoadHalloweenBgIfNeeded();                    
+            } else {                                                                               
+                UnloadHalloweenMist();                        
+                UnloadHalloweenBg();                          
+            }
+
+            if (th.id == "christmas") LoadChristmasBgIfNeeded();
+            else UnloadChristmasBg();
         }
 
-        if (ThemeManager::current().effect == ThemeEffect::Snow) { _snow.update(dt); }  
+        if (ThemeManager::current().effect == ThemeEffect::Snow && _snowInit) { _snow.update(dt); }  
 
         if (g_mistOn) {                                                             
             g_mistTime += dt;                                                       
@@ -238,15 +293,37 @@ void mainMenuState::update(float dt) {
 }
 void mainMenuState::render() {
     const Theme& th = ThemeManager::current();
-    DrawRectangleGradientV(0,0,GetScreenWidth(),GetScreenHeight(), th.bgTop, th.bgBottom);
+
+    int sw = GetScreenWidth();
+    int sh = GetScreenHeight();
+
+    if (th.id == "halloween" && g_halloweenBgLoaded) { 
+        Rectangle src = { 0, 0, (float)g_halloweenBg.width, (float)g_halloweenBg.height }; 
+        Rectangle dst = { 0, 0, (float)sw, (float)sh };
+
+        DrawTexturePro(g_halloweenBg, src, dst, {0,0}, 0.0f, WHITE); 
+        Color __overlay = { 0, 0, 0, (unsigned char)(0.20f * 255) };
+        DrawRectangle(0,0,sw,sh, __overlay);
+    } 
+    else if (th.id == "christmas" && g_christmasBgLoaded) {
+        Rectangle src = { 0, 0, (float)g_christmasBg.width, (float)g_christmasBg.height };
+        Rectangle dst = { 0, 0, (float)sw, (float)sh };
+        DrawTexturePro(g_christmasBg, src, dst, {0,0}, 0.0f, WHITE);
+    }
+    else { 
+        DrawRectangleGradientV(0,0,GetScreenWidth(),GetScreenHeight(), th.bgTop, th.bgBottom); 
+    }
 
     // Mist draws between background and UI (behind text/buttons)
     if (g_mistOn) {                                                             
-        float res[2] = { (float)GetRenderWidth(), (float)GetRenderHeight() };   
+        float res[2] = { (float)sw, (float)sh };
         SetShaderValue(g_mistShader, g_mist_uRes, res, SHADER_UNIFORM_VEC2);    
+        SetShaderValue(g_mistShader, g_mist_uAlpha, &g_mistAlpha, SHADER_UNIFORM_FLOAT); 
+        BeginBlendMode(BLEND_ALPHA); 
         BeginShaderMode(g_mistShader);                                          
-        DrawRectangle(0,0,GetRenderWidth(),GetRenderHeight(), WHITE);           
+        DrawRectangle(0,0,sw,sh, WHITE);
         EndShaderMode();                                                        
+        EndBlendMode(); 
     }
 
     if (th.effect == ThemeEffect::Snow && _snowInit) { _snow.draw(); }
@@ -263,8 +340,8 @@ void mainMenuState::render() {
 }
 
 void mainMenuState::onExit() {
-    // Cleanup: Free resources, save state if needed.
-    // Don't unload the default font if our custom one failed to load
     UnloadFont(titleFont);
     UnloadHalloweenMist();
+    UnloadHalloweenBg();
+    UnloadChristmasBg();
 }

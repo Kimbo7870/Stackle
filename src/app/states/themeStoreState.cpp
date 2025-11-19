@@ -33,7 +33,7 @@ static inline void refreshItemLabels(std::vector<themeStoreState::Item>& items, 
     const std::string active = pd.getSelectedTheme();
     for (auto& it : items) {
         std::string lbl;
-        if (it.id == active) lbl = it.name;
+        if (it.id == active) lbl = it.name + " (Selected)";
         else if (pd.ownsTheme(it.id)) lbl = it.name + "  (Owned)";
         else lbl = it.name + "  (Cost: " + std::to_string(std::max(1, it.cost)) + ")";
         it.button.setLabel(lbl);
@@ -43,6 +43,8 @@ static inline void refreshItemLabels(std::vector<themeStoreState::Item>& items, 
 void themeStoreState::onEnter() {
     pd.load();
     ThemeManager::setSelected(pd.getSelectedTheme());
+    _snowInit = false;
+    if (ThemeManager::current().effect == ThemeEffect::Snow && !_snowInit) { _snow.init(180); _snowInit = true; }
     points.setText("Money: " + std::to_string(pd.getTotalScore()));
     titleFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 300, 0, 250);
 
@@ -170,8 +172,10 @@ void themeStoreState::handleInput() {
     }
 }
 
-void themeStoreState::update(float){
+void themeStoreState::update(float dt){
     const Theme& th = ThemeManager::current();
+
+    if (ThemeManager::current().effect == ThemeEffect::Snow && _snowInit) { _snow.update(dt); }
 
     // live theme swap: reskin
     if (th.id != _themeIdCache) {
@@ -222,6 +226,8 @@ void themeStoreState::render() {
     const Theme& th = ThemeManager::current();
     DrawRectangleGradientV(0,0,GetScreenWidth(),GetScreenHeight(), th.bgTop, th.bgBottom);
 
+    if (ThemeManager::current().effect == ThemeEffect::Snow && _snowInit) { _snow.draw(); }
+
     // Text colors follow theme every frame
     title.setColor(th.textPrimary);
     points.setColor(th.textPrimary);
@@ -249,4 +255,5 @@ void themeStoreState::render() {
 
 void themeStoreState::onExit() {
     UnloadFont(titleFont);
+    _snowInit = false;
 }

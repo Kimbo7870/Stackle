@@ -16,6 +16,7 @@
 #include "app/ui/components/Button.h"
 #include "app/ui/components/Slider.h"
 #include "app/ui/components/Icon.h"
+#include "app/ui/components/Snow.h"
 
 class optionsState : public IState {
 public:
@@ -43,6 +44,9 @@ private:
     app::ui::Icon musicIcon;
     app::ui::Icon sfxIcon;
 
+    Snow _snow;
+    bool _snowInit = false;
+
     float _musicIconX;
     float _musicIconY;
 
@@ -54,4 +58,5 @@ private:
     bool nameInputActive;
     int letterCount;
     static constexpr int MAX_NAME_LENGTH = 20;
+
 };
