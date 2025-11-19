@@ -1,3 +1,11 @@
+/*
+ * Label.cpp
+ *
+ *  Author:
+ *
+ *      Implementation of text label UI component.
+ */
+
 #include "Label.h"
 
 namespace app::ui {

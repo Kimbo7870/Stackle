@@ -1,3 +1,11 @@
+/*
+ * Label.h
+ *
+ *  Author:
+ *
+ *      text label UI component for rendering strings with customizable font size, color, position, and alignment.
+ */
+
 #include "types.h"
 #include <string>
 #include "raylib.h"
