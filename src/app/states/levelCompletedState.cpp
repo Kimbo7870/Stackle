@@ -1,3 +1,12 @@
+/*
+ * levelCompletedState.cpp
+ *
+ *  Author:
+ *
+ *      Implementation of the level completion state. 
+ *          -Handles score calculations, animations, star displays, and state transitions for replaying or advancing to the next level.
+ */
+
 #include "app/states/gameState.h"
 #include "app/states/levelCompletedState.h"
 #include "core/level.h"

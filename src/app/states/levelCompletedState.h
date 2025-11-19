@@ -1,3 +1,15 @@
+/*
+ * levelCompletedState.h
+ *
+ *  Author:
+ *
+ *      Pop-up state displayed when a player successfully completes a level.
+ *      Shows score breakdown, stars earned, moves made, and provides buttons to:
+ *          - Play the next level
+ *          - Replay the current level
+ *          - Return to main menu
+ */
+
 #ifndef SRC_APP_STATES_LEVELCOMPLETEDSTATE_H_
 #define SRC_APP_STATES_LEVELCOMPLETEDSTATE_H_
 
