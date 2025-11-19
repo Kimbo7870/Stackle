@@ -1,3 +1,11 @@
+/*
+ * Button.cpp
+ *
+ *  Author:
+ *
+ *      Implementation of button UI component.
+ */
+
 #include "Button.h"
 #include "app/audio/Sound.h"
 

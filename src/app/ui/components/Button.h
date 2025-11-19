@@ -1,3 +1,12 @@
+/*
+ * Button.h
+ *
+ *  Author:
+ *
+ *      Interactive button UI component with customizable colors, text, and click calls.
+ *          - handles hover and pressed states for additonal visual feedback.
+ */
+
 #ifndef SRC_APP_UI_COMPONENTS_BUTTON_H_
 #define SRC_APP_UI_COMPONENTS_BUTTON_H_
 
