@@ -44,6 +44,8 @@ levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int leve
             stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
         }
     ),
+    starIcon(),
+    earnedStars(0),
 	displayedMoves(0.0f),
     movesAnimTime(0.0f),
     movesAnimDuration(1.6f),
@@ -63,12 +65,15 @@ void levelCompletedState::onEnter() {
     movesAnimTime = 0.0f;
     movesAnimDone = false;
     movesFontScale = 1.0f;
+
+    starIcon.load("src/resources/icons/star.fill.png");
 	
 	PlayerData playerData;
 	playerData.load();
 	// stars shouldn't be negative so clamp to 0
 	// moves can't be less than levelPieces, so stars is at most 3
 	const int stars = std::max(3 - (moves - levelPieces), 0);
+    earnedStars = stars;
 	if (stars > playerData.getStars(currentLevelId))
 		playerData.setStars(currentLevelId, stars);
 	playerData.setHighestLevelUnlocked(currentLevelId + 1);
@@ -126,8 +131,39 @@ void levelCompletedState::update(float dt) {
     }
 }
 
+static void drawStarWithShadow(app::ui::Icon& icon, float cx, float cy, float size, Color tint) {
+    icon.setSize(size * 1.08f);
+    Color shadow = { 0, 0, 0, 120 };
+    icon.render(cx + size * 0.06f, cy + size * 0.08f, shadow);
+
+    icon.setSize(size);
+    icon.render(cx, cy, tint);
+}
+
 void levelCompletedState::render() {
     DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), DARKBLUE, SKYBLUE);
+
+    const float centerX = GetScreenWidth() / 2.0f;
+    const float starY = GetScreenHeight() / 2.0f - 230.0f;
+    const float spacing = 110.0f;
+
+    // we can use a single starIcon instead of multiple instances
+    // because we just change its size and position before rendering
+    // render() does not create a copy of the icon, it just uses its texture
+    const Color gold = {255, 215, 0, 255};
+    if (earnedStars == 3) {
+        const float sideStarSize = 70.0f;
+        const float centerStarSize = 115.0f;
+
+        drawStarWithShadow(starIcon, centerX - spacing, starY, sideStarSize, gold);
+        drawStarWithShadow(starIcon, centerX, starY, centerStarSize, gold);
+        drawStarWithShadow(starIcon, centerX + spacing, starY, sideStarSize, gold);
+    } else if (earnedStars == 2) {
+        drawStarWithShadow(starIcon, centerX - spacing / 2.0f, starY, 70.0f, gold);
+        drawStarWithShadow(starIcon, centerX + spacing / 2.0f, starY, 70.0f, gold);
+    } else if (earnedStars == 1) {
+        drawStarWithShadow(starIcon, centerX, starY, 90.0f, gold);
+    }
     
     titleLabel.render(font);
 
@@ -145,4 +181,5 @@ void levelCompletedState::render() {
 
 void levelCompletedState::onExit() {
     UnloadFont(font);
+    starIcon.unload();
 }

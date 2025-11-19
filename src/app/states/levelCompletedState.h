@@ -31,4 +31,7 @@ private:
     app::ui::Label titleLabel;
     app::ui::Button nextLevelButton;
     app::ui::Button homeButton;
+
+    app::ui::Icon starIcon;
+    int earnedStars;
 };
