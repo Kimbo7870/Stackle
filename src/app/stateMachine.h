@@ -3,6 +3,10 @@
  *
  *  Created on: Oct 20, 2025
  *      Author: jyeun
+ * 
+ *  State machine pattern implementation for managing game states.
+ *      - IState: base interface for all game states
+ *      - StateMachine: manages state stack operations
  */
 
 #pragma once

@@ -1,3 +1,11 @@
+/*
+ * stateMachine.cpp
+ *
+ *  Author:
+ *
+ *      Implementation of state machine functionality.
+ */
+
 #include "stateMachine.h"
 #include <utility> // for std::move
 
