@@ -4,7 +4,8 @@
  *  Created on: Nov 16, 2025
  *      Author: Jeremy
  *
- *      Class to represent tiles. Basicaly an id as well as a set of coordinates.
+ *      Class to represent game tiles/pieces. Consists of an id as well as a set of coordinates.
+ *          - stores placement state, position, and rotation information.
  */
 
 #pragma once
