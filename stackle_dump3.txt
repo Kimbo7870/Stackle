@@ -1,0 +1,3746 @@
+===== build.sh =====
+#!/usr/bin/env bash
+set -e
+
+PROJECT="stackle"
+
+if [ ! -d "build" ]; then
+    echo -e "Setting up CMake build directory..."
+    cmake -S . -B build -DCMAKE_POLICY_VERSION_MINIMUM='3.5'
+fi
+
+echo -e "Building project ${PROJECT}..."
+cmake --build build
+
+if [[ "$OSTYPE" == "darwin"* ]]; then
+    EXECUTABLE="./build/stackle/stackle"
+elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
+    EXECUTABLE="./build/stackle/stackle"
+elif [[ "$OSTYPE" == "msys" ]] || [[ "$OSTYPE" == "cygwin" ]]; then
+    EXECUTABLE="./build/stackle/stackle.exe"
+else
+    EXECUTABLE="./build/stackle/stackle"
+fi
+
+if [ -f "$EXECUTABLE" ]; then
+    echo -e "Running ${PROJECT}..."
+    "$EXECUTABLE"
+else
+    echo -e "Error: Executable not found at $EXECUTABLE"
+    echo "Contents of ./build:"
+    ls -la ./build
+    exit 1
+fi
+
+===== src/main.cpp =====
+/*
+ * main.cpp
+ *
+ *  Created on: Oct 20, 2025
+ *      Author: jyeun
+ *  
+ *      Runs app on launch
+ */
+
+#include "app/app.h"
+
+int main() {
+    App app;
+    app.run();
+    return 0;
+}
+
+
+
+
+===== CMakeLists.txt =====
+cmake_minimum_required(VERSION 3.24...3.30)
+project(stackle)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+include(FetchContent)
+
+# Generate compile_commands.json
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# Dependencies
+set(RAYLIB_VERSION 5.5)
+FetchContent_Declare(
+    raylib
+    DOWNLOAD_EXTRACT_TIMESTAMP OFF
+    URL https://github.com/raysan5/raylib/archive/refs/tags/${RAYLIB_VERSION}.tar.gz
+    FIND_PACKAGE_ARGS
+)
+FetchContent_MakeAvailable(raylib)
+
+# Add nlohmann/json (header-only) via FetchContent
+FetchContent_Declare(
+    nlohmann_json
+    GIT_REPOSITORY https://github.com/nlohmann/json.git
+    GIT_TAG v3.12.0   # pick a released tag you want
+)
+FetchContent_MakeAvailable(nlohmann_json)
+
+# Our Project
+add_executable(${PROJECT_NAME})
+add_subdirectory(src)
+
+set_target_properties(${PROJECT_NAME} PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/${PROJECT_NAME})
+
+set_property(TARGET ${PROJECT_NAME} PROPERTY VS_DEBUGGER_WORKING_DIRECTORY $<TARGET_FILE_DIR:${PROJECT_NAME}>)
+
+#set(raylib_VERBOSE 1)
+target_link_libraries(${PROJECT_NAME} raylib nlohmann_json::nlohmann_json)
+
+# Checks if OSX and links appropriate frameworks (Only required on MacOS)
+if (APPLE)
+    target_link_libraries(${PROJECT_NAME} "-framework IOKit")
+    target_link_libraries(${PROJECT_NAME} "-framework Cocoa")
+    target_link_libraries(${PROJECT_NAME} "-framework OpenGL")
+endif()
+
+
+===== src/CMakeLists.txt =====
+file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS
+    ${CMAKE_CURRENT_SOURCE_DIR}/*.cpp
+)
+
+target_sources(${PROJECT_NAME} PRIVATE ${PROJECT_SOURCES})
+
+target_include_directories(${PROJECT_NAME} PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}
+)
+
+===== src/saves/save.json =====
+{
+    "highestLevelUnlocked": 3,
+    "levelCompleted": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+    ],
+    "ownedThemes": [
+        "classic",
+        "christmas",
+        "halloween",
+        "minecraft",
+        "purple"
+    ],
+    "selectedTheme": "minecraft",
+    "stars": [
+        3,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+    ],
+    "totalScore": 1019,
+    "username": "Player1"
+}
+
+===== src/resources/shaders/blur.fs =====
+#version 330
+
+in vec2 fragTexCoord;
+in vec4 fragColor;
+
+uniform sampler2D texture0;
+uniform vec2 viewSize;
+uniform int horizontal;
+
+out vec4 finalColor;
+
+// Increased blur radius by taking more samples
+const int blurRadius = 14; // From 4 to 7
+
+void main()
+{
+    vec2 texelSize = 1.0/viewSize;
+    vec3 result = vec3(0.0);
+    float totalWeight = 0.0;
+
+    if (horizontal == 1)
+    {
+        for (int i = -blurRadius; i <= blurRadius; i++)
+        {
+            float weight = 1.0 - abs(float(i)) / float(blurRadius);
+            result += texture(texture0, fragTexCoord + vec2(texelSize.x * i, 0.0)).rgb * weight;
+            totalWeight += weight;
+        }
+    }
+    else
+    {
+        for (int i = -blurRadius; i <= blurRadius; i++)
+        {
+            float weight = 1.0 - abs(float(i)) / float(blurRadius);
+            result += texture(texture0, fragTexCoord + vec2(0.0, texelSize.y * i)).rgb * weight;
+            totalWeight += weight;
+        }
+    }
+
+    finalColor = vec4(result / totalWeight, 1.0);
+}
+
+===== src/levels/level_1.json =====
+{
+    "id": 1,
+    "board": {
+        "id": 1,
+        "rows": 3,
+        "cols": 3,
+        "board": [
+            [0, 0, 0],
+            [0, -1, 0],
+            [0, 0, 0]
+        ]
+    },
+    "pieces": [
+        { "id": 1, "cells": [{"dr":0,"dc":0},{"dr":1,"dc":0}], "isPlaced": false, "position": {"r":0,"c":0} },
+        { "id": 2, "cells": [{"dr":0,"dc":0},{"dr":1,"dc":0}], "isPlaced": false, "position": {"r":0,"c":0} },
+        { "id": 3, "cells": [{"dr":0,"dc":0},{"dr":0,"dc":1}], "isPlaced": false, "position": {"r":0,"c":0} },
+        { "id": 4, "cells": [{"dr":0,"dc":0},{"dr":0,"dc":1}], "isPlaced": false, "position": {"r":0,"c":0} }
+    ],
+    "bestTime": 0.0,
+    "highScore": 0
+}
+
+===== src/levels/level_2.json =====
+{
+    "id": 2,
+    "board": {
+        "id": 1,
+        "rows": 4,
+        "cols": 4,
+        "board": [
+            [0, 0, 0, 0],
+            [0, -1, 0, 0],
+            [0, 0, 0, 0],
+            [0, 0, 0, 0]
+        ]
+    },
+    "pieces": [
+        { "id": 1, "cells": [{"dr":0,"dc":0},{"dr":1,"dc":0}], "isPlaced": false, "position": {"r":0,"c":0} },            
+        { "id": 2, "cells": [{"dr":0,"dc":0},{"dr":0,"dc":1}], "isPlaced": false, "position": {"r":0,"c":0} },
+        { "id": 3, "cells": [{"dr":0,"dc":0},{"dr":1,"dc":0},{"dr":0,"dc":1}], "isPlaced": false, "position": {"r":0,"c":0} },
+        { "id": 4, "cells": [{"dr":0,"dc":0},{"dr":1,"dc":0},{"dr":2,"dc":0},{"dr":2,"dc":1}], "isPlaced": false, "position": {"r":0,"c":0} },
+        { "id": 5, "cells": [{"dr":0,"dc":0},{"dr":0,"dc":1},{"dr":1,"dc":1},{"dr":1,"dc":2}], "isPlaced": false, "position": {"r":0,"c":0} }
+    ],
+    "bestTime": 0.0,
+    "highScore": 0
+}
+
+===== src/core/board.cpp =====
+/*
+ * board.cpp
+ *
+ *  Created on: Nov 16, 2025
+ *      Author: Jeremy
+ *
+ *      Implementation of the board state.
+ */
+
+#include "core/board.h"
+
+// constructors
+Board::Board(int id, int rows, int cols) 
+    : id(id), rows(rows), cols(cols), board(rows, std::vector<int>(cols, 0)) {}
+
+// getters
+int Board::getValue(Pos position) const {
+    if (position.r < 0 || position.r >= rows || position.c < 0 || position.c >= cols) {
+        return -1;
+    }
+    return board[position.r][position.c];
+}
+
+bool Board::isPlayable(Pos p) const {
+    if (!inBounds(p))
+		return false;
+    return getValue(p) != -1;
+}
+
+bool Board::isEmpty(Pos p) const {
+    if (!inBounds(p))
+		return false;
+    return getValue(p) == 0;
+}
+
+bool Board::canPlace(const Tile& t, Pos anchor, int rotation) const {
+    for (auto off : t.getCells()) {
+        auto roff = rot(off, rotation);
+        Pos p{ anchor.r + roff.dr, anchor.c + roff.dc };
+        if (!inBounds(p) || !isPlayable(p) || !isEmpty(p)) return false;
+    }
+    return true;
+}
+
+void Board::place(const Tile& t, Pos anchor, int rotation, int tileId) {
+	// First, check if all cells are valid.
+    for (auto off : t.getCells()) {
+        auto roff = rot(off, rotation);
+        Pos p{ anchor.r + roff.dr, anchor.c + roff.dc };
+        if (!inBounds(p) || !isPlayable(p) || !isEmpty(p)) {
+            throw std::runtime_error("place(): invalid placement");
+        }
+    }
+	// If check passes, stamp the tile.
+    for (auto off : t.getCells()) {
+        auto roff = rot(off, rotation);
+        Pos p{ anchor.r + roff.dr, anchor.c + roff.dc };
+        setValue(p, tileId);
+    }
+}
+
+CellOffset Board::rot(CellOffset v, int rotation) {
+    int r = ((rotation % 4) + 4) % 4;  // normalized into {0,1,2,3}
+    switch (r) {
+        case 0: return v;                // 0°
+        case 1: return { -v.dc,  v.dr }; // 90°
+        case 2: return { -v.dr, -v.dc }; // 180°
+        case 3: return {  v.dc, -v.dr }; // 270°
+    }
+    return v; // Should be unreachable
+}
+
+// setters
+void Board::setValue(Pos position, int value) {
+    if (position.r < 0 || position.r >= rows || position.c < 0 || position.c >= cols) {
+        return;
+    }
+    board[position.r][position.c] = value;
+}
+
+void Board::clearBoard() {
+    for (int r = 0; r < rows; r++) {
+        for (int c = 0; c < cols; c++) {
+            if (board[r][c] == 1) {
+                board[r][c] = 0;
+            }
+        }
+    }
+}
+
+// other
+bool Board::isEmpty() const {
+    for (int r = 0; r < rows; r++) {
+        for (int c = 0; c < cols; c++) {
+            if (board[r][c] == 1 || board[r][c] == -1) {
+                return false; // found a piece or invalid spot (mask)
+            }
+        }
+    }
+    return true;
+}
+
+void Board::remove(const Tile& t, Pos anchor, int rotation) {
+    for (auto off : t.getCells()) {
+        auto roff = rot(off, rotation);
+        Pos p{ anchor.r + roff.dr, anchor.c + roff.dc };
+        if (inBounds(p))
+			setValue(p, 0);
+    }
+}
+
+bool Board::isComplete() const {
+    for (int r = 0; r < rows; r++) {
+        for (int c = 0; c < cols; c++) {
+            if (board[r][c] == 0) {
+                return false; // found a piece
+            }
+        }
+    }
+    return true;
+}
+
+json Board::toJson() const {
+    json j;
+    j["id"] = id;
+    j["rows"] = rows;
+    j["cols"] = cols;
+
+    json mask = json::array();
+    for (int r = 0; r < rows; ++r) {
+        json rowArr = json::array();
+        for (int c = 0; c < cols; ++c) {
+            rowArr.push_back(board[r][c]);
+        }
+        mask.push_back(rowArr);
+    }
+
+    j["board"] = mask;
+    return j;
+}
+
+Board Board::fromJson(const json& j) {
+    int id = j.at("id").get<int>();
+    int rows = j.at("rows").get<int>();
+    int cols = j.at("cols").get<int>();
+
+    Board board(id, rows, cols);
+
+    const auto& mask = j.at("board");
+    for (int r = 0; r < rows; ++r) {
+        for (int c = 0; c < cols; ++c) {
+            board.setValue({r, c}, mask[r][c].get<int>());
+        }
+    }
+
+    return board;
+}
+
+
+===== src/core/board.h =====
+/*
+ * board.h
+ *
+ *  Created on: Nov 16, 2025
+ *      Author: Jeremy
+ *
+ *      Class to represent the board state.
+ */
+
+#pragma once
+#include <vector>
+#include <nlohmann/json.hpp>
+#include "core/types.h"
+#include "core/tile.h"
+
+using json = nlohmann::json;
+
+class Board {
+public:
+    // constructors
+    Board(int id, int rows = 0, int cols = 0);
+
+    // deconstructors
+    ~Board() = default;
+
+    // getters
+    int getId() const { return id; };
+    int getRows() const { return rows; };
+    int getCols() const { return cols; };
+    int getValue(Pos position) const;
+
+	/*
+     * Basic cell queries
+     * ------------------
+     * inBounds(p):   true if p.r and p.c are inside [0..rows) x [0..cols)
+     * isPlayable(p): true if cell is inside AND mask[index(p)] == 1
+     * isEmpty(p):    true if cell is inside AND grid[index(p)] == -1
+     */
+    bool inBounds(Pos p) const { return p.r >= 0 && p.r < rows && p.c >= 0 && p.c < cols; }
+    bool isPlayable(Pos p) const;
+    bool isEmpty(Pos p) const;
+
+    /*
+     * Placement API
+     * -------------
+     * canPlace(t, anchor, rotation):
+     *   - For every cell in t.getCells(), rotate its offset by 'rotation', add to anchor to get absolute position p.
+     *   - Return false if any p is out of bounds, not playable, or not empty.
+     *   - Return true otherwise (fully valid placement).
+     *
+     * place(t, anchor, rotation, marker):
+     *   - First validates like canPlace; if invalid, throws std::runtime_error.
+     *   - If valid, writes 'marker' (usually t.getId()) into each target grid cell.
+     *
+     * remove(t, anchor, rotation):
+     *   - Clears the cells corresponding to that (t, anchor, rotation) back to -1
+     *     (only if they’re in bounds; out-of-bounds offsets are ignored here).
+     */
+    bool canPlace(const Tile& t, Pos anchor, int rotation) const;
+    void place(const Tile& t, Pos anchor, int rotation, int tileId);
+    void remove(const Tile& t, Pos anchor, int rotation);
+
+    // setters
+	void setValue(Pos position, int value);
+	void clearBoard();
+
+    // other
+    bool isEmpty() const;
+    bool isComplete() const;
+    json toJson() const;
+    static Board fromJson(const json& j);
+
+private:
+    int id;
+    int rows;
+    int cols;
+    std::vector<std::vector<int>> board;
+    static CellOffset rot(CellOffset v, int rotation);
+};
+
+
+===== src/core/level.cpp =====
+/*
+ * level.cpp
+ *
+ *  Created on: Nov 16, 2025
+ *      Author: Jeremy
+ *
+ *      Implementation of level states.
+ */
+ 
+#include <fstream>
+#include "core/level.h"
+
+// constructors
+Level::Level() : id(0), board(Board(0)), pieces({}) {}
+
+Level::Level(int id, Board board, std::vector<Tile> pieces)
+    : id(id), board(board), pieces(pieces) {}
+
+
+// setters
+void Level::setBestTime(double time) { 
+    if (bestTime == 0.0 || time < bestTime) 
+        bestTime = time; 
+}
+
+void Level::setHighScore(int score) {
+    if (score > highScore)
+        highScore = score;
+}
+
+bool Level::addTileToBoard(int tileId, Pos position) {
+    // 1. Verify tile exists
+    Tile* tile = getTile(tileId);
+    if (!tile)
+        return false;
+
+    // 2. Validate placement
+    for (const auto& offset : tile->getCells()) {
+        int r = position.r + offset.dr;
+        int c = position.c + offset.dc;
+
+        // Bounds check
+        if (r < 0 || r >= board.getRows() ||
+            c < 0 || c >= board.getCols()) {
+            return false;
+        }
+
+        // Collision check
+        if (board.getValue({r, c}) != 0) {
+            return false;
+        }
+    }
+
+    // 3. Apply placement
+    for (const auto& offset : tile->getCells()) {
+        int r = position.r + offset.dr;
+        int c = position.c + offset.dc;
+        board.setValue({r, c}, tileId);
+    }
+
+    // 4. Update tile state
+    tile->setPosition(position);
+
+    return true;
+}
+
+bool Level::removeTileFromBoard(int tileId) {
+    // 1. Verify tile exists
+    Tile* tile = getTile(tileId);
+    if (!tile)
+        return false;
+
+    Pos anchor = tile->getPosition();
+    bool cleared = false;
+
+    // 2. Clear cells occupied by this tile
+    for (const auto& offset : tile->getCells()) {
+        int r = anchor.r + offset.dr;
+        int c = anchor.c + offset.dc;
+
+        if (r < 0 || r >= board.getRows() ||
+            c < 0 || c >= board.getCols()) {
+            continue;
+        }
+
+        if (board.getValue({r, c}) == tileId) {
+            board.setValue({r, c}, 0);
+            cleared = true;
+        }
+    }
+
+    // 3. Reset tile state
+    tile->setPosition(); // reset to (0,0)
+
+    return cleared;
+}
+
+// other
+bool Level::hasTile(int tileId) const {
+    for (const auto& t : pieces) {
+        if (t.getId() == tileId)
+            return true;
+    }
+    return false;
+}
+
+Tile* Level::getTile(int tileId) {
+    for (auto& t : pieces)
+        if (t.getId() == tileId)
+            return &t;
+    return nullptr;
+}
+
+bool Level::saveLevel() {
+    try {
+        json j;
+
+        j["id"] = id;
+        j["board"] = board.toJson();
+
+        json piecesJson = json::array();
+        for (const auto& t : pieces) {
+            piecesJson.push_back(t.toJson());
+        }
+
+        j["pieces"] = piecesJson;
+        j["bestTime"] = bestTime;
+        j["highScore"] = highScore;
+
+        std::ofstream file("src/levels/level_" + std::to_string(id) + ".json");
+        if (!file.is_open())
+            return false;
+
+        file << j.dump(4);
+        return true;
+    }
+    catch (...) {
+        return false;
+    }
+}
+
+Level Level::loadLevel(int id) {
+    std::ifstream file("src/levels/level_" + std::to_string(id) + ".json");
+    if (!file.is_open()) {
+        throw std::runtime_error("Could not open level file");
+    }
+
+    json j;
+    file >> j;
+
+    int levelId = j.at("id").get<int>();
+
+    // Deserialize board
+    Board board = Board::fromJson(j.at("board"));
+
+    // Deserialize tiles
+    std::vector<Tile> pieces;
+    for (const auto& tileJson : j.at("pieces")) {
+        pieces.push_back(Tile::fromJson(tileJson));
+    }
+    Level lvl(id, board, pieces);
+
+    // Load best time and high score
+    if (j.contains("bestTime")) lvl.bestTime = j["bestTime"];
+    if (j.contains("highScore")) lvl.highScore = j["highScore"];
+
+    return lvl;
+}
+
+
+===== src/core/level.h =====
+/*
+ * level.h
+ *
+ *  Created on: Nov 16, 2025
+ *      Author: Jeremy
+ *
+ *      Class to represent levels states.
+ */
+
+#pragma once
+#include <vector>
+#include "core/tile.h"
+#include "core/board.h"
+
+class Level {
+public:
+    // constructors
+    Level();
+    Level(int id, Board board, std::vector<Tile> pieces);
+
+    // deconstructors
+    ~Level() = default;
+
+    // getters
+    int getId() const { return id; };
+    const Board& getBoard() const { return board; }
+    const std::vector<Tile>& getPieces() const { return pieces; }
+    std::vector<Tile>& getPiecesMutable() { return pieces; }
+    double getBestTime() const { return bestTime; }
+    int getHighScore() const { return highScore; }
+
+    // setters
+    void setBestTime(double time);
+    void setHighScore(int score);
+    bool addTileToBoard(int tileId, Pos position);
+    bool removeTileFromBoard(int tileId);
+
+    // other
+    bool hasTile(int tileId) const;
+    Tile* getTile(int tileId);
+    bool saveLevel();
+    static Level loadLevel(int id);
+
+private:
+    int id;
+    Board board;
+    std::vector<Tile> pieces;
+    double bestTime = 0.0;
+    int highScore = 0;
+};
+
+
+===== src/core/playerData.cpp =====
+/*
+ * playerData.cpp
+ *
+ *  Created on: Nov 16, 2025
+ *      Author: Jeremy
+ *
+ *      Implementation of player data.
+ */
+
+#include "core/playerData.h"
+#include <fstream>
+#include <filesystem>
+#include <algorithm> ///
+
+// constructors
+PlayerData::PlayerData() : username("Player1"), highestLevelUnlocked(1), stars(DEFAULT_LEVEL_COUNT, 0), totalScore(0), levelCompleted(DEFAULT_LEVEL_COUNT, false) {}
+    // : username("Player1"), highestLevelUnlocked(1), stars(10, 0) {}
+
+PlayerData::PlayerData(std::string username) : username(username), highestLevelUnlocked(1), stars(DEFAULT_LEVEL_COUNT, 0), totalScore(0), levelCompleted(DEFAULT_LEVEL_COUNT, false) {}
+
+// third ctor
+    // : username(username), highestLevelUnlocked(1), stars(10, 0) {}
+
+PlayerData::PlayerData(std::string username, int highestLevelUnlocked, int currency) : username(username), highestLevelUnlocked(highestLevelUnlocked), stars(DEFAULT_LEVEL_COUNT, 0), totalScore(0), levelCompleted(DEFAULT_LEVEL_COUNT, false) {}
+    // : username(username), highestLevelUnlocked(highestLevelUnlocked), stars(10, 0) {}
+
+int PlayerData::getTotalStars() const {
+	int sum = 0;
+	for (const auto& star : stars)
+		sum += star;
+	return sum;
+}
+
+// setters
+void PlayerData::setUsername(std::string text) {
+    username = text;
+}
+
+void PlayerData::setHighestLevelUnlocked(int value) {
+    if(value > highestLevelUnlocked){
+        highestLevelUnlocked = value;
+    }
+}
+
+void PlayerData::setStars(const int levelId, const int starsVal) {              ///
+	if (levelId >= 1 && levelId <= (int)stars.size())                           ///
+        this->stars[levelId - 1] = starsVal;                                    ///
+}
+
+// save
+json PlayerData::toJson() const {
+    json j;
+    j["username"] = username;
+    j["highestLevelUnlocked"] = highestLevelUnlocked;
+
+    json starsJson = json::array();                                             /// FIX: declare
+    for (size_t i = 0; i < stars.size(); ++i) starsJson.push_back(stars[i]);    /// FIX: remove duplicate push
+    j["stars"] = starsJson;
+
+    j["totalScore"] = totalScore;                                               ///
+    json completed = json::array();                                             ///
+    size_t n = std::max(levelCompleted.size(), (size_t)DEFAULT_LEVEL_COUNT);    ///
+    for (size_t i = 0; i < n; ++i) {                                            ///
+        bool v = (i < levelCompleted.size()) ? levelCompleted[i] : false;       ///
+        completed.push_back(v);                                                 ///
+    }                                                                           ///
+    j["levelCompleted"] = completed;                                            ///
+
+    // Persist themes                                                          ///
+    json owned = json::array();                                                 ///
+    for (const auto& s : ownedThemes) owned.push_back(s);                       ///
+    j["ownedThemes"] = owned;                                                   ///
+    j["selectedTheme"] = selectedTheme;                                         ///
+    return j;
+}
+
+PlayerData PlayerData::fromJson(const json& j) {
+    PlayerData data;
+
+	data.username = j.value("username", std::string("Player1"));               ///
+    data.highestLevelUnlocked = j.value("highestLevelUnlocked", 1);            ///
+
+    // Stars
+    data.stars.assign(DEFAULT_LEVEL_COUNT, 0);
+    if (j.contains("stars") && j["stars"].is_array()) {                         ///
+        const auto& sj = j["stars"];                                            ///
+        size_t limit = std::min((size_t)DEFAULT_LEVEL_COUNT, sj.size());        ///
+        for (size_t i = 0; i < limit; ++i) {                                    ///
+            try { data.stars[i] = sj[i].get<int>(); } catch (...) {}            ///
+        }                                                                       ///
+    }                                                                           ///
+
+    // Score
+    data.totalScore = 0;                                                        ///
+    if (j.contains("totalScore")) {                                            ///
+        try { data.totalScore = std::max(0, j["totalScore"].get<int>()); }     ///
+        catch (...) {}                                                          ///
+    }                                                                           ///
+
+    // Level completed
+    data.levelCompleted.assign(DEFAULT_LEVEL_COUNT, false);                     ///
+    if (j.contains("levelCompleted") && j["levelCompleted"].is_array()) {       ///
+        const auto& lc = j["levelCompleted"];                                   ///
+        size_t limit = std::min((size_t)DEFAULT_LEVEL_COUNT, lc.size());        ///
+        for (size_t i = 0; i < limit; ++i) {                                    ///
+            try { data.levelCompleted[i] = lc[i].get<bool>(); } catch (...) {}  ///
+        }                                                                       ///
+    }                                                                           ///
+
+    // Themes: owned + selected                                                 ///
+    data.ownedThemes.clear();                                                   ///
+    if (j.contains("ownedThemes") && j["ownedThemes"].is_array()) {             ///
+        for (const auto& v : j["ownedThemes"]) {                                ///
+            try { data.ownedThemes.push_back(v.get<std::string>()); }           ///
+            catch (...) {}                                                      ///
+        }                                                                       ///
+    }                                                                           ///
+    data.selectedTheme = j.value("selectedTheme", std::string("classic"));      ///
+
+    // Ensure "classic" is always owned and selection is valid                  ///
+    bool hasClassic = false;                                                    ///
+    for (const auto& s : data.ownedThemes) if (s == "classic") { hasClassic = true; break; } ///
+    if (!hasClassic) data.ownedThemes.push_back("classic");                     ///
+    if (data.selectedTheme.empty()) data.selectedTheme = "classic";             ///
+    { bool hasSelected = false; for (const auto& s : data.ownedThemes) if (s == data.selectedTheme) { hasSelected = true; break; } ///
+      if (!hasSelected) data.ownedThemes.push_back(data.selectedTheme); }       ///
+
+    return data;
+}
+
+bool PlayerData::save() const {
+    try {
+        std::filesystem::create_directories("src/saves");
+		std::ofstream file("src/saves/save.json");
+        if (!file.is_open())
+            return false;
+
+        file << toJson().dump(4);
+        return true;
+    }
+    catch (...) {
+        return false;
+    }
+}
+
+void PlayerData::load() {
+    std::ifstream file("src/saves/save.json");
+
+    if (!file.is_open()) {
+        // If file doesn't exist, create a default save
+        PlayerData defaultData;
+        // Ensure default save owns classic and selects it                     ///
+        defaultData.selectedTheme = "classic";                                  ///
+        defaultData.addOwnedTheme("classic");                                    ///
+        defaultData.save();
+        *this = defaultData;                                                    /// ensure this object gets defaults
+        return;
+    }
+
+    json j;
+    file >> j;
+    const auto temp = PlayerData::fromJson(j);
+	username = temp.username;
+	highestLevelUnlocked = temp.highestLevelUnlocked;
+	stars = temp.stars;
+
+    totalScore = temp.totalScore;                                               ///
+    levelCompleted = temp.levelCompleted;                                       ///
+    ownedThemes   = temp.ownedThemes;                                           ///
+    selectedTheme = temp.selectedTheme;                                         ///
+}
+
+
+===== src/core/playerData.h =====
+/*
+ * playerData.h
+ *
+ *  Created on: Nov 16, 2025
+ *      Author: Jeremy
+ *
+ *      Class to represent player data.
+ */
+
+#pragma once
+#include <string>
+#include <nlohmann/json.hpp>
+#include <vector>
+#include <unordered_set>  ///
+
+using json = nlohmann::json;
+
+constexpr int DEFAULT_LEVEL_COUNT = 10; // If add more levels, dynamic adjustment knob almost here
+
+class PlayerData {
+public:
+    // constructors
+    PlayerData();
+    PlayerData(std::string username);
+    PlayerData(std::string username, int highestLevelUnlocked, int currency);
+
+    // deconstructors
+    ~PlayerData() = default;
+
+    // getters
+    std::string getUsername() const { return username; };
+    int getHighestLevelUnlocked() const { return highestLevelUnlocked; };
+    int getTotalStars() const; // currency = sum of stars earned
+	int getStars(const int levelId) const { return stars[levelId - 1]; };
+
+    // setters
+    void setUsername(std::string text);
+    void setHighestLevelUnlocked(int value);
+	void setStars(const int levelId, const int stars);
+
+    // save
+    json toJson() const;
+    static PlayerData fromJson(const json& j);
+    bool save() const;
+    void load();
+
+    // points/currency functions
+    int getTotalScore() const { return totalScore; }
+    bool isLevelCompleted(int levelId) const { return (levelId>=1 && levelId<= (int)levelCompleted.size()) ? levelCompleted[levelId-1] : false; }
+    void addScore(int delta) { totalScore += delta; if (totalScore < 0) totalScore = 0; }
+    void setLevelCompleted(int levelId, bool v) { if (levelId>=1){ if((int)levelCompleted.size()<DEFAULT_LEVEL_COUNT) levelCompleted.resize(DEFAULT_LEVEL_COUNT,false); if (levelId-1 < (int)levelCompleted.size()) levelCompleted[levelId-1]=v; } }
+
+    // Theme
+    bool canAfford(int cost) const { return totalScore >= cost; } /// 
+    bool spendPoints(int cost) { if (totalScore >= cost){ totalScore -= cost; return true; } return false; } ///
+
+    void addOwnedTheme(const std::string& id) { if (!ownsTheme(id)) ownedThemes.push_back(id); } ///
+    bool ownsTheme(const std::string& id) const { for (auto& s : ownedThemes) if (s == id) return true; return false; } ///
+    void setSelectedTheme(const std::string& id) { selectedTheme = id; } ///
+    const std::string& getSelectedTheme() const { return selectedTheme; } ///
+    const std::vector<std::string>& getOwnedThemes() const { return ownedThemes; } ///
+
+private:
+    std::string username;
+    int highestLevelUnlocked;
+	std::vector<int> stars;
+
+    // points/currency functions
+    int totalScore = 0;
+    std::vector<bool> levelCompleted;
+
+    // Theme
+    std::vector<std::string> ownedThemes; ///  // persisted list
+    std::string selectedTheme = "classic"; ///  // persisted chosen theme
+};
+
+
+===== src/core/tile.cpp =====
+/*
+ * tile.cpp
+ *
+ *  Created on: Nov 16, 2025
+ *      Author: Jeremy
+ *
+ *      Implementation of Tiles.
+ */
+ 
+#include "core/tile.h"
+
+// constructors
+Tile::Tile(int idParam, std::vector<CellOffset> cellsParam) :
+	id(idParam), cells(std::move(cellsParam)), isPlaced(false), position({0, 0}) {}
+
+Tile::Tile(int idParam, std::vector<CellOffset> cellsParam, bool isPlacedParam, Pos positionParam) :
+	id(idParam), cells(std::move(cellsParam)), isPlaced(isPlacedParam), position(positionParam) {}
+
+// setters
+void Tile::setPosition() {
+    position = {0, 0};
+    isPlaced = false;
+}
+
+void Tile::setPosition(Pos positionParam) {
+    position = positionParam;
+    isPlaced = true;
+}
+
+// rotate
+// (dr, dc) -> (-dc, dr)
+void Tile::rotate90CW() {
+    for (auto& cell : cells) {
+        int oldDr = cell.dr;
+        int oldDc = cell.dc;
+        cell.dr = -oldDc;
+        cell.dc = oldDr;
+    }
+}
+
+// (dr, dc) -> (dc, -dr)
+void Tile::rotate90CCW() {
+    for (auto& cell : cells) {
+        int oldDr = cell.dr;
+        int oldDc = cell.dc;
+        cell.dr = oldDc;
+        cell.dc = -oldDr;
+    }
+}
+
+// (dr, dc) -> (dr, -dc)
+void Tile::mirrorHorizontal() {
+    for (auto& cell : cells) {
+        cell.dc = -cell.dc;
+    }
+}
+
+// (dr, dc) -> (-dr, dc)
+void Tile::mirrorVertical() {
+    for (auto& cell : cells) {
+        cell.dr = -cell.dr;
+    }
+}
+
+// other
+void Tile::normalize() {
+    if (cells.empty()) return;
+
+    // Find minimum row and column among all cells
+    int minDr = cells[0].dr;
+    int minDc = cells[0].dc;
+
+    for (const auto& cell : cells) {
+        if (cell.dr < minDr) minDr = cell.dr;
+        if (cell.dc < minDc) minDc = cell.dc;
+    }
+
+    // Shift all cells so that top-left-most cell is (0,0)
+    for (auto& cell : cells) {
+        cell.dr -= minDr;
+        cell.dc -= minDc;
+    }
+}
+
+json Tile::toJson() const {
+    json j;
+    j["id"] = id;
+    j["isPlaced"] = isPlaced;
+
+    j["position"] = {
+        {"r", position.r},
+        {"c", position.c}
+    };
+
+    json cellsJson = json::array();
+    for (const auto& cell : cells) {
+        cellsJson.push_back({
+            {"dr", cell.dr},
+            {"dc", cell.dc}
+        });
+    }
+
+    j["cells"] = cellsJson;
+
+    return j;
+}
+
+Tile Tile::fromJson(const json& j) {
+    int id = j.at("id").get<int>();
+    bool isPlaced = j.at("isPlaced").get<bool>();
+
+    Pos pos;
+    pos.r = j.at("position").at("r").get<int>();
+    pos.c = j.at("position").at("c").get<int>();
+
+    std::vector<CellOffset> cells;
+    for (const auto& c : j.at("cells")) {
+        CellOffset off;
+        off.dr = c.at("dr").get<int>();
+        off.dc = c.at("dc").get<int>();
+        cells.push_back(off);
+    }
+
+    return Tile(id, cells, isPlaced, pos);
+}
+
+
+===== src/core/tile.h =====
+/*
+ * tile.h
+ *
+ *  Created on: Nov 16, 2025
+ *      Author: Jeremy
+ *
+ *      Class to represent tiles. Basicaly an id as well as a set of coordinates.
+ */
+
+#pragma once
+#include "core/types.h"
+#include <vector>
+#include <nlohmann/json.hpp>
+
+using json = nlohmann::json;
+
+class Tile {
+public:
+    // constructors
+    Tile(int id, std::vector<CellOffset> cells);
+    Tile(int id, std::vector<CellOffset> cells, bool isPlaced, Pos position);
+
+    // deconstructors
+    ~Tile() = default;
+
+    // getters
+    int getId() const { return id; };
+    const std::vector<CellOffset>& getCells() const { return cells; };
+    bool getIsPlaced() const { return isPlaced; };
+    Pos getPosition() const { return position; };
+
+    // setters
+    void setPosition(); // set position to 0,0
+    void setPosition(Pos position);
+
+    // rotate
+    void rotate90CW();
+    void rotate90CCW();
+    void mirrorHorizontal();
+    void mirrorVertical();
+
+    // other
+    void normalize();
+    json toJson() const;
+    static Tile fromJson(const json& j);
+
+private:
+    int id;
+    std::vector<CellOffset> cells;
+    bool isPlaced;
+    Pos position;
+};
+
+
+===== src/core/types.h =====
+#pragma once
+
+struct Pos { int r; int c; }; // grid position (row, col) on board
+
+struct CellOffset { int dr; int dc; }; // list of (r, c) differences from "anchor" position
+
+
+===== src/app/audio/Sound.h =====
+#pragma once
+
+void playSound(const char* soundFile);
+
+namespace app { namespace audio {
+    void setMusicVolume(float v);  // 0..1 ///////////////
+    void setSfxVolume(float v);    // 0..1 ///////////////
+    float getMusicVolume();        ///////////////
+    float getSfxVolume();          ///////////////
+} }
+
+===== src/app/audio/Sound.cpp =====
+#include "Sound.h"
+#include "raylib.h"
+#include "app/states/optionsState.h"
+
+void playSound(const char* soundFile) {
+	const Sound sound = LoadSound(soundFile);
+	SetSoundVolume(sound, optionsState::sfxVolume);
+	PlaySound(sound);
+}
+
+
+static float g_musicVol = 0.8f;   ///////////////
+static float g_sfxVol   = 0.8f;   ///////////////
+
+void app::audio::setMusicVolume(float v){ g_musicVol = std::clamp(v,0.0f,1.0f); /* SetMusicVolume(activeMusic, g_musicVol); */ } ///////////////
+void app::audio::setSfxVolume  (float v){ g_sfxVol   = std::clamp(v,0.0f,1.0f); }                                              ///////////////
+float app::audio::getMusicVolume(){ return g_musicVol; } ///////////////
+float app::audio::getSfxVolume  (){ return g_sfxVol;   } ///////////////
+
+
+===== src/app/states/statsState.h =====
+/*
+ * statsState.h
+ *
+ *  Created on: Oct 21, 2025
+ *      Author: jyeun
+ *
+ *      Displays player statistics: name, best score, level progress, currency, and level stars
+ */
+
+#pragma once
+#include "app/stateMachine.h"
+#include "app/ui/components/Label.h"
+#include "app/ui/components/Button.h"
+#include "raylib.h"
+#include "core/playerData.h"
+
+class statsState : public IState {
+public:
+    statsState(StateMachine& sm);
+
+    void onEnter() override;
+
+    void handleInput() override;
+
+    void update(float dt) override;
+
+    void render() override;
+
+    void onExit() override;
+
+private:
+    StateMachine& stateMachine;
+    
+    // UI Components
+    Font titleFont;
+    Font statsFont;
+    app::ui::Label titleLabel;
+    app::ui::Button backButton;
+    
+    // Player data (would ideally be passed from global game state)
+    PlayerData playerStats;
+};
+
+
+===== src/app/states/themeStoreState.h =====
+// NEW CODE //
+#pragma once
+#include "app/stateMachine.h"
+#include "app/ui/components/Button.h"
+#include "app/ui/components/Label.h"
+#include "app/ui/components/Icon.h"
+#include "core/playerData.h"
+#include "core/theme.h"
+#include "app/ui/components/ThemeManager.h"
+#include <vector>
+#include <string>
+#include <utility>
+
+class themeStoreState : public IState {
+public:
+    // ⬇️ Make Item public so .cpp helpers can name it
+    struct Item {
+        std::string id;
+        std::string name;
+        int cost;
+        app::ui::Button button;
+
+        Item(std::string id_, std::string name_, int cost_, app::ui::Button&& btn)
+        : id(std::move(id_)), name(std::move(name_)), cost(cost_), button(std::move(btn)) {}
+        Item(Item&&) = default;
+        Item& operator=(Item&&) = default;
+        Item(const Item&) = delete;
+        Item& operator=(const Item&) = delete;
+    };
+
+    explicit themeStoreState(StateMachine& sm) : stateMachine(sm) {}
+    void onEnter() override;
+    void handleInput() override;
+    void update(float dt) override;
+    void render() override;
+    void onExit() override;
+
+private:
+    StateMachine& stateMachine;
+    PlayerData pd;
+    std::vector<Item> items;
+
+    app::ui::Label title{ { (float)(GetScreenWidth()/2), 100.0f }, "THEMES", 80, WHITE, app::ui::TextAlignment::CENTER };
+    app::ui::Label points{ { (float)(GetScreenWidth()/2), 160.0f }, "Points: 0", 36, WHITE, app::ui::TextAlignment::CENTER };
+    app::ui::Button back{ 20, 20, 160, 60, "BACK", 28, [this](){ stateMachine.popState(); } };
+};
+
+
+===== src/app/states/optionsState.h =====
+#pragma once
+#include "raylib.h"
+#include "app/stateMachine.h"
+#include "app/ui/components/Label.h"
+#include "app/ui/components/Button.h"
+#include "app/ui/components/Slider.h"
+#include "app/ui/components/Icon.h"
+
+class optionsState : public IState {
+public:
+    optionsState(StateMachine& sm);
+
+    void onEnter() override;
+    void handleInput() override;
+    void update(float dt) override;
+    void render() override;
+    void onExit() override;
+
+    // used to control music and sound effect volumes separately
+    static float musicVolume;
+    static float sfxVolume;
+    static std::string playerName;
+private:
+    StateMachine& stateMachine;
+    Font font;
+    app::ui::Label titleLabel;
+    app::ui::Label volumeValueLabel;
+    app::ui::Label sfxValueLabel;
+    app::ui::Button backButton;
+    app::ui::Slider volumeSlider;
+    app::ui::Slider sfxSlider;
+    app::ui::Icon musicIcon;
+    app::ui::Icon sfxIcon;
+
+    float _musicIconX;
+    float _musicIconY;
+
+    float _sfxIconX;
+    float _sfxIconY;
+
+    app::ui::Label nameLabel;
+    Rectangle nameInputBox;
+    bool nameInputActive;
+    int letterCount;
+    static constexpr int MAX_NAME_LENGTH = 20;
+};
+
+
+===== src/app/states/optionsState.cpp =====
+#include "optionsState.h"
+#include "core/playerData.h"
+
+float optionsState::musicVolume = 1.0f;
+float optionsState::sfxVolume = 1.0f;
+std::string optionsState::playerName = "";
+
+optionsState::optionsState(StateMachine& sm) : 
+    stateMachine(sm),
+    titleLabel(
+        { GetScreenWidth() / 2.0f, 150.0f }, 
+        "SETTINGS", 
+        80, 
+        WHITE, 
+        app::ui::TextAlignment::CENTER
+    ),
+    volumeValueLabel(
+        { GetScreenWidth() / 2.0f + 270.0f, GetScreenHeight() / 2.0f + 50.0f },  // Same Y as slider center
+        "",
+        20,
+        WHITE,
+        app::ui::TextAlignment::CENTER
+    ),
+    volumeSlider(
+        (GetScreenWidth() - 420) / 2.0f,
+        GetScreenHeight() / 2.0f + 30.0f,
+        420.0f, 40.0f,
+        0.0f, 1.0f, musicVolume,
+        [this](float value) {
+            //SetMasterVolume(value);
+            // music volume is now changed in app.cpp while loop!
+            musicVolume = value;
+            volumeValueLabel.setText(volumeSlider.getValueText());
+        }
+    ),
+    backButton(
+        (GetScreenWidth() - 400) / 2.0f,
+        GetScreenHeight() / 2.0f + 220,
+        400, 80, "BACK", 40, 
+        [this]() {
+            stateMachine.popState();
+        }
+    ),
+    musicIcon(),
+    // Name input
+    nameLabel(
+        { GetScreenWidth() / 2.0f - 120, GetScreenHeight() / 2.0f - 150.0f },
+        "Enter your name",
+        24,
+        WHITE,
+        app::ui::TextAlignment::CENTER
+    ),
+    nameInputBox{
+        (GetScreenWidth() - 420) / 2.0f,
+        GetScreenHeight() / 2.0f - 130.0f,
+        420.0f,
+        60.0f
+    },
+    nameInputActive(false),
+    letterCount(playerName.length()),
+
+    sfxValueLabel(
+        { GetScreenWidth() / 2.0f + 270.0f, GetScreenHeight() / 2.0f - 10.0f },
+        "",
+        20,
+        WHITE,
+        app::ui::TextAlignment::CENTER
+    ),
+    sfxSlider(
+        (GetScreenWidth() - 420) / 2.0f,
+        GetScreenHeight() / 2.0f - 30.0f,
+        420.0f, 40.0f,
+        0.0f, 1.0f, sfxVolume,
+        [this](float value) {
+            sfxVolume = value;
+            sfxValueLabel.setText(sfxSlider.getValueText());
+        }
+    ),
+    sfxIcon()
+{
+    // we need to do this here everytime the optionsState is initialized
+    // since the volumeSlider callback only triggers on value change
+    // and we want to show the current volume when opening the options menu
+    volumeValueLabel.setText(volumeSlider.getValueText());
+    sfxValueLabel.setText(sfxSlider.getValueText());
+    _musicIconX = (GetScreenWidth() - 420) / 2.0f - 40.0f;
+    _musicIconY = GetScreenHeight() / 2.0f + 50.0f;
+
+    _sfxIconX = (GetScreenWidth() - 420) / 2.0f - 40.0f;
+    _sfxIconY = GetScreenHeight() / 2.0f - 10.0f;
+
+	PlayerData playerData;
+	playerData.load();
+	playerName = playerData.getUsername();
+	letterCount = playerName.size();
+}
+
+void optionsState::onEnter() {
+    font = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 300, 0, 250);
+    musicIcon.load("src/resources/icons/music.png");
+    musicIcon.setSize(40.0f);
+
+    sfxIcon.load("src/resources/icons/sfx.png");
+    sfxIcon.setSize(40.0f);
+}
+
+void optionsState::handleInput() {
+    backButton.update();
+    volumeSlider.update();
+    sfxSlider.update();
+
+    if (CheckCollisionPointRec(GetMousePosition(), nameInputBox)) {
+        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+            nameInputActive = true;
+        }
+    } else {
+        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+            nameInputActive = false;
+        }
+    }
+
+    if (nameInputActive) {
+        int key = GetCharPressed();
+		bool nameChanged = false;
+        while (key > 0) {
+            if ((key >= 32) && (key <= 125) && (letterCount < MAX_NAME_LENGTH)) {
+                playerName.push_back(static_cast<char>(key));
+                letterCount++;
+				nameChanged = true;
+            }
+            key = GetCharPressed();
+        }
+
+        if (IsKeyPressed(KEY_BACKSPACE) && !playerName.empty()) {
+            if (letterCount > 0) {
+                playerName.pop_back();
+                letterCount--;
+				nameChanged = true;
+            }
+        }
+
+		if (nameChanged) {
+			PlayerData playerData;
+			playerData.load();
+			playerData.setUsername(playerName);
+			playerData.save();
+		}
+    }
+
+    // You can still keep the ESC key as a shortcut
+    if (IsKeyPressed(KEY_ESCAPE)) {
+        stateMachine.popState();
+    }
+}
+
+void optionsState::update(float dt) {
+    // Update any animated UI elements here
+}
+
+void optionsState::render() {
+    DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), DARKBLUE, SKYBLUE);
+
+    titleLabel.render(font);
+    backButton.render(font);
+
+    volumeValueLabel.render(font);
+    volumeSlider.render();
+
+    musicIcon.render(_musicIconX, _musicIconY, WHITE);
+    nameLabel.render(font);
+
+    Color boxColor = nameInputActive ? Color{255, 255, 255, 100} : Color{255, 255, 255, 50};
+    DrawRectangleRounded(nameInputBox, 0.2f, 20, boxColor);
+    DrawRectangleRoundedLines(nameInputBox, 0.2f, 20, WHITE);
+
+    const char* displayText = playerName.c_str();
+    Color textColor = playerName.empty() ? Color{255, 255, 255, 100} : WHITE;
+
+    Vector2 textSize = MeasureTextEx(font, displayText, 24, 1.0f);
+    float textX = nameInputBox.x + (nameInputBox.width - textSize.x) / 2.0f;
+    float textY = nameInputBox.y + (nameInputBox.height - textSize.y) / 2.0f;
+
+    DrawTextEx(font, displayText, {textX, textY}, 24, 1.0f, textColor);
+
+    // SFX volume
+    sfxIcon.render(_sfxIconX, _sfxIconY, WHITE);
+    sfxSlider.render();
+    sfxValueLabel.render(font);
+}
+
+void optionsState::onExit() {
+    UnloadFont(font);
+    musicIcon.unload();
+    sfxIcon.unload();
+}
+
+
+===== src/app/states/gameState.h =====
+/*
+ * gameState.h
+ * what it do (in theory so far, can be modified):
+ * - Live grid board
+ * - Respond to player input (mouse + keyboard)
+ * - frame-by-frame game logic
+ * - draw board, pieces, UI
+ */
+
+#pragma once
+#include "app/stateMachine.h"
+#include "core/board.h"
+#include "core/level.h"
+#include "core/tile.h"
+#include "app/ui/components/Label.h"
+#include "app/ui/components/Button.h"
+#include "app/ui/components/Icon.h"
+#include <vector>
+#include "raylib.h"
+
+class GameState : public IState {
+public:
+    // GameState constructor
+    // - level: LevelData describing one puzzle (rows/cols, boardMask, pieces)
+    // - stateMachineInstance: reference to the global StateMachine
+    // - levelIdValue: numeric ID for this level (1..4 per RAD)
+    GameState(const Level& level, StateMachine& stateMachineInstance, int levelIdValue);
+
+    // call onEnter when gameState becomes the active state, which sets up buttons and behaviors of GUI
+    void onEnter() override;
+
+    // call handleInput when player input happens
+    void handleInput() override;
+
+    // call update when use delta time frame i think if that makes sense, so far, unused
+    void update(float dt) override;
+
+    // call render for each frame that draws on the main menu (like drawing background, text, and buttons)
+    void render() override;
+
+    // call onExit when removing the state, so far, unused
+    void onExit() override;
+
+    struct DraggablePiece {
+		Tile    tile;          // logical piece (id + shape)
+		Vector2 position;      // current top-left position on screen
+		Vector2 homePosition;  // where it lives in the "tray"
+		int     rotation = 0;  // 0..3
+		bool    isDragging = false;
+		bool    isPlaced   = false;
+		Vector2 dragOffset{0.0f, 0.0f}; // mouse offset inside the piece
+		Pos     anchorPos{0, 0};        // board anchor cell when placed
+	};
+
+private:
+    StateMachine& stateMachine; // Reference to global StateMachine
+    Board gameBoard; // live board the player fills
+    std::vector<DraggablePiece> pieces;  // all draggable pieces for this level
+    int activePieceIndex = -1;           // index into pieces, or -1 = none selected
+	int movesMade;
+
+    std::string levelLabelText; // from the JSON file, level name, stored here
+    int levelId = 1;
+
+    // UI state
+    bool exitHovered = false;
+    bool exitPressed = false;
+	Font hudFont;
+
+    // Options button
+    app::ui::Button optionsButton;
+    app::ui::Button backButton;
+    app::ui::Icon optionsIcon;
+    app::ui::Icon backIcon;
+
+
+    // timer (not shown to user)
+    float _timerSeconds = 0.0f;
+    bool _timerRunning = true;
+};
+
+
+===== src/app/states/themeStoreState.cpp =====
+// NEW CODE //
+#include "app/states/themeStoreState.h"
+#include "raylib.h"
+#include <algorithm>  /// std::max
+
+static inline void applyClassicMenuButton(app::ui::Button& b){                 ///
+    b.setBackgroundColor({255,255,255, 33});                                   ///
+    b.setHoverColor     ({255,255,255,150});                                   ///
+    b.setPressedColor   ({200,200,200,180});                                   ///
+} ///
+
+// helper to rebuild labels after buy/select ///////////////////////////////////
+static inline void refreshItemLabels(std::vector<themeStoreState::Item>& items, const PlayerData& pd) { ///
+    for (auto& it : items) {                                                     ///
+        std::string lbl;                                                         ///
+        if (pd.ownsTheme(it.id)) lbl = it.name + "  (Owned)";                    ///
+        else lbl = it.name + "  (Buy: " + std::to_string(std::max(1, it.cost)) + ")"; ///
+        it.button.setLabel(lbl);                                                 ///
+    }                                                                            ///
+} ///
+
+void themeStoreState::onEnter() {
+    pd.load();                                                                  ///
+    ThemeManager::setSelected(pd.getSelectedTheme());                           ///
+    points.setText("Points: " + std::to_string(pd.getTotalScore()));            ///
+
+    // Build a vertical list of all themes, all cost = 1 for now                ///
+    items.clear();                                                              ///
+    const auto& all = ThemeRegistry::all();                                     ///
+    const float w = 540, h = 70;                                                ///
+    float y = 240.0f;                                                           ///
+    for (const auto& th : all) {                                                ///
+        const int cost = 1;                                                     ///
+        std::string label = pd.ownsTheme(th.id)                                  ///
+            ? (th.displayName + "  (Owned)")                                     ///
+            : (th.displayName + "  (Buy: " + std::to_string(cost) + ")");       ///
+
+        // Build the button first, with a safe lambda that doesn't reference a temp Item
+        app::ui::Button btn(                                                     ///
+            (GetScreenWidth() - w)/2.0f, y, w, h, label, 30,                    ///
+            [this, id=th.id, cost](){                                            ///
+                PlayerData cur; cur.load();                                      ///
+                if (!cur.ownsTheme(id)) {                                        ///
+                    if (cur.canAfford(cost)) {                                   ///
+                        cur.spendPoints(cost);                                    ///
+                        cur.addOwnedTheme(id);                                    ///
+                        cur.setSelectedTheme(id);                                 ///
+                        ThemeManager::setSelected(id);                            ///
+                        cur.save();                                               ///
+                    }                                                            ///
+                } else {                                                         ///
+                    cur.setSelectedTheme(id);                                     ///
+                    ThemeManager::setSelected(id);                                ///
+                    cur.save();                                                   ///
+                }                                                                 ///
+                // Pull fresh state into this screen and refresh UI
+                pd.load();                                                        ///
+                points.setText("Points: " + std::to_string(pd.getTotalScore()));  ///
+                refreshItemLabels(items, pd);                                     ///
+            }                                                                     ///
+        );                                                                        ///
+        applyClassicMenuButton(btn);                                              ///
+        items.emplace_back(th.id, th.displayName, cost, std::move(btn));         ///
+        y += h + 16.0f;                                                           ///
+    }
+
+    applyClassicMenuButton(back);                                                ///
+}
+
+void themeStoreState::handleInput() {
+    back.update();                                                               ///
+    for (auto& it : items) it.button.update();                                   ///
+}
+
+void themeStoreState::update(float){}
+
+void themeStoreState::render() {
+    // Background uses currently selected theme                                  ///
+    const Theme& th = ThemeManager::current();                                   ///
+    DrawRectangleGradientV(0,0,GetScreenWidth(),GetScreenHeight(), th.bgTop, th.bgBottom); ///
+
+    title.render(GetFontDefault());                                              ///
+    points.render(GetFontDefault());                                             ///
+    back.render(GetFontDefault());                                               ///
+    for (auto& it : items) it.button.render(GetFontDefault());                   ///
+}
+
+void themeStoreState::onExit() {}
+
+
+===== src/app/states/levelCompletedState.h =====
+#ifndef SRC_APP_STATES_LEVELCOMPLETEDSTATE_H_
+#define SRC_APP_STATES_LEVELCOMPLETEDSTATE_H_
+
+#include "app/stateMachine.h"
+#include "app/ui/components/Button.h"
+#include "app/ui/components/Icon.h"
+#include "app/ui/components/Label.h"
+#include "raylib.h"
+#include <string>
+
+class levelCompletedState : public IState {
+public:
+    levelCompletedState(StateMachine& sm, int levelId, int levelPiecesCount, int movesMade);
+    // overload with precomputed scoring data
+    levelCompletedState(StateMachine& sm, int levelId, int levelPiecesCount, int movesMade,
+                        int movesScore, int timeScore, int firstTimeBonus, int totalScore, bool isFirstTime);
+
+    void onEnter() override;
+    void handleInput() override;
+    void update(float dt) override;
+    void render() override;
+    void onExit() override;
+
+private:
+    StateMachine& stateMachine;
+
+    // level info
+    int currentLevelId;
+    int levelPieces;
+    int moves;
+
+    // UI
+    app::ui::Label titleLabel;
+    app::ui::Button nextLevelButton;
+    app::ui::Button replayButton;
+    app::ui::Button homeButton;
+
+    // stars
+    app::ui::Icon starIcon;
+    int earnedStars;
+
+    // "Moves: X" animation
+    float displayedMoves;
+    float movesAnimTime;
+    float movesAnimDuration;
+    float movesFontSizeBase;
+    float movesFontScale;
+    bool  movesAnimDone;
+
+    Font font;
+
+    // tools for curr track
+    int  _movesScore = 0;
+    int  _timeScore = 0;
+    int  _firstTimeBonus = 0;
+    int  _finalTotal = 0;
+    bool _isFirstTime = false;
+
+    int   _displayedScore = 0; // what we draw in "Score: N"
+    int   _scorePhase = 0;// 0: ->moves, 1: pause, 2: ->moves+time, 3: pause, 4: ->final, 5: done
+    float _scorePhaseTime = 0;
+
+    // animated overlay for scoring feedback
+    std::string _overlayText;   // "+5 (move bonus - first time)"
+    float       _overlayAlpha = 0.0f; // 1 -> 0 during the 1s count
+    bool        _overlayVisible = false;
+    bool        _phaseJustStarted = true;
+};
+
+#endif  // SRC_APP_STATES_LEVELCOMPLETEDSTATE_H_
+
+
+===== src/app/states/mainMenuState.h =====
+/*
+ * mainMenuState.h
+ *
+ *  Created on: Oct 21, 2025
+ *      Author: jyeun
+ *
+ *      Menu that opens on game launch, contains exit button, level select button, stats button and options button. Displays title
+ */
+
+#pragma once
+#include "raylib.h"
+#include "app/stateMachine.h"
+#include "app/ui/components/Button.h"
+#include "app/ui/components/Label.h"
+
+#include "app/ui/components/Snow.h"
+#include "app/ui/components/ThemeManager.h"            ///  // moved to non-components path
+#include <string>                           ///
+
+struct Theme;                               ///  // fwd-declare to use in method signature
+
+class mainMenuState : public IState {
+public:
+    mainMenuState(StateMachine& sm);
+
+    void onEnter() override;
+
+    void handleInput() override;
+
+    void update(float dt) override;
+
+    void render() override;
+
+    void onExit() override;
+
+private:
+    StateMachine& stateMachine;
+
+    app::ui::Label titleLabel;
+    app::ui::Label subtitleLabel;
+
+    app::ui::Label scoreLabel;
+
+    app::ui::Button themesButton; 
+
+    app::ui::Button playButton;
+    app::ui::Button scoreboardButton;
+    app::ui::Button quitButton;
+
+    app::ui::Button optionsButton;
+
+    Font titleFont;
+
+    Snow _snow;
+    bool _snowInit = false;
+
+    // NEW CODE //
+    std::string _themeIdCache;              ///  // track current theme id
+    int _pointsCache = -1;                  ///  // track current points for label refresh
+    void applyThemePalette(const Theme& th);///  // centralize button/label styling
+};
+
+
+===== src/app/states/levelSelectorState.h =====
+/*
+Header file for main level selector state including data produced
+from the saved date files
+*/
+
+#pragma once
+#include "app/stateMachine.h"
+#include "app/ui/components/Label.h"
+#include "app/ui/components/Button.h"
+#include "core/playerData.h"
+#include "app/ui/components/Icon.h"
+
+class levelSelectorState : public IState {
+public:
+    levelSelectorState(StateMachine& sm);
+    void greyButton(app::ui::Button& button);
+    void drawStars(const Rectangle& btnRect, int count);
+    void onEnter() override;
+    void handleInput() override;
+    void update(float dt) override;
+    void render() override;
+    void onExit() override;
+
+private:
+	void setButtonLabel(app::ui::Button& button, const int buttonNumber);
+
+    StateMachine& stateMachine;
+
+    app::ui::Label selectLabel;
+
+    app::ui::Button backButton;
+    app::ui::Icon backIcon;
+    app::ui::Icon starIcon;
+
+    std::vector<app::ui::Button> levelButtons;
+
+    Font titleFont;
+
+    PlayerData playerData;
+};
+
+
+===== src/app/states/levelSelectorState.cpp =====
+#include "optionsState.h"
+#include "mainMenuState.h"
+#include "levelSelectorState.h"
+#include "gameState.h"
+#include "core/level.h"
+#include "core/playerData.h"
+#include "app/stateMachine.h"
+#include "app/ui/components/Button.h"
+#include "app/ui/components/Label.h"
+#include "raylib.h"
+#include <string>
+
+// NEW CODE //
+#include "app/ui/components/ThemeManager.h"  ///
+
+// NEW CODE //
+static inline void applyClassicButton(app::ui::Button& b){          ///
+    b.setBackgroundColor({255,255,255, 33});  /// translucent white
+    b.setHoverColor     ({255,255,255,150});  ///
+    b.setPressedColor   ({200,200,200,180});  ///
+}                                                                   ///
+
+// NEW CODE //
+static inline void applyThemeButton(app::ui::Button& b, const Theme& th){ ///
+    b.setBackgroundColor(th.buttonBg);      /// 
+    b.setHoverColor     (th.buttonHover);   ///
+    b.setPressedColor   (th.buttonPressed); ///
+}                                                                      ///
+
+levelSelectorState::levelSelectorState(StateMachine& sm) :
+    stateMachine(sm),
+    backButton(
+        17.0f, 17.0f,
+        50, 50, "", 0, [this] () {
+        // On click, changes back to main menu state
+        stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
+        }
+    ),
+    backIcon(),
+    selectLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f }, "SELECT LEVEL", 160, WHITE, app::ui::TextAlignment::CENTER)
+{
+    const int totalLevels = 10;
+    const float buttonWidth = 180.0f;
+    const float buttonHeight = 180.0f;
+    const float buttonSpacing = 50.0f;
+    const int cols = 5;
+
+    const float gridSize = cols * buttonWidth + (cols - 1) * buttonSpacing;
+
+    const float startX = (GetScreenWidth() - gridSize) / 2.0f;
+    const float startY = GetScreenHeight() * 0.25f;
+
+    levelButtons.reserve(totalLevels);
+
+    for(int i = 0; i < totalLevels; i++){
+        int currentRow = i / cols;
+        int currentCol = i % cols;
+
+        float x = startX + currentCol * (buttonWidth + buttonSpacing);
+        float y = startY + currentRow * (buttonHeight + buttonSpacing);
+
+        int levelNumber = i + 1;
+
+        levelButtons.emplace_back(
+            x,y,
+            buttonWidth, buttonHeight,
+            std::to_string(levelNumber),
+            40,
+            [this, levelNumber](){
+                if (playerData.getHighestLevelUnlocked() >= levelNumber){
+                    const Level level = Level::loadLevel(levelNumber);
+                    stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, levelNumber));
+                }
+            }
+
+        );
+        
+    }
+
+}
+
+void levelSelectorState::onEnter() {
+    playerData.load();
+    titleFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 300, 0, 250);
+
+    backIcon.load("src/resources/icons/arrow.backward.png");
+    backIcon.setSize(28.0f);
+
+    starIcon.load("src/resources/icons/star.fill.png");
+    starIcon.setSize(24.0f);
+
+    // NEW CODE // apply theme AFTER assets are ready
+    {                                                                     ///
+        const Theme& th = ThemeManager::current();                        ///
+        // label color follows theme
+        selectLabel.setColor(th.textPrimary);                             ///
+        // back button styling
+        if (th.id == "classic") applyClassicButton(backButton);           ///
+        else                     applyThemeButton(backButton, th);        ///
+        // default styling for all level buttons (unlocked ones keep this)
+        for (auto& b : levelButtons){                                     ///
+            if (th.id == "classic") applyClassicButton(b);                ///
+            else                     applyThemeButton(b, th);             ///
+        }                                                                 ///
+    }                                                                     ///
+}
+
+void levelSelectorState::setButtonLabel(app::ui::Button& button, const int buttonNumber) {
+    const auto highest = playerData.getHighestLevelUnlocked();
+    if (highest >= buttonNumber) {
+        const auto labelString = "Level " + std::to_string(buttonNumber);
+        button.setLabel(labelString);
+        button.update();
+    } else
+        greyButton(button);
+}
+
+void levelSelectorState::handleInput() {
+    // Handle user input: Check for button clicks or key presses.
+    // Example: If exit button clicked, call stateMachine.changeState(exitState);
+    // If level select clicked, change to correct level state
+    for (int i = 0; i < levelButtons.size(); i++) {
+        setButtonLabel(levelButtons[i], i + 1);
+        levelButtons[i].update();
+    }
+    // constant button always checking for user input
+    backButton.update();
+}
+
+void levelSelectorState::update(float dt) {
+    // Update menu logic: Animate buttons, check for hover effects, etc.
+    // dt is delta time for frame-rate independent updates.
+}
+
+// Renders the background rectangle, label, buttons, and stars [placeholder]
+void levelSelectorState::render() {
+    // Draw themed background first
+    const Theme& th = ThemeManager::current();                                        /// 
+    DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), th.bgTop, th.bgBottom); //EEE
+
+    selectLabel.render(titleFont);
+
+    for (int i = 0; i < levelButtons.size(); i++) {
+        levelButtons[i].render(titleFont);
+        drawStars(levelButtons[i].getRect(), playerData.getStars(i + 1));
+    }
+
+    backButton.render(titleFont);
+
+    Rectangle btnRect = backButton.getRect();
+    float iconX = btnRect.x + btnRect.width / 2.0f;
+    float iconY = btnRect.y + btnRect.height / 2.0f + 2.5f;
+    backIcon.render(iconX, iconY, WHITE);
+}
+
+void levelSelectorState::onExit() {
+    // Cleanup: Free resources, save state if needed.
+    // Don't unload the default font if our custom one failed to load
+    UnloadFont(titleFont);
+    backIcon.unload();
+    starIcon.unload();
+}
+
+// Helper function to "grey out" buttons
+void levelSelectorState::greyButton(app::ui::Button& button) {
+    button.setLabel("LOCKED");
+    button.setBackgroundColor({100, 100, 100, 150});
+    button.setHoverColor({100, 100, 100, 150});
+    button.setPressedColor({80, 80, 80, 150});
+}
+
+// Helper function to draw stars
+void levelSelectorState::drawStars(const Rectangle& btnRect, int count) {
+    const int starSize = 32;
+    const int starSpacing = 5;
+    
+    float totalWidth = count * starSize + (count - 1) * starSpacing;
+
+    const float startX = btnRect.x + (btnRect.width - totalWidth) / 2.0f;
+    const float startY = btnRect.y + (btnRect.height - starSize) - 6.0f;
+
+    for (int i = 0; i < count; ++i) {
+        float centerX = startX + i * (starSize + starSpacing) + starSize / 2.0f;
+        float centerY = startY + starSize / 2.0f;
+        starIcon.render(centerX, centerY, WHITE);
+    }
+}
+
+
+===== src/app/states/mainMenuState.cpp =====
+#include "mainMenuState.h"
+#include "optionsState.h"
+#include "levelSelectorState.h"
+#include "statsState.h"
+#include "themeStoreState.h"
+#include "app/stateMachine.h"
+#include "app/ui/components/Button.h"
+#include "core/playerData.h"
+#include "app/ui/components/ThemeManager.h"            ///  // corrected include
+#include "app/audio/Sound.h"                ///  // for playSound()
+#include "core/theme.h"                     ///  // Theme definition
+#include "core/level.h" 
+#include <iostream>
+
+static inline void applyButtonTheme(app::ui::Button& b, const Theme& th){ ///
+    b.setBackgroundColor(th.buttonBg); b.setHoverColor(th.buttonHover); b.setPressedColor(th.buttonPressed); ///
+} ///
+
+static inline void applyClassicMenuButton(app::ui::Button& b){                   ///
+    b.setBackgroundColor({255,255,255, 33});   /// translucent white (idle)
+    b.setHoverColor     ({255,255,255,150});   /// brighter on hover
+    b.setPressedColor   ({200,200,200,180});   /// grey-ish press
+}       ///
+
+// NEW CODE //
+void mainMenuState::applyThemePalette(const Theme& th){                          ///
+    if (th.id == "classic") {                                                    ///
+        applyClassicMenuButton(themesButton);                                    ///
+        applyClassicMenuButton(playButton);                                      ///
+        applyClassicMenuButton(scoreboardButton);                                ///
+        applyClassicMenuButton(optionsButton);                                   ///
+        applyClassicMenuButton(quitButton);                                      ///
+        titleLabel.setColor(WHITE);                                              ///
+        subtitleLabel.setColor(WHITE);                                           ///
+        scoreLabel.setColor(WHITE);                                              ///
+    } else {                                                                     ///
+        auto apply=[&](app::ui::Button& b){                                      ///
+            b.setBackgroundColor(th.buttonBg);                                   ///
+            b.setHoverColor     (th.buttonHover);                                ///
+            b.setPressedColor   (th.buttonPressed);                              ///
+        };                                                                       ///
+        apply(themesButton);                                                     ///
+        apply(playButton);                                                       ///
+        apply(scoreboardButton);                                                 ///
+        apply(optionsButton);                                                    ///
+        apply(quitButton);                                                       ///
+        titleLabel.setColor(th.textPrimary);                                     ///
+        subtitleLabel.setColor(th.textPrimary);                                  ///
+        scoreLabel.setColor(th.textPrimary);                                      ///
+    }                                                                            ///
+}                                                                                ///
+
+mainMenuState::mainMenuState(StateMachine& sm) : 
+    stateMachine(sm),
+
+    // NEW CODE // THEMES button goes above PLAY
+    themesButton(                                                      /// 
+        (GetScreenWidth() - 400) / 2.0f,                               /// 
+        GetScreenHeight() / 2.0f - 180,                                /// 
+        400, 80, "THEMES", 40, [this](){                               /// 
+            stateMachine.pushState(std::make_unique<themeStoreState>(stateMachine)); /// 
+        }                                                              /// 
+    ),                                                                 ///
+
+    playButton(
+        (GetScreenWidth() - 400) / 2.0f,
+        GetScreenHeight() / 2.0f - 80,
+        400, 80, "PLAY", 40, [this] () {
+            // On click, change to GameState (placeholder level data for now)
+            // You would replace LevelData{} with actual level selection logic
+            // stateMachine.changeState...
+			//const Level level = Level::loadLevel(1);
+            stateMachine.changeState(std::make_unique<levelSelectorState>(stateMachine));
+        }
+    ),
+    scoreboardButton(
+        (GetScreenWidth() - 400) / 2.0f,
+        GetScreenHeight() / 2.0f + 20,
+        400, 80, "SCOREBOARD", 40, [this] () {
+            stateMachine.changeState(std::make_unique<statsState>(stateMachine));
+        }
+    ),
+    optionsButton(  // <-- Add this button
+        (GetScreenWidth() - 400) / 2.0f,
+        GetScreenHeight() / 2.0f + 120,
+        400, 80, "SETTINGS", 40, [this] () {
+            stateMachine.pushState(std::make_unique<optionsState>(stateMachine));
+        }
+    ),
+    quitButton(
+        (GetScreenWidth() - 400) / 2.0f,
+        GetScreenHeight() / 2.0f + 220,
+        400, 80, "QUIT", 40, [this] () {
+            stateMachine.popState();
+        }
+    ),
+    titleLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f }, "STACKLE", 160, WHITE, app::ui::TextAlignment::CENTER),
+    subtitleLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f + 100 }, "THE BLOCK GAME", 60, WHITE, app::ui::TextAlignment::CENTER),
+    scoreLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f + 160 }, "Score: 0", 36, WHITE, app::ui::TextAlignment::CENTER)
+{
+    // NEW CODE //
+    _themeIdCache.clear();                                                     ///
+    _pointsCache = -1;                                                         ///
+}
+
+void mainMenuState::onEnter() {
+    // Initialize menu elements: title, buttons (exit, level select, stats, options).
+    // Example: Load textures, set positions, etc.
+    // For simplicity, assume buttons are created here.
+
+    // NEW CODE // apply theme, set score, play per-theme music                ///
+    {                                                                          ///
+        PlayerData pd; pd.load();                                              ///
+        ThemeManager::setSelected(pd.getSelectedTheme());                      ///
+        const Theme& th = ThemeManager::current();                             ///
+
+        titleFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 300, 0, 250);
+
+        _pointsCache = pd.getTotalScore();                                     ///
+        scoreLabel.setText("Score: " + std::to_string(_pointsCache));          ///
+
+        if (!th.musicPath.empty()) playSound(th.musicPath.c_str());            ///
+        else                        playSound("src/resources/music/menu.ogg"); ///
+
+        applyThemePalette(th);                                                 ///
+
+        // Snow effect setup reset per-entry                                   ///
+        _snowInit = false;                                                     ///
+        if (th.effect == ThemeEffect::Snow && !_snowInit) { _snow.init(180); _snowInit = true; } ///
+        _themeIdCache = th.id;                                                 ///
+    }                                                                          ///
+}
+
+void mainMenuState::handleInput() {
+    // Handle user input: Check for button clicks or key presses.
+    // Example: If exit button clicked, call stateMachine.changeState(exitState);
+    // If level select clicked, change to levelSelectState, etc.
+    themesButton.update();    ///  // NEW CODE
+    playButton.update();
+    scoreboardButton.update();
+    optionsButton.update();
+    quitButton.update();
+}
+
+void mainMenuState::update(float dt) {
+    // Update menu logic: Animate buttons, check for hover effects, etc.
+    // dt is delta time for frame-rate independent updates.
+
+    // NEW CODE // live-refresh score + theme if something changed (e.g., store) ///
+    PlayerData pd; pd.load();                                                   ///
+    if (pd.getTotalScore() != _pointsCache) {                                   ///
+        _pointsCache = pd.getTotalScore();                                      ///
+        scoreLabel.setText("Score: " + std::to_string(_pointsCache));           ///
+    }                                                                           ///
+    if (pd.getSelectedTheme() != _themeIdCache) {                               ///
+        ThemeManager::setSelected(pd.getSelectedTheme());                       ///
+        const Theme& th = ThemeManager::current();                              ///
+        applyThemePalette(th);                                                  ///
+        // Handle snow effect toggle                                            ///
+        if (th.effect == ThemeEffect::Snow) {                                   ///
+            if (!_snowInit) { _snow.init(180); _snowInit = true; }              ///
+        } else {                                                                 ///
+            _snowInit = false;                                                  ///
+        }                                                                        ///
+        _themeIdCache = th.id;                                                  ///
+    }                                                                           ///
+
+    if (ThemeManager::current().effect == ThemeEffect::Snow) { _snow.update(dt); }  /// // keep snow ticking
+}
+
+void mainMenuState::render() {
+    //EEE DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), DARKBLUE, SKYBLUE);
+    // Keep original classic gradient; override only for non-classic themes.    ///
+    const Theme& th = ThemeManager::current();              ///
+    // if (th.id == "classic")                                 ///
+    //     DrawRectangleGradientV(0,0,GetScreenWidth(),GetScreenHeight(), DARKBLUE, SKYBLUE); ///
+    // else                                                    ///
+    DrawRectangleGradientV(0,0,GetScreenWidth(),GetScreenHeight(), th.bgTop, th.bgBottom); ///
+
+    titleLabel.render(titleFont);
+    subtitleLabel.render(titleFont);
+    scoreLabel.render(titleFont); 
+
+    themesButton.render(titleFont);   /// // NEW CODE
+    playButton.render(titleFont);
+    scoreboardButton.render(titleFont);
+    optionsButton.render(titleFont);
+    quitButton.render(titleFont);
+
+    if (th.effect == ThemeEffect::Snow && _snowInit) { _snow.draw(); }    /// // NEW CODE
+}
+
+void mainMenuState::onExit() {
+    // Cleanup: Free resources, save state if needed.
+    // Don't unload the default font if our custom one failed to load
+    UnloadFont(titleFont);
+}
+
+
+===== src/app/states/statsState.cpp =====
+/*
+ * statsState.cpp
+ *
+ *  Created on: Oct 21, 2025
+ *      Author: jyeun
+ *
+ *      Implementation of the statistics display state
+ */
+
+#include "statsState.h"
+#include "mainMenuState.h"
+#include <string>
+
+using app::ui::Label;
+using app::ui::TextAlignment;
+
+statsState::statsState(StateMachine& sm) :
+	stateMachine(sm),
+    titleLabel(
+        { GetScreenWidth() / 2.0f, 60.0f },
+        "STATISTICS",
+        80,
+        WHITE,
+        TextAlignment::CENTER
+    ),
+    backButton(
+        (GetScreenWidth() - 400) / 2.0f,
+        GetScreenHeight() - 120,
+        400, 80, "BACK", 40, [this]() {
+            stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
+        }
+    ) {}
+
+void statsState::onEnter()
+{
+    // Load fonts for rendering
+    titleFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 300, nullptr, 250);
+    
+	playerStats.load();
+}
+
+void statsState::handleInput()
+{
+    // Update button input
+    backButton.update();
+}
+
+void statsState::update(float dt)
+{
+    (void)dt; // Suppress unused parameter warning
+}
+
+void statsState::render()
+{
+    // Background gradient (similar to gameState)
+    Color topBg    = { 150, 200, 255, 255 };
+    Color bottomBg = {  90, 140, 220, 255 };
+    DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), topBg, bottomBg);
+
+    // Draw title
+    titleLabel.render(titleFont);
+
+    // Layout parameters
+    float screenW = static_cast<float>(GetScreenWidth());
+    float screenH = static_cast<float>(GetScreenHeight());
+    float lineHeight = 60.0f;
+    float startY = 180.0f;
+
+    // Helper lambda to draw a stat line (centered)
+    auto drawStatLine = [&](float y, const std::string& label, const std::string& value) {
+        // Label and value combined, centered on screen
+        std::string fullText = label + " " + value;
+        Vector2 centerPos{ screenW * 0.5f, y };
+        Label statWidget(centerPos, fullText, 40, WHITE, TextAlignment::CENTER);
+        statWidget.render(titleFont);
+    };
+
+    // Draw player statistics
+    float currentY = startY;
+
+    // Player name
+    drawStatLine(currentY, "Player Name:", playerStats.getUsername());
+    currentY += lineHeight;
+
+    // Soft currency
+    drawStatLine(currentY, "Total Stars:", std::to_string(playerStats.getTotalStars()));
+    currentY += lineHeight;
+
+    // Highest level unlocked
+    drawStatLine(currentY, "Highest Level:", std::to_string(playerStats.getHighestLevelUnlocked()));
+    currentY += lineHeight + 20.0f; // Extra space before level stars
+
+    // Draw level stars section header
+    Vector2 starsHeaderPos{ screenW * 0.5f, currentY };
+    Label starsHeaderLabel(starsHeaderPos, "Level Stars:", 40, WHITE, TextAlignment::CENTER);
+    starsHeaderLabel.render(titleFont);
+    currentY += lineHeight;
+
+    // Draw stars for each level
+    for (size_t i = 0; i < 10; ++i) {
+        int stars = playerStats.getStars(i + 1);
+        std::string levelText = "Level " + std::to_string(i + 1) + ": " + std::to_string(stars) + "/3";
+        
+        // Draw level number and stars (centered)
+        Vector2 levelPos{ screenW * 0.5f, currentY };
+        Label levelLabel(levelPos, levelText, 35, WHITE, TextAlignment::CENTER);
+        levelLabel.render(titleFont);
+        
+        currentY += lineHeight;
+    }
+
+    // Draw back button
+    backButton.render(titleFont);
+
+    // Draw footer info
+    DrawText("(Stats are placeholders - connect to save system)", 20, GetScreenHeight() - 25, 16, { 200, 200, 200, 255 });
+}
+
+void statsState::onExit()
+{
+    // Unload fonts
+    UnloadFont(titleFont);
+    
+    // TODO: Save player stats if modified
+    // SaveDataManager::save(playerStats);
+}
+
+
+===== src/app/states/gameState.cpp =====
+#include "gameState.h"
+#include <algorithm> // for std::min, std::max
+#include <memory>    // for std::make_unique
+#include <limits>    // for std::numeric_limits
+#include <string>
+#include <cmath>
+#include "raylib.h"
+#include "raymath.h"
+#include "app/states/mainMenuState.h"
+#include "app/states/levelCompletedState.h"
+#include "app/states/optionsState.h"
+#include "app/audio/Sound.h"
+#include "core/playerData.h"
+#include "app/ui/components/ThemeManager.h" //
+
+//TODO: change pickup/place sounds from hitmarker
+
+using app::ui::Label; 
+using app::ui::TextAlignment;   
+
+static CellOffset rotateOffset(CellOffset v, int rotation) {
+    int r = ((rotation % 4) + 4) % 4; // normalize  ...,-1,0,1,2,3,... -> 0..3
+    switch (r) {
+        case 0: return v;                    // 0°
+        case 1: return { -v.dc,  v.dr };     // 90°
+        case 2: return { -v.dr, -v.dc };     // 180°
+        case 3: return {  v.dc, -v.dr };     // 270°
+    }
+    return v; // should never get here, but keeps compiler happy
+}
+
+static Color colorForTileId(int id) {
+    static const Color palette[7] = {
+        { 255,   0,   0, 255 }, // Red
+        { 255, 127,   0, 255 }, // Orange
+        { 255, 255,   0, 255 }, // Yellow
+        {   0, 255,   0, 255 }, // Green
+        {   0,   0, 255, 255 }, // Blue
+        {  75,   0, 130, 255 }, // Indigo
+        { 148,   0, 211, 255 }  // Violet
+    };
+    int idx = id % 7;
+    if (idx < 0)
+		idx += 7;
+    return palette[idx];
+}
+
+static Color themedColorForTileId(int id){ const auto& th = ThemeManager::current(); /// 
+    if (!th.tilePalette.empty()){                                                   /// 
+        int sz = (int)th.tilePalette.size();                                        /// 
+        int idx = id % sz; if (idx < 0) idx += sz;                                  /// 
+        Color c = th.tilePalette[idx];                                              /// 
+        c.a = 255;                                                                  /// // force opaque
+        return c;                                                                   /// 
+    }                                                                               /// 
+    return colorForTileId(id);                                                      /// // fallback to rainbow if no theme palette
+}     
+// Compute the bounding box (min/max dr/dc) of a tile after rotation.
+static void computeTileBounds(const Tile& tile, int rotation,
+    int& minR, int& maxR,
+    int& minC, int& maxC) {
+    minR = minC =  std::numeric_limits<int>::max();
+    maxR = maxC = std::numeric_limits<int>::min();
+
+    for (auto off : tile.getCells()) {
+        auto roff = rotateOffset(off, rotation);
+        minR = std::min(minR, roff.dr);
+        maxR = std::max(maxR, roff.dr);
+        minC = std::min(minC, roff.dc);
+        maxC = std::max(maxC, roff.dc);
+    }
+}
+
+// GameState constructor containing reference to the State Machine and the actual Game Board
+GameState::GameState(const Level& level, StateMachine& stateMachineInstance, int levelIdValue) :
+	gameBoard(level.getBoard()), stateMachine(stateMachineInstance), levelId(levelIdValue),
+    optionsButton(
+        static_cast<float>(GetScreenWidth()) - 17.0f - 50.0f,
+        17.0f,
+        50.0f,
+        50.0f,
+        "",
+        0,
+        [this]() {
+            stateMachine.pushState(std::make_unique<optionsState>(stateMachine));
+        }
+    ),
+    optionsIcon(),
+    backButton(
+        17.0f, 17.0f,
+        50.0f, 50.0f, "", 0, [this] () {
+			// On click, changes back to main menu state
+			stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
+        }
+    ),
+    backIcon()
+    
+    {
+    // Label at the top of the screen
+	// Zero-pad the levelId
+	const auto levelIdStr = std::to_string(levelId);
+    levelLabelText = "Level " + std::string(2 - levelIdStr.length(), '0') + levelIdStr;
+	movesMade = 0;
+
+    // --- Build draggable pieces from LevelData::pieces ------------------
+
+    const float screenW = static_cast<float>(GetScreenWidth());
+    const float screenH = static_cast<float>(GetScreenHeight());
+    const int rows = gameBoard.getRows();
+    const int cols = gameBoard.getCols();
+
+    // Same sizing logic as in render()
+    constexpr float margin = 320.0f;
+    const float maxBoardW = screenW - 2.0f * margin;
+    const float maxBoardH = screenH - 2.0f * margin;
+    const float cellSize  = std::min(maxBoardW / static_cast<float>(cols),
+    	maxBoardH / static_cast<float>(rows));
+
+    // Lay the pieces out in a diagonal line
+    float nextX = margin;
+    float nextY = screenH - cellSize * 2.0f;
+
+    for (const auto& tile : level.getPieces()) {
+		const DraggablePiece piece{
+			{ tile.getId(), tile.getCells() },
+			{ nextX, nextY },
+			piece.position,
+			0,
+			false,
+			false,
+			{ 0.0f, 0.0f },
+			{ 0, 0 }
+		};
+		pieces.push_back(piece);
+		nextX += cellSize * 1.5f;
+		nextY -= cellSize * 0.5f;
+    }
+}
+
+// Run when GameState becomes active (example stuff it might do: reset score/timers)
+void GameState::onEnter(){
+    hudFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 300, nullptr, 250);
+    optionsIcon.load("src/resources/icons/settings.png");
+    optionsIcon.setSize(28.0f);
+
+    backIcon.load("src/resources/icons/arrow.backward.png");
+    backIcon.setSize(28.0f);
+
+    // score/timers
+    _timerSeconds = 0.0f; 
+    _timerRunning = true; 
+}
+
+// Called once every frame to handle player input (probably where the drag and drop logic goes)
+void GameState::handleInput() {
+    // Screen dimensions (used for both x button and tile logic)
+    const float screenW = static_cast<float>(GetScreenWidth());
+    const float screenH = static_cast<float>(GetScreenHeight());
+    const Vector2 mouse = GetMousePosition();
+
+    // --- Drag & drop for pieces ----------------------------------------
+    const int rows = gameBoard.getRows();
+    const int cols = gameBoard.getCols();
+    if (rows <= 0 || cols <= 0)
+		return;
+
+    constexpr float boardMargin = 320.0f;
+    const float maxBoardW = screenW - 2.0f * boardMargin;
+    const float maxBoardH = screenH - 2.0f * boardMargin;
+    const float cellSize  = std::min(maxBoardW / static_cast<float>(cols),
+    	maxBoardH / static_cast<float>(rows));
+
+    const float boardPixelW = cellSize * static_cast<float>(cols);
+    const float boardPixelH = cellSize * static_cast<float>(rows);
+    const float originX     = (screenW - boardPixelW) * 0.5f;
+    const float originY     = (screenH - boardPixelH) * 0.5f;
+
+    // 1) Start dragging if we just clicked on a piece (tray OR placed on board)
+	if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+		for (int i = 0; i < pieces.size(); ++i) {
+			DraggablePiece& p = pieces[i];
+
+			// Per-cell hit detection, matching how we draw the piece
+			int minR, maxR, minC, maxC;
+			computeTileBounds(p.tile, p.rotation, minR, maxR, minC, maxC);
+
+			bool hit = false;
+			for (auto off : p.tile.getCells()) {
+				auto roff = rotateOffset(off, p.rotation);
+				const float x = p.position.x + static_cast<float>(roff.dc - minC) * cellSize;
+				const float y = p.position.y + static_cast<float>(roff.dr - minR) * cellSize;
+				Rectangle cellRect{ x, y, cellSize, cellSize };
+
+				if (CheckCollisionPointRec(mouse, cellRect)) {
+					hit = true;
+					break;
+				}
+			}
+
+			if (!hit)
+				continue;
+
+			if (activePieceIndex == -1)
+				activePieceIndex = i;
+			else if (!p.isPlaced)
+				activePieceIndex = i;
+		}
+		if (activePieceIndex != -1) {
+			DraggablePiece& p = pieces[activePieceIndex];
+			// If this piece is currently stamped on the board, remove it first
+			if (p.isPlaced) {
+				gameBoard.remove(p.tile, p.anchorPos, p.rotation);
+				p.isPlaced = false;
+			}
+			p.isDragging = true;
+            p.dragOffset.x = mouse.x - p.position.x;
+            p.dragOffset.y = mouse.y - p.position.y;
+
+			// Play sound when we pick up a tile
+			playSound("src/resources/music/hitmarker.mp3");
+		}
+	}
+
+    // 2) While mouse is held down, move the active piece with the mouse
+    if (IsMouseButtonDown(MOUSE_LEFT_BUTTON) && activePieceIndex >= 0) {
+        DraggablePiece& p = pieces[activePieceIndex];
+        if (p.isDragging) {
+            p.position.x = mouse.x - p.dragOffset.x;
+            p.position.y = mouse.y - p.dragOffset.y;
+            
+            if (IsKeyPressed(KEY_R))
+                p.rotation = (p.rotation + 1) % 4; // Rotate 90°
+        }
+    }
+
+    // 3) On mouse release, attempt to drop onto the board
+	if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON) && activePieceIndex >= 0) {
+		DraggablePiece& p = pieces[activePieceIndex];
+		if (!p.isDragging) {
+			activePieceIndex = -1;
+			return;
+		}
+		p.isDragging = false;
+		activePieceIndex = -1;
+
+		// Compute bounds for the rotated piece
+		int minR, maxR, minC, maxC;
+		computeTileBounds(p.tile, p.rotation, minR, maxR, minC, maxC);
+
+		// Anchor is the cell in the tile whose offset is (0,0).
+		// After rotation, (0,0) stays (0,0), so it's at ( -minC, -minR ) in our local grid.
+		const float anchorX = p.position.x + static_cast<float>(-minC) * cellSize;
+		const float anchorY = p.position.y + static_cast<float>(-minR) * cellSize;
+
+		const float anchorCenterX = anchorX + cellSize * 0.5f;
+		const float anchorCenterY = anchorY + cellSize * 0.5f;
+
+		const int boardCol = static_cast<int>((anchorCenterX - originX) / cellSize);
+		const int boardRow = static_cast<int>((anchorCenterY - originY) / cellSize);
+		Pos anchorPos{ boardRow, boardCol };
+
+		if (gameBoard.inBounds(anchorPos) && gameBoard.canPlace(p.tile, anchorPos, p.rotation)) {
+			// Stamp the tile id onto the board grid
+			gameBoard.place(p.tile, anchorPos, p.rotation, p.tile.getId());
+			p.isPlaced  = true;
+			p.anchorPos = anchorPos;
+
+			// Snap the piece visually to the board grid
+			p.position.x = originX + static_cast<float>(anchorPos.c + minC) * cellSize;
+			p.position.y = originY + static_cast<float>(anchorPos.r + minR) * cellSize;
+
+			// Play sound only when we successfully drop the tile into place
+			playSound("src/resources/music/hitmarker.mp3");
+			++movesMade;
+
+			// WIN CONDITION: if every playable cell is filled, go back to main menu
+			if (gameBoard.isComplete()) {
+                // stateMachine.changeState(std::make_unique<levelCompletedState>(stateMachine, levelId, pieces.size(), movesMade)); //EEE
+
+                // compute and apply scoring on win
+                _timerRunning = false;
+
+                const int level_number   = levelId;
+                const int levelPiecesCnt = static_cast<int>(pieces.size());
+                const int moves_used     = movesMade;
+                int time_used = (int)std::round(std::max(0.0f, _timerSeconds));
+
+                PlayerData pd;
+                pd.load();
+                // You can use a helper method if added; otherwise treat missing/short arrays as false.
+                bool is_first_time = true; 
+                { 
+                    // robust check against smaller/missing arrays
+                    // (safe even if your header doesn’t yet expose isLevelCompleted)
+                    // If you DID add isLevelCompleted(int), replace this block with: 
+                    // is_first_time = !pd.isLevelCompleted(level_number);
+                    json j = pd.toJson(); /* toJson exists and is cheap */ 
+                    if (j.contains("levelCompleted")) { 
+                        const auto& lc = j["levelCompleted"]; 
+                        size_t idx = (level_number >= 1) ? (size_t)(level_number - 1) : (size_t)0; 
+                        if (idx < lc.size()) { is_first_time = !lc[idx].get<bool>(); } 
+                    } 
+                } 
+
+                // --- Moves score ---
+                const int perfect_moves   = (levelPiecesCnt > 0) ? levelPiecesCnt : 0; 
+                const int threshold_moves = levelPiecesCnt * 5; 
+                const int max_moves_pts   = is_first_time ? level_number * 50 : level_number * 5; 
+                int moves_score = 0; 
+                if (levelPiecesCnt > 0 && moves_used <= threshold_moves) { 
+                    const int denom = (threshold_moves - perfect_moves); 
+                    if (denom > 0) { 
+                        float ratio = float(threshold_moves - moves_used) / float(denom); 
+                        moves_score = std::max(0, (int)std::round(max_moves_pts * ratio)); 
+                    } 
+                } 
+
+                // --- Time score ---
+                const int threshold_time = level_number * 50; 
+                const int max_time_pts   = is_first_time ? level_number * 100 : level_number * 10; 
+                int time_score = 0; 
+                if (time_used <= threshold_time && threshold_time > 0) { 
+                    float ratio = float(threshold_time - time_used) / float(threshold_time); 
+                    time_score = std::max(0, (int)std::round(max_time_pts * ratio)); 
+                } 
+
+                // --- First-time bonus ---
+                const int first_time_bonus = is_first_time ? level_number * 100 : 0; 
+                const int total_score      = moves_score + time_score + first_time_bonus; 
+
+                // hand off breakdown to LevelCompletedState
+                stateMachine.changeState(std::make_unique<levelCompletedState>(
+                    stateMachine, level_number, levelPiecesCnt, moves_used,
+                    moves_score, time_score, first_time_bonus, total_score,
+                    is_first_time));
+                return; // leave handleInput immediately after state change
+            }
+		} else {
+
+		}
+	}
+}
+
+void GameState::update(float dt) {
+    (void)dt;
+    if (_timerRunning) { _timerSeconds += dt; }
+    backButton.update();
+	optionsButton.update();
+} 
+
+void GameState::render() {
+    // Called every frame inside App::render() which is in App.cpp
+    // 
+    // Note: App::render() does:
+    // - BeginDrawing();
+    // - ClearBackground(BLACK);
+    // - states.render();  // <-- GameState::render() runs here
+    // - EndDrawing();
+    // 
+    // Currently, this DOES NOT call BeginDrawing/EndDrawing here.
+    // Currently, this ONLY just draws the board and any in-game UI.
+
+    // P1: background gradient
+
+    float t = (float)GetTime();
+
+    // Faster and stronger oscillation
+    float phase = sinf(t * 0.3f) * 0.5f + 0.5f; 
+
+    // Base colors
+    Color topBase    = { 170, 210, 255, 255 };
+    Color bottomBase = {  90, 140, 220, 255 };
+
+    Color topAlt     = { 210, 240, 255, 255 }; // lighter and brighter
+    Color bottomAlt  = {  60,  100, 200, 255 }; // darker and more saturated
+
+    // Color topBg    = ColorLerp(topBase,    topAlt,    phase);
+    // Color bottomBg = ColorLerp(bottomBase, bottomAlt, phase);
+
+    // DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), topBg, bottomBg);
+
+    const Theme& th = ThemeManager::current();
+    DrawRectangleGradientV(0,0,GetScreenWidth(),GetScreenHeight(), th.bgTop, th.bgBottom);
+
+
+    // P2: Get board dimensions (info set in the level data JSON files)
+    const int rows = gameBoard.getRows();
+    const int cols = gameBoard.getCols();
+    if (rows <= 0 || cols <= 0) {
+        DrawText("GameState: invalid board (rows/cols <= 0)", 20, 20, 20, RED);
+        return;
+    }
+
+    const float screenW = static_cast<float>(GetScreenWidth());
+    const float screenH = static_cast<float>(GetScreenHeight());
+
+    constexpr int hudFontSize = 48;
+    const Font uiFont = hudFont;
+
+    const Label levelLabel(
+        { 80.0f, 40.0f },
+        levelLabelText,
+        hudFontSize, WHITE, TextAlignment::RIGHT 
+    );
+    levelLabel.render(uiFont);
+
+    const std::string movesText = "Moves: " + std::to_string(movesMade);
+    const Label movesLabel(
+        { screenW * 0.5f, 40.0f },
+        movesText,
+        hudFontSize, WHITE, TextAlignment::CENTER
+    );
+    movesLabel.render(uiFont);
+    optionsButton.render(uiFont);
+    backButton.render(uiFont);
+
+    // Draw options icon centered in the button
+    Rectangle optionsBtnRect = optionsButton.getRect();
+    float optionsIconX = optionsBtnRect.x + optionsBtnRect.width / 2.0f;
+    float optionsIconY = optionsBtnRect.y + optionsBtnRect.height / 2.0f;
+    optionsIcon.render(optionsIconX, optionsIconY, WHITE);
+
+    // Draw back icon centered in the button
+    Rectangle backBtnRect = backButton.getRect();
+    float backIconX = backBtnRect.x + backBtnRect.width / 2.0f;
+    float backIconY = backBtnRect.y + backBtnRect.height / 2.0f + 2.5f;
+    backIcon.render(backIconX, backIconY, WHITE);
+
+    // --- Board Sizing ---
+    constexpr float margin = 320.0f;
+    const float maxBoardW = screenW  - 2.0f * margin;
+    const float maxBoardH = screenH - 2.0f * margin;
+    const float cellSize = std::min(maxBoardW / static_cast<float>(cols), maxBoardH / static_cast<float>(rows));
+    const float boardPixelW = cellSize * static_cast<float>(cols);
+    const float boardPixelH = cellSize * static_cast<float>(rows);
+    const float originX = (screenW  - boardPixelW) * 0.5f; // top-left x
+    const float originY = (screenH - boardPixelH) * 0.5f; // top-left y
+
+    // --- Draw Board Cells ---
+    const Color voidCellColor     = {  60,  60,  60, 255 }; // non-playable cells (mask == 0) - dark gray (like a crossword)
+    const Color playableCellColor = { 255, 255, 255, 255 }; // empty playable cells - white
+    const Color gridLineColor     = { 160, 160, 160, 255 }; // outlines between cells - gray
+    const Color boardBorderColor  = { 0, 0, 0, 255 }; // Separate color for the outer board border (pure black)
+
+    for (int r = 0; r < rows; ++r) {
+        for (int c = 0; c < cols; ++c) {
+            const Rectangle cellRect{
+                originX + static_cast<float>(c) * cellSize,
+                originY + static_cast<float>(r) * cellSize,
+                cellSize,
+                cellSize
+            };
+
+            const Pos p{ r, c };
+            if (!gameBoard.isPlayable(p)) {
+				DrawRectangleRec(cellRect, voidCellColor);
+			} else {
+				Color cellColor = playableCellColor;
+				const int cellValue = gameBoard.getValue(p); // 0 empty, -1 wall, >=0 = piece id
+				// if (cellValue > 0) cellColor = colorForTileId(cellValue);
+                if (cellValue > 0) cellColor = themedColorForTileId(cellValue);
+				DrawRectangleRec(cellRect, cellColor);
+			}
+
+            DrawRectangleLinesEx(cellRect, 2.0f, gridLineColor);
+        }
+    }
+
+    // Draw border around the entire board
+    DrawRectangleLinesEx({ originX, originY, boardPixelW, boardPixelH }, 4.0f, boardBorderColor);
+
+    // --- Draw Draggable Pieces ---
+    for (const DraggablePiece& piece : pieces) {
+        // Placed pieces are drawn as part of the board grid
+		if (piece.isPlaced)
+			continue;
+
+		int minR, maxR, minC, maxC;
+		computeTileBounds(piece.tile, piece.rotation, minR, maxR, minC, maxC);
+		// Color pieceColor = colorForTileId(piece.tile.getId());
+        Color pieceColor = themedColorForTileId(piece.tile.getId());
+
+		for (auto off : piece.tile.getCells()) {
+			auto roff = rotateOffset(off, piece.rotation);
+
+            // Calculate screen x, y for this cell
+			const float x = piece.position.x + static_cast<float>(roff.dc - minC) * cellSize;
+			const float y = piece.position.y + static_cast<float>(roff.dr - minR) * cellSize;
+			const Rectangle cellRect{ x, y, cellSize, cellSize };
+
+			DrawRectangleRec(cellRect, pieceColor);
+			DrawRectangleLinesEx(cellRect, 2.0f, gridLineColor);
+		}
+	}
+}
+
+void GameState::onExit() {
+    UnloadFont(hudFont);
+}
+
+
+===== src/app/states/levelCompletedState.cpp =====
+#include "app/states/gameState.h"
+#include "app/states/levelCompletedState.h"
+#include "core/level.h"
+#include "app/states/mainMenuState.h"
+#include "core/playerData.h"
+#include <algorithm>
+#include <cmath>           // std::round
+#include "app/audio/Sound.h"
+#include "app/ui/components/ThemeManager.h"
+#include "app/ui/components/ThemeStyles.h"
+
+
+static inline void applyButtonTheme(app::ui::Button& b, const Theme& th){
+    b.setBackgroundColor(th.buttonBg); b.setHoverColor(th.buttonHover); b.setPressedColor(th.buttonPressed); ///
+}
+
+levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int levelPiecesCount, int movesMade) :
+	stateMachine(sm),
+    currentLevelId(levelId),
+	levelPieces(levelPiecesCount),
+    moves(movesMade),
+    titleLabel(
+    	{ GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f - 120.0f },
+        "Level " + std::to_string(levelId) + " Completed!",
+        80,
+        WHITE,
+        app::ui::TextAlignment::CENTER
+	),
+    nextLevelButton(
+        (GetScreenWidth() - 500) / 2.0f,
+        GetScreenHeight() / 2.0f + 20.0f,
+        500, 100,
+        "NEXT LEVEL",
+        40,
+        [this]() {
+			int nextLevel = currentLevelId + 1;
+			try {
+				const Level level = Level::loadLevel(nextLevel);
+                stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, nextLevel));
+            } catch (...) {
+                stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
+            }
+        }
+    ),
+    replayButton(
+        (GetScreenWidth() - 350) / 2.0f,
+        GetScreenHeight() / 2.0f + 140.0f,
+        350, 70,
+        "REPLAY LEVEL",
+        32,
+        [this]() {
+            try {
+                const Level level = Level::loadLevel(currentLevelId);
+                stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, currentLevelId));
+            } catch (...) {
+                stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
+            }
+        }
+    ),
+    homeButton(
+        (GetScreenWidth() - 350) / 2.0f,
+        GetScreenHeight() / 2.0f + 230.0f,
+        350, 70,
+        "HOME",
+        32,
+        [this]() {
+            stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
+        }
+    ),
+    starIcon(),
+    earnedStars(0),
+	displayedMoves(0.0f),
+    movesAnimTime(0.0f),
+    movesAnimDuration(1.6f),
+    movesFontSizeBase(50.0f),
+    movesFontScale(1.0f),
+    movesAnimDone(false)
+{
+    nextLevelButton.setBackgroundColor({50, 200, 50, 200});
+    nextLevelButton.setHoverColor({70, 220, 70, 255});
+    nextLevelButton.setPressedColor({30, 150, 30, 255});
+}
+
+// ctor with scoring breakdown parameters
+levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int levelPiecesCount, int movesMade,
+                                         int movesScore, int timeScore, int firstTimeBonus, int totalScore, bool isFirstTime)
+: levelCompletedState(sm, levelId, levelPiecesCount, movesMade)
+{
+    _movesScore = movesScore;
+    _timeScore = timeScore;
+    _firstTimeBonus = firstTimeBonus;
+    _finalTotal = totalScore;
+    _isFirstTime = isFirstTime;
+    _displayedScore = 0;
+    _scorePhase = 0;
+    _scorePhaseTime = 0.0f;
+    _overlayText.clear();
+    _overlayAlpha = 0.0f;
+    _overlayVisible = false;
+    _phaseJustStarted = true;
+}
+
+void levelCompletedState::onEnter() {
+    font = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 300, 0, 250);
+    playSound("src/resources/music/happy-message-ping-351298.mp3");
+    displayedMoves = 0.0f;
+    movesAnimTime = 0.0f;
+    movesAnimDone = false;
+    movesFontScale = 1.0f;
+
+    starIcon.load("src/resources/icons/star.fill.png");
+
+    // const Theme& th = ThemeManager::current(); ///
+    // if (!th.primaryIconPath.empty()) { starIcon.unload(); starIcon.load(th.primaryIconPath.c_str()); } ///
+
+    // applyButtonTheme(nextLevelButton, th); /// 
+    // applyButtonTheme(replayButton, th); ///
+    // applyButtonTheme(homeButton, th); ///
+
+    const Theme& th = ThemeManager::current();         /// 
+    if (th.id == "classic") {                          ///  // original green action for NEXT LEVEL only
+        nextLevelButton.setBackgroundColor({50,200,50,200});  /// 
+        nextLevelButton.setHoverColor     ({70,220,70,255});  /// 
+        nextLevelButton.setPressedColor   ({30,150,30,255});  /// 
+        // Replay/Home keep Classic’s white buttons from theme.cpp
+    } else {
+        // Non-classic themes: use their palette for all buttons (if desired)
+        nextLevelButton.setBackgroundColor(th.buttonBg);      /// 
+        nextLevelButton.setHoverColor     (th.buttonHover);   /// 
+        nextLevelButton.setPressedColor   (th.buttonPressed); /// 
+        replayButton.setBackgroundColor   (th.buttonBg);      /// 
+        replayButton.setHoverColor        (th.buttonHover);   /// 
+        replayButton.setPressedColor      (th.buttonPressed); /// 
+        homeButton.setBackgroundColor     (th.buttonBg);      /// 
+        homeButton.setHoverColor          (th.buttonHover);   /// 
+        homeButton.setPressedColor        (th.buttonPressed); /// 
+    }
+	
+	PlayerData playerData;
+	playerData.load();
+	// stars shouldn't be negative so clamp to 0
+	// moves can't be less than levelPieces, so stars is at most 3
+	const int stars = std::max(3 - (moves - levelPieces), 0);
+    earnedStars = stars;
+	if (stars > playerData.getStars(currentLevelId))
+		playerData.setStars(currentLevelId, stars);
+	playerData.setHighestLevelUnlocked(currentLevelId + 1);
+
+    // persist score and first-time completion
+    playerData.addScore(_finalTotal);
+    if (_isFirstTime)
+        playerData.setLevelCompleted(currentLevelId, true);
+	playerData.save();
+}
+
+void levelCompletedState::handleInput() {
+    nextLevelButton.update();
+    replayButton.update();
+    homeButton.update();
+    
+    if (IsKeyPressed(KEY_ESCAPE)) {
+        stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
+    }
+}
+
+void levelCompletedState::update(float dt) {
+    /*
+        Basically, what this does is:
+        - increment scoreAnimTime by dt
+        - compute t = scoreAnimTime / scoreAnimDuration, clamped to [0,1]
+        - use an ease-out function to make counting smooth
+        - update displayedScore based on eased t
+        - compute targetScale for pulsing effect
+        - smoothly interpolate scoreFontScale towards targetScale
+    */
+
+    if (!movesAnimDone) {
+        // use dt here to progress animation
+        movesAnimTime += dt;
+        // divide by duration to get 0..1 and stop at 1
+        float t = movesAnimTime / movesAnimDuration;
+        if (t >= 1.0f) {
+            t = 1.0f;
+            movesAnimDone = true;
+        }
+
+        // ease-out for counting
+        float ease = 1.0f - (1.0f - t) * (1.0f - t);
+        displayedMoves = std::round(moves * ease);
+
+        // make score max of 1.22x size at peak of animation
+        const float amplitude = 0.22f;
+        float targetScale = 1.0f + amplitude * ease;
+
+        const float followSpeed = 12.0f;     // higher = faster follow
+        float lerpFactor = std::min(1.0f, dt * followSpeed);
+        movesFontScale += (targetScale - movesFontScale) * lerpFactor;
+    } else {
+        const float returnSpeed = 12.0f;
+        // lerpFactor describes how much of the remaining distance to cover this frame 
+        float lerpFactor = std::min(1.0f, dt * returnSpeed);
+        movesFontScale += (1.0f - movesFontScale) * lerpFactor;
+
+        displayedMoves = static_cast<float>(moves);
+    }
+
+    // score count-up state machine with overlay
+    const float COUNT_TIME = 1.0f;
+    const float PAUSE_TIME = 0.3f;
+    _scorePhaseTime += dt;
+
+    auto beginOverlay = [&](const std::string& txt){
+        _overlayText   = txt;
+        _overlayVisible = true;
+        _overlayAlpha   = 1.0f;
+    };
+    auto endOverlay = [&](){ _overlayVisible = false; _overlayAlpha = 0.0f; };
+
+    auto advance = [&](){
+        _scorePhase++;
+        _scorePhaseTime = 0.0f;
+        _phaseJustStarted = true; 
+    };
+
+        switch (_scorePhase) {
+        case 0: { // 0 -> movesScore
+            if (_phaseJustStarted) {
+                std::string extra = _isFirstTime ? " - first time" : "";
+                beginOverlay("+" + std::to_string(_movesScore) + " (move bonus" + extra + ")");
+                _phaseJustStarted = false;
+            }
+            float t = std::min(1.0f, _scorePhaseTime / COUNT_TIME);
+            _displayedScore = (int)std::round(_movesScore * t);
+            _overlayAlpha = std::max(0.0f, 1.0f - t);
+            if (t >= 1.0f) { endOverlay(); advance(); }
+        } break;
+
+        // pause between moves and time
+        case 1: { // pause between moves and time
+            if (_scorePhaseTime >= PAUSE_TIME) advance();
+        } break;
+
+        case 2: { // moves -> moves + time
+            if (_phaseJustStarted) {
+                std::string extra = _isFirstTime ? " - first time" : "";
+                beginOverlay("+" + std::to_string(_timeScore) + " (time bonus" + extra + ")");
+                _phaseJustStarted = false;
+            }
+            int start = _movesScore;
+            int target = _movesScore + _timeScore;
+            float t = std::min(1.0f, _scorePhaseTime / COUNT_TIME);
+            _displayedScore = start + (int)std::round((target - start) * t);
+            _overlayAlpha = std::max(0.0f, 1.0f - t);
+            if (t >= 1.0f) { endOverlay(); advance(); }
+        } break;
+
+        // pause between time and first-win
+        case 3: { // pause between time and first-win
+            if (_scorePhaseTime >= PAUSE_TIME) advance();
+        } break;
+
+        case 4: { // time -> final (+ first win bonus if any)
+            if (!_isFirstTime) {
+                _displayedScore = _movesScore + _timeScore;
+                advance();
+                break;
+            }
+            if (_phaseJustStarted) {
+                beginOverlay("+" + std::to_string(_firstTimeBonus) + " (first win bonus)");
+                _phaseJustStarted = false;
+            }
+            int start = _movesScore + _timeScore;
+            int target = _finalTotal;
+            float t = std::min(1.0f, _scorePhaseTime / COUNT_TIME);
+            _displayedScore = start + (int)std::round((target - start) * t);
+            _overlayAlpha = std::max(0.0f, 1.0f - t);
+            if (t >= 1.0f) { endOverlay(); advance(); }
+        } break;
+
+        default: break;
+    }
+}
+
+static void drawStarWithShadow(app::ui::Icon& icon, float cx, float cy, float size, Color tint) {
+    icon.setSize(size * 1.08f);
+    Color shadow = { 0, 0, 0, 120 };
+    icon.render(cx + size * 0.06f, cy + size * 0.08f, shadow);
+
+    icon.setSize(size);
+    icon.render(cx, cy, tint);
+}
+
+void levelCompletedState::render() {
+    const Theme& th = ThemeManager::current(); ///
+    DrawRectangleGradientV(0,0,GetScreenWidth(),GetScreenHeight(), th.bgTop, th.bgBottom); /// //EEE
+    // DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), DARKBLUE, SKYBLUE);
+
+    const float centerX = GetScreenWidth() / 2.0f;
+    const float starY = GetScreenHeight() / 2.0f - 230.0f;
+    const float spacing = 110.0f;
+
+    // we can use a single starIcon instead of multiple instances
+    // because we just change its size and position before rendering
+    // render() does not create a copy of the icon, it just uses its texture
+    const Color gold = {255, 215, 0, 255};
+    if (earnedStars == 3) {
+        const float sideStarSize = 70.0f;
+        const float centerStarSize = 115.0f;
+
+        drawStarWithShadow(starIcon, centerX - spacing, starY, sideStarSize, gold);
+        drawStarWithShadow(starIcon, centerX, starY, centerStarSize, gold);
+        drawStarWithShadow(starIcon, centerX + spacing, starY, sideStarSize, gold);
+    } else if (earnedStars == 2) {
+        drawStarWithShadow(starIcon, centerX - spacing / 2.0f, starY, 70.0f, gold);
+        drawStarWithShadow(starIcon, centerX + spacing / 2.0f, starY, 70.0f, gold);
+    } else if (earnedStars == 1) {
+        drawStarWithShadow(starIcon, centerX, starY, 90.0f, gold);
+    }
+    
+    titleLabel.render(font);
+
+    // use custom label here for animated score since what we are rendering is a bit tricky with the animation
+    std::string scoreText = "Moves: " + std::to_string(static_cast<int>(displayedMoves));
+    // calculate font size based on scale (set in ::update)
+    float fontSize = movesFontSizeBase * movesFontScale;
+    Vector2 textSize = MeasureTextEx(font, scoreText.c_str(), fontSize, 1.0f);
+    Vector2 pos = { GetScreenWidth() / 2.0f - textSize.x / 2.0f, GetScreenHeight() / 2.0f - 80.0f };
+    DrawTextEx(font, scoreText.c_str(), pos, fontSize, 1.0f, WHITE);
+
+    // score line below "Moves"
+    std::string totalStr = "Score: " + std::to_string(_displayedScore);
+    Vector2 sSize = MeasureTextEx(font, totalStr.c_str(), 40.0f, 1.0f);
+    Vector2 sPos  = { GetScreenWidth()/2.0f - sSize.x/2.0f, pos.y + 52.0f };
+    DrawTextEx(font, totalStr.c_str(), sPos, 40.0f, 1.0f, WHITE);
+
+    // green overlay text beside score
+    if (_overlayVisible) {
+        std::string delta = _overlayText;
+        Vector2 dSize = MeasureTextEx(font, delta.c_str(), 28.0f, 1.0f);
+        Vector2 dPos  = { sPos.x + sSize.x + 12.0f, sPos.y + 7.0f };
+        unsigned char alpha = (unsigned char)std::round(255.0f * std::max(0.0f, std::min(1.0f, _overlayAlpha)));
+        Color green = { 0, 255, 0, alpha };
+        DrawTextEx(font, delta.c_str(), dPos, 28.0f, 1.0f, green);
+    }
+
+    nextLevelButton.render(font);
+    replayButton.render(font);
+    homeButton.render(font);
+}
+
+void levelCompletedState::onExit() {
+    UnloadFont(font);
+    starIcon.unload();
+}
+
+
+===== src/app/ui/components/Label.h =====
+#include "types.h"
+#include <string>
+#include "raylib.h"
+
+#ifndef SRC_APP_UI_COMPONENTS_LABEL_H_
+#define SRC_APP_UI_COMPONENTS_LABEL_H_
+
+namespace app::ui {
+    class Label {
+    public:
+        Label(Vector2 position, const std::string& text, int fontSize, Color color, TextAlignment alignment = TextAlignment::LEFT);
+
+        void render(const Font& font) const;
+
+        void setText(const std::string& text) { _text = text; }
+        void setPosition(Vector2 position) { _position = position; }
+        void setColor(Color color) { _color = color; }
+        void setFontSize(int size) { _fontSize = size; }
+        void setTextAlignment(TextAlignment alignment) { _alignment = alignment; }
+
+    private:
+        Vector2 _position;
+        std::string _text;
+        int _fontSize;
+        Color _color;
+        TextAlignment _alignment;
+    };
+}
+#endif
+
+===== src/app/ui/components/Button.cpp =====
+#include "Button.h"
+#include "app/audio/Sound.h"
+
+namespace app::ui {
+    Button::Button(float x, float y, float width, float height, const std::string& text, int fontSize, std::function<void()> onClick)
+        : _rect{ x, y, width, height }, 
+          _onClick(onClick),
+          _label({ x + width / 2.0f, y + height / 2.0f }, text, fontSize, WHITE, TextAlignment::CENTER)
+    { }
+
+
+    void Button::update() {
+        Vector2 mouse = GetMousePosition();
+        _isHovered = CheckCollisionPointRec(mouse, _rect);
+
+
+        if (_isHovered && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+            _wasPressed = true;
+        }
+
+        if (_wasPressed && IsMouseButtonReleased(MOUSE_LEFT_BUTTON)) {
+            if (_isHovered && _onClick) {
+                playSound("src/resources/music/ui-pop-sound-316482.mp3");
+                _onClick();
+            }
+            _wasPressed = false;
+        }
+
+        if (IsMouseButtonDown(MOUSE_LEFT_BUTTON) == false) {
+            _wasPressed = false;
+        }
+    }
+
+    void Button::render(const Font& font) const {
+        Color bg = _wasPressed ? _pressedColor : (_isHovered ? _hoverColor : _bgColor);
+        DrawRectangleRounded(_rect, _cornerRadius, 20, bg);
+        _label.render(font);
+    }
+
+    void Button::setTextAlignment(TextAlignment alignment) {
+        _label.setTextAlignment(alignment);
+
+        Vector2 newPosition;
+        newPosition.y = _rect.y + _rect.height / 2.0f;
+
+        switch (alignment) {
+            case TextAlignment::LEFT:
+                newPosition.x = _rect.x + _textPadding;
+                break;
+            case TextAlignment::CENTER:
+                newPosition.x = _rect.x + _rect.width / 2.0f;
+                break;
+            case TextAlignment::RIGHT:
+                newPosition.x = _rect.x + _rect.width - _textPadding;
+                break;
+        }
+        _label.setPosition(newPosition);
+    }
+}
+
+===== src/app/ui/components/ThemeStyles.h =====
+// NEW CODE //
+#ifndef APP_UI_THEMESTYLES_H
+#define APP_UI_THEMESTYLES_H
+
+#include "core/theme.h"                    /// 
+#include "app/ui/components/Button.h"      /// 
+
+enum class ButtonRole { Menu, Action };    ///  // matches original two looks
+
+static inline void applyButtonRole(app::ui::Button& b, const Theme& th, ButtonRole role){ ///
+    if (role == ButtonRole::Menu){                   ///  // original light-blue menu buttons
+        b.setBackgroundColor({  70, 140, 220, 220 });///
+        b.setHoverColor     ({ 100, 170, 240, 255 });///
+        b.setPressedColor   ({  50, 120, 200, 255 });///
+    } else {                                         ///  // “action” buttons come from theme
+        b.setBackgroundColor(th.buttonBg);           ///
+        b.setHoverColor     (th.buttonHover);        ///
+        b.setPressedColor   (th.buttonPressed);      ///
+    }                                                ///
+}                                                    ///
+
+#endif // APP_UI_THEMESTYLES_H
+
+===== src/app/ui/components/types.h =====
+#pragma once
+
+namespace app::ui {
+    enum class TextAlignment {
+        LEFT,
+        CENTER,
+        RIGHT
+    };
+}
+
+===== src/app/ui/components/Icon.h =====
+#ifndef APP_UI_COMPONENTS_ICON_H_
+#define APP_UI_COMPONENTS_ICON_H_
+
+#include "raylib.h"
+#include <string>
+
+namespace app::ui {
+
+class Icon {
+public:
+    Icon(const std::string& texturePath, float size = 30.0f);
+    Icon();
+    
+    void load(const std::string& texturePath);
+    void render(float x, float y, Color tint = WHITE) const;
+    void unload();
+    
+    void setSize(float size) { _size = size; }
+    float getSize() const { return _size; }
+    bool isLoaded() const { return _texture.id != 0; }
+
+private:
+    Texture2D _texture;
+    float _size;
+    std::string _path;
+};
+
+}
+#endif
+
+===== src/app/ui/components/ThemeManager.cpp =====
+// NEW CODE //
+#include "ThemeManager.h"
+#include "core/theme.h"
+
+std::string ThemeManager::s_id = "classic"; ///
+
+void ThemeManager::setSelected(const std::string& id){ s_id = id; } ///
+const Theme& ThemeManager::current(){ return ThemeRegistry::get(s_id); } ///
+const std::string& ThemeManager::currentId(){ return s_id; } ///  // added
+
+
+===== src/app/ui/components/ThemeManager.h =====
+#ifndef SRC_APP_UI_THEMEMANAGER_H_
+#define SRC_APP_UI_THEMEMANAGER_H_
+
+#include "core/theme.h"
+#include <string>
+
+class ThemeManager { ///
+public:
+    static void setSelected(const std::string& id); ///
+    static const Theme& current();                  ///
+    static const std::string& currentId();         ///  // added for live-refresh
+private:
+    static std::string s_id;                        ///
+};
+
+#endif
+
+
+===== src/app/ui/components/Slider.h =====
+#ifndef SRC_APP_UI_COMPONENTS_SLIDER_H_
+#define SRC_APP_UI_COMPONENTS_SLIDER_H_
+
+#include <functional>
+#include <string>
+#include "Label.h"
+#include "raylib.h"
+
+namespace app::ui {
+class Slider {
+public:
+    Slider(float x, float y, float width, float height, float minValue, float maxValue, float initialValue,
+    std::function<void(float)> onValueChanged = nullptr);
+    
+    void update();
+    void render() const;
+
+    void setValue(float value);
+    void setOnValueChanged(std::function<void(float)> callback);
+
+    float getValue() const { return _value; }
+    float getPercentage() const { return (_value - _minValue) / (_maxValue - _minValue); }
+    std::string getValueText() const;
+private:
+    Rectangle _trackRect;
+    float _handleRadius;
+
+    float _minValue;
+    float _maxValue;
+    float _value;
+
+    std::function<void(float)> _onValueChanged;
+
+    bool _isDragging = false;
+    bool _isInitialized = false;
+
+    Color _trackColor = {255, 255, 255, 33};
+    Color _fillColor = {255, 255, 255, 150};
+    Color _handleColor = {255, 255, 255, 255};
+    Color _handleHoverColor = {200, 200, 200, 255};
+    
+    void updateHandlePosition(float mouseX);
+    Vector2 getHandlePosition() const;
+};
+}
+
+#endif
+
+
+===== src/app/ui/components/Label.cpp =====
+#include "Label.h"
+
+namespace app::ui {
+
+    Label::Label(Vector2 position, const std::string& text, int fontSize, Color color, TextAlignment alignment)
+        : _position(position), _text(text), _fontSize(fontSize), _color(color), _alignment(alignment) {}
+
+    void Label::render(const Font& font) const {
+        if (_text.empty()) {
+            return;
+        }
+
+        Vector2 textSize = MeasureTextEx(font, _text.c_str(), static_cast<float>(_fontSize), 1.0f);
+        Vector2 drawPos = _position;
+
+        drawPos.y -= textSize.y / 2.0f;
+
+        switch (_alignment) {
+            case TextAlignment::LEFT:
+                drawPos.x -= textSize.x;
+                break;
+            case TextAlignment::CENTER:
+                drawPos.x -= textSize.x / 2.0f;
+                break;
+            case TextAlignment::RIGHT:
+                drawPos.x += 0;
+                break;
+        }
+
+        DrawTextEx(font, _text.c_str(), drawPos, static_cast<float>(_fontSize), 1.0f, _color);
+    }
+}
+
+===== src/app/ui/components/Button.h =====
+#ifndef SRC_APP_UI_COMPONENTS_BUTTON_H_
+#define SRC_APP_UI_COMPONENTS_BUTTON_H_
+
+#include <string>
+#include <functional>
+#include "types.h"
+#include "Label.h"
+#include "raylib.h"
+
+namespace app::ui {
+class Button {
+    public:
+        Button(float x, float y, float width, float height, const std::string& text, int fontSize, std::function<void()> onClick = nullptr);
+
+        void update();
+        void render(const Font& font) const;
+
+        // Public Setter Methods
+        void setOnClick(std::function<void()> onClick) { _onClick = onClick; }
+        void setFontSize(int size) { _label.setFontSize(size); }
+        void setTextColor(Color color) { _textColor = color; }
+        void setTextAlignment(TextAlignment alignment);
+        void setLabel(const std::string& newText) {_label.setText(newText);}
+
+        void setCornerRadius(float radius) { _cornerRadius = radius; }
+        void setBackgroundColor(Color color) { _bgColor = color; }
+        void setHoverColor(Color color) { _hoverColor = color; }
+        void setPressedColor(Color color) { _pressedColor = color; }
+
+        // Public Getter Methods
+        Rectangle getRect() const { return _rect; }
+        bool isHovered() const { return _isHovered; }
+    private:
+        Rectangle _rect;
+        std::function<void()> _onClick;
+
+        float _textPadding = 20.0f;
+        float _cornerRadius = 0.6f;
+        
+        Color _bgColor = {255, 255, 255, 33};         // white, semi-transparent
+        Color _hoverColor = {255, 255, 255, 150};      // white, more opaque on hover
+        Color _pressedColor = {200, 200, 200, 180};    // slightly gray, pressed
+        Color _textColor = {255, 255, 255, 255};          // white
+
+        bool _isHovered = false;
+        bool _wasPressed = false;
+
+        Label _label;
+};
+}
+#endif
+
+===== src/app/ui/components/Snow.h =====
+// NEW CODE //
+#ifndef SRC_APP_UI_SNOW_H_
+#define SRC_APP_UI_SNOW_H_
+
+#include "raylib.h"
+#include <vector>
+
+struct SnowFlake { Vector2 p; float v; float r; }; ///
+
+class Snow { ///
+public:
+    void init(int count){ flakes.clear(); flakes.reserve(count);
+        for(int i=0;i<count;++i){ SnowFlake s; s.p={ (float)GetRandomValue(0,GetScreenWidth()), (float)GetRandomValue(-GetScreenHeight(),0)}; s.v=(float)GetRandomValue(20,60); s.r=(float)GetRandomValue(1,3); flakes.push_back(s);} }
+    void update(float dt){ for(auto& f:flakes){ f.p.y += f.v*dt; if(f.p.y>GetScreenHeight()){ f.p.y = -f.r*10; f.p.x = (float)GetRandomValue(0,GetScreenWidth()); } } }
+    void draw() const { for(auto& f:flakes){ DrawCircleV(f.p,(float)f.r,WHITE); } }
+private:
+    std::vector<SnowFlake> flakes; ///
+};
+
+#endif
+
+
+===== src/app/ui/components/Icon.cpp =====
+#include "Icon.h"
+#include <iostream>
+
+namespace app::ui {
+
+Icon::Icon(const std::string& texturePath, float size)
+    : _size(size), _path(texturePath) {
+    load(texturePath);
+}
+
+Icon::Icon() : _size(30.0f) {
+    _texture = {0};
+}
+
+void Icon::load(const std::string& texturePath) {
+    _path = texturePath;
+    _texture = LoadTexture(texturePath.c_str());
+    
+    if (_texture.id == 0) {
+        std::cerr << "Failed to load icon: " << texturePath << std::endl;
+    }
+}
+
+void Icon::render(float x, float y, Color tint) const {
+    if (!isLoaded()) {
+        return;
+    }
+    
+    float scale = _size / _texture.width;
+    
+    Vector2 position = {
+        x - _size / 2.0f,
+        y - _size / 2.0f
+    };
+    
+    DrawTextureEx(_texture, position, 0.0f, scale, tint);
+}
+
+void Icon::unload() {
+    if (isLoaded()) {
+        UnloadTexture(_texture);
+        _texture = {0};
+    }
+}
+
+}
+
+===== src/app/ui/components/Slider.cpp =====
+#include "Slider.h"
+#include <sstream>
+#include <iomanip>
+#include <cmath>
+
+namespace app::ui {
+
+Slider::Slider(float x, float y, float width, float height, 
+               float minValue, float maxValue, float initialValue,
+               std::function<void(float)> onValueChanged)
+    : _trackRect{ x, y + height / 2.0f - 2.0f, width, 4.0f },
+      _handleRadius(height / 2.0f),
+      _minValue(minValue),
+      _maxValue(maxValue),
+      _value(initialValue),
+      _onValueChanged(onValueChanged)
+{
+    _value = fmaxf(_minValue, fminf(_maxValue, initialValue));
+    _isInitialized = true;
+}
+
+void Slider::update() {
+    Vector2 mouse = GetMousePosition();
+    Vector2 handlePos = getHandlePosition();
+    
+    bool isHoveringHandle = CheckCollisionPointCircle(mouse, handlePos, _handleRadius);
+    
+    if (isHoveringHandle && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+        _isDragging = true;
+    }
+    
+    if (IsMouseButtonReleased(MOUSE_LEFT_BUTTON)) {
+        _isDragging = false;
+    }
+    
+    if (_isDragging) {
+        updateHandlePosition(mouse.x);
+    }
+}
+
+void Slider::render() const {
+    DrawRectangleRounded(_trackRect, 1.0f, 20, _trackColor);
+    
+    float fillWidth = _trackRect.width * getPercentage();
+    Rectangle fillRect = { _trackRect.x, _trackRect.y, fillWidth, _trackRect.height };
+    DrawRectangleRounded(fillRect, 1.0f, 20, _fillColor);
+
+    Vector2 handlePos = getHandlePosition();
+    Color handleColor = _isDragging ? _handleHoverColor : _handleColor;
+    DrawCircleV(handlePos, _handleRadius, handleColor);
+}
+
+void Slider::setValue(float value) {
+    _value = fmaxf(_minValue, fminf(_maxValue, value));
+    
+    if (_isInitialized && _onValueChanged) {
+        _onValueChanged(_value);
+    }
+}
+
+std::string Slider::getValueText() const {
+    std::ostringstream oss;
+    oss << std::fixed << std::setprecision(0) << (_value * 100.0f) << "%";
+    return oss.str();
+}
+
+void Slider::setOnValueChanged(std::function<void(float)> callback) {
+    _onValueChanged = callback;
+}
+
+void Slider::updateHandlePosition(float mouseX) {
+    float clampedX = fmaxf(_trackRect.x, fminf(_trackRect.x + _trackRect.width, mouseX));
+    
+    float percentage = (clampedX - _trackRect.x) / _trackRect.width;
+    float newValue = _minValue + percentage * (_maxValue - _minValue);
+    
+    setValue(newValue);
+}
+
+Vector2 Slider::getHandlePosition() const {
+    float handleX = _trackRect.x + _trackRect.width * getPercentage();
+    float handleY = _trackRect.y + _trackRect.height / 2.0f;
+    return { handleX, handleY };
+}
+}
+
+

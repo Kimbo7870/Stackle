@@ -11,6 +11,7 @@
 #include <string>
 #include <nlohmann/json.hpp>
 #include <vector>
+#include <unordered_set>  ///
 
 using json = nlohmann::json;
 
@@ -43,12 +44,21 @@ public:
     bool save() const;
     void load();
 
-
     // points/currency functions
     int getTotalScore() const { return totalScore; }
     bool isLevelCompleted(int levelId) const { return (levelId>=1 && levelId<= (int)levelCompleted.size()) ? levelCompleted[levelId-1] : false; }
     void addScore(int delta) { totalScore += delta; if (totalScore < 0) totalScore = 0; }
     void setLevelCompleted(int levelId, bool v) { if (levelId>=1){ if((int)levelCompleted.size()<DEFAULT_LEVEL_COUNT) levelCompleted.resize(DEFAULT_LEVEL_COUNT,false); if (levelId-1 < (int)levelCompleted.size()) levelCompleted[levelId-1]=v; } }
+
+    // Theme
+    bool canAfford(int cost) const { return totalScore >= cost; } /// 
+    bool spendPoints(int cost) { if (totalScore >= cost){ totalScore -= cost; return true; } return false; } ///
+
+    void addOwnedTheme(const std::string& id) { if (!ownsTheme(id)) ownedThemes.push_back(id); } ///
+    bool ownsTheme(const std::string& id) const { for (auto& s : ownedThemes) if (s == id) return true; return false; } ///
+    void setSelectedTheme(const std::string& id) { selectedTheme = id; } ///
+    const std::string& getSelectedTheme() const { return selectedTheme; } ///
+    const std::vector<std::string>& getOwnedThemes() const { return ownedThemes; } ///
 
 private:
     std::string username;
@@ -58,4 +68,8 @@ private:
     // points/currency functions
     int totalScore = 0;
     std::vector<bool> levelCompleted;
+
+    // Theme
+    std::vector<std::string> ownedThemes; ///  // persisted list
+    std::string selectedTheme = "classic"; ///  // persisted chosen theme
 };

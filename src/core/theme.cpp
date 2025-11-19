@@ -1,0 +1,73 @@
+// NEW CODE //
+#include "core/theme.h"
+#include <stdexcept>
+
+static Color RGBA(unsigned char r, unsigned char g, unsigned char b, unsigned char a=255){ return Color{r,g,b,a}; } ///
+
+static const std::vector<Theme> kThemes = [](){ ///
+    std::vector<Theme> v;
+
+    // Classic (free, default)
+    v.push_back(Theme{
+        "classic","Classic",0,
+        RGBA(170,210,255), RGBA(90,140,220),
+        RGBA(255,255,255),
+        //EEE was: RGBA(50,200,50,200), RGBA(70,220,70,255), RGBA(30,150,30,255)
+        RGBA(255,255,255, 33),  ///  // classic menu & nav: translucent white
+        RGBA(255,255,255,150),  /// 
+        RGBA(200,200,200,180),  /// 
+        { RGBA(255,0,0), RGBA(255,127,0), RGBA(255,255,0), RGBA(0,255,0), RGBA(0,0,255), RGBA(75,0,130), RGBA(148,0,211) },
+        "src/resources/icons/star.fill.png", "", "", ThemeEffect::None
+    });
+
+    // Christmas
+    v.push_back(Theme{
+        "christmas","Christmas",1500,
+        RGBA(24,94,24), RGBA(12,48,12),
+        RGBA(235,255,235),
+        RGBA(0,120,0,220), RGBA(0,160,0,255), RGBA(0,90,0,255),
+        { RGBA(200,0,0), RGBA(0,160,0), RGBA(240,240,240), RGBA(180,40,40), RGBA(10,120,10), RGBA(220,220,220), RGBA(230,0,0) },
+        "src/resources/icons/tree.fill.png", "", "src/resources/music/christmas.ogg", ThemeEffect::Snow
+    });
+
+    // Halloween
+    v.push_back(Theme{
+        "halloween","Halloween",1500,
+        RGBA(40,20,0), RGBA(10,5,0),
+        RGBA(255,210,160),
+        RGBA(180,90,0,220), RGBA(220,120,0,255), RGBA(140,60,0,255),
+        { RGBA(255,140,0), RGBA(180,90,0), RGBA(60,30,0), RGBA(180,60,60), RGBA(40,0,40), RGBA(90,0,90), RGBA(120,60,0) },
+        "src/resources/icons/pumpkin.fill.png", "", "", ThemeEffect::None
+    });
+
+    // Minecrafty (greens/browns)
+    v.push_back(Theme{
+        "minecraft","Minecraft",1500,
+        RGBA(110,170,110), RGBA(60,110,60),
+        RGBA(250,250,250),
+        RGBA(90,140,90,220), RGBA(120,170,120,255), RGBA(70,110,70,255),
+        { RGBA(127,178,56), RGBA(93,124,21), RGBA(0,124,0), RGBA(39,67,28), RGBA(146,108,77), RGBA(65,215,255), RGBA(247,233,163), RGBA(107,107,107), RGBA(99,73,43) },
+        "src/resources/icons/star.fill.png", "", "", ThemeEffect::None
+    });
+
+    // Simple Purple
+    v.push_back(Theme{
+        "purple","Purple",800,
+        RGBA(80,40,120), RGBA(40,20,70),
+        RGBA(245,235,255),
+        RGBA(110,60,170,220), RGBA(140,90,200,255), RGBA(80,40,130,255),
+        { RGBA(210,180,255), RGBA(170,140,220), RGBA(130,100,190), RGBA(90,60,150), RGBA(60,30,120), RGBA(40,20,80), RGBA(240,220,255) },
+        "src/resources/icons/star.fill.png", "", "", ThemeEffect::None
+    });
+
+    return v;
+}();
+
+namespace ThemeRegistry { ///
+    const Theme& get(const std::string& id){
+        for (auto& t : kThemes) if (t.id == id) return t;
+        return kThemes.front();
+    }
+    const Theme& defaultTheme(){ return kThemes.front(); }
+    const std::vector<Theme>& all(){ return kThemes; }
+}

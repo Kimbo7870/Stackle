@@ -10,6 +10,23 @@
 #include "raylib.h"
 #include <string>
 
+// NEW CODE //
+#include "app/ui/components/ThemeManager.h"  ///
+
+// NEW CODE //
+static inline void applyClassicButton(app::ui::Button& b){          ///
+    b.setBackgroundColor({255,255,255, 33});  /// translucent white
+    b.setHoverColor     ({255,255,255,150});  ///
+    b.setPressedColor   ({200,200,200,180});  ///
+}                                                                   ///
+
+// NEW CODE //
+static inline void applyThemeButton(app::ui::Button& b, const Theme& th){ ///
+    b.setBackgroundColor(th.buttonBg);      /// 
+    b.setHoverColor     (th.buttonHover);   ///
+    b.setPressedColor   (th.buttonPressed); ///
+}                                                                      ///
+
 levelSelectorState::levelSelectorState(StateMachine& sm) :
     stateMachine(sm),
     backButton(
@@ -71,16 +88,31 @@ void levelSelectorState::onEnter() {
 
     starIcon.load("src/resources/icons/star.fill.png");
     starIcon.setSize(24.0f);
+
+    // NEW CODE // apply theme AFTER assets are ready
+    {                                                                     ///
+        const Theme& th = ThemeManager::current();                        ///
+        // label color follows theme
+        selectLabel.setColor(th.textPrimary);                             ///
+        // back button styling
+        if (th.id == "classic") applyClassicButton(backButton);           ///
+        else                     applyThemeButton(backButton, th);        ///
+        // default styling for all level buttons (unlocked ones keep this)
+        for (auto& b : levelButtons){                                     ///
+            if (th.id == "classic") applyClassicButton(b);                ///
+            else                     applyThemeButton(b, th);             ///
+        }                                                                 ///
+    }                                                                     ///
 }
 
 void levelSelectorState::setButtonLabel(app::ui::Button& button, const int buttonNumber) {
-	const auto highest = playerData.getHighestLevelUnlocked();
-	if (highest >= buttonNumber) {
-		const auto labelString = "Level " + std::to_string(buttonNumber);
-		button.setLabel(labelString);
-		button.update();
-	} else
-		greyButton(button);
+    const auto highest = playerData.getHighestLevelUnlocked();
+    if (highest >= buttonNumber) {
+        const auto labelString = "Level " + std::to_string(buttonNumber);
+        button.setLabel(labelString);
+        button.update();
+    } else
+        greyButton(button);
 }
 
 void levelSelectorState::handleInput() {
@@ -102,7 +134,9 @@ void levelSelectorState::update(float dt) {
 
 // Renders the background rectangle, label, buttons, and stars [placeholder]
 void levelSelectorState::render() {
-    DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), DARKBLUE, SKYBLUE);
+    // Draw themed background first
+    const Theme& th = ThemeManager::current();                                        /// 
+    DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), th.bgTop, th.bgBottom); //EEE
 
     selectLabel.render(titleFont);
 

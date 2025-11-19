@@ -13,6 +13,12 @@
 #include "app/ui/components/Button.h"
 #include "app/ui/components/Label.h"
 
+#include "app/ui/components/Snow.h"
+#include "app/ui/components/ThemeManager.h"            ///  // moved to non-components path
+#include <string>                           ///
+
+struct Theme;                               ///  // fwd-declare to use in method signature
+
 class mainMenuState : public IState {
 public:
     mainMenuState(StateMachine& sm);
@@ -32,8 +38,10 @@ private:
 
     app::ui::Label titleLabel;
     app::ui::Label subtitleLabel;
-    
+
     app::ui::Label scoreLabel;
+
+    app::ui::Button themesButton; 
 
     app::ui::Button playButton;
     app::ui::Button scoreboardButton;
@@ -42,4 +50,12 @@ private:
     app::ui::Button optionsButton;
 
     Font titleFont;
+
+    Snow _snow;
+    bool _snowInit = false;
+
+    // NEW CODE //
+    std::string _themeIdCache;              ///  // track current theme id
+    int _pointsCache = -1;                  ///  // track current points for label refresh
+    void applyThemePalette(const Theme& th);///  // centralize button/label styling
 };

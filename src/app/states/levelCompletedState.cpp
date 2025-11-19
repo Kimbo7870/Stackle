@@ -6,6 +6,13 @@
 #include <algorithm>
 #include <cmath>           // std::round
 #include "app/audio/Sound.h"
+#include "app/ui/components/ThemeManager.h"
+#include "app/ui/components/ThemeStyles.h"
+
+
+static inline void applyButtonTheme(app::ui::Button& b, const Theme& th){
+    b.setBackgroundColor(th.buttonBg); b.setHoverColor(th.buttonHover); b.setPressedColor(th.buttonPressed); ///
+}
 
 levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int levelPiecesCount, int movesMade) :
 	stateMachine(sm),
@@ -102,6 +109,32 @@ void levelCompletedState::onEnter() {
     movesFontScale = 1.0f;
 
     starIcon.load("src/resources/icons/star.fill.png");
+
+    // const Theme& th = ThemeManager::current(); ///
+    // if (!th.primaryIconPath.empty()) { starIcon.unload(); starIcon.load(th.primaryIconPath.c_str()); } ///
+
+    // applyButtonTheme(nextLevelButton, th); /// 
+    // applyButtonTheme(replayButton, th); ///
+    // applyButtonTheme(homeButton, th); ///
+
+    const Theme& th = ThemeManager::current();         /// 
+    if (th.id == "classic") {                          ///  // original green action for NEXT LEVEL only
+        nextLevelButton.setBackgroundColor({50,200,50,200});  /// 
+        nextLevelButton.setHoverColor     ({70,220,70,255});  /// 
+        nextLevelButton.setPressedColor   ({30,150,30,255});  /// 
+        // Replay/Home keep Classic’s white buttons from theme.cpp
+    } else {
+        // Non-classic themes: use their palette for all buttons (if desired)
+        nextLevelButton.setBackgroundColor(th.buttonBg);      /// 
+        nextLevelButton.setHoverColor     (th.buttonHover);   /// 
+        nextLevelButton.setPressedColor   (th.buttonPressed); /// 
+        replayButton.setBackgroundColor   (th.buttonBg);      /// 
+        replayButton.setHoverColor        (th.buttonHover);   /// 
+        replayButton.setPressedColor      (th.buttonPressed); /// 
+        homeButton.setBackgroundColor     (th.buttonBg);      /// 
+        homeButton.setHoverColor          (th.buttonHover);   /// 
+        homeButton.setPressedColor        (th.buttonPressed); /// 
+    }
 	
 	PlayerData playerData;
 	playerData.load();
@@ -258,7 +291,9 @@ static void drawStarWithShadow(app::ui::Icon& icon, float cx, float cy, float si
 }
 
 void levelCompletedState::render() {
-    DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), DARKBLUE, SKYBLUE);
+    const Theme& th = ThemeManager::current(); ///
+    DrawRectangleGradientV(0,0,GetScreenWidth(),GetScreenHeight(), th.bgTop, th.bgBottom); /// //EEE
+    // DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), DARKBLUE, SKYBLUE);
 
     const float centerX = GetScreenWidth() / 2.0f;
     const float starY = GetScreenHeight() / 2.0f - 230.0f;

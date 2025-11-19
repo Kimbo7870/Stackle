@@ -11,6 +11,7 @@
 #include "app/states/optionsState.h"
 #include "app/audio/Sound.h"
 #include "core/playerData.h"
+#include "app/ui/components/ThemeManager.h" //
 
 //TODO: change pickup/place sounds from hitmarker
 
@@ -44,6 +45,16 @@ static Color colorForTileId(int id) {
     return palette[idx];
 }
 
+static Color themedColorForTileId(int id){ const auto& th = ThemeManager::current(); /// 
+    if (!th.tilePalette.empty()){                                                   /// 
+        int sz = (int)th.tilePalette.size();                                        /// 
+        int idx = id % sz; if (idx < 0) idx += sz;                                  /// 
+        Color c = th.tilePalette[idx];                                              /// 
+        c.a = 255;                                                                  /// // force opaque
+        return c;                                                                   /// 
+    }                                                                               /// 
+    return colorForTileId(id);                                                      /// // fallback to rainbow if no theme palette
+}     
 // Compute the bounding box (min/max dr/dc) of a tile after rotation.
 static void computeTileBounds(const Tile& tile, int rotation,
     int& minR, int& maxR,
@@ -363,10 +374,13 @@ void GameState::render() {
     Color topAlt     = { 210, 240, 255, 255 }; // lighter and brighter
     Color bottomAlt  = {  60,  100, 200, 255 }; // darker and more saturated
 
-    Color topBg    = ColorLerp(topBase,    topAlt,    phase);
-    Color bottomBg = ColorLerp(bottomBase, bottomAlt, phase);
+    // Color topBg    = ColorLerp(topBase,    topAlt,    phase);
+    // Color bottomBg = ColorLerp(bottomBase, bottomAlt, phase);
 
-    DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), topBg, bottomBg);
+    // DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), topBg, bottomBg);
+
+    const Theme& th = ThemeManager::current();
+    DrawRectangleGradientV(0,0,GetScreenWidth(),GetScreenHeight(), th.bgTop, th.bgBottom);
 
 
     // P2: Get board dimensions (info set in the level data JSON files)
@@ -443,8 +457,8 @@ void GameState::render() {
 			} else {
 				Color cellColor = playableCellColor;
 				const int cellValue = gameBoard.getValue(p); // 0 empty, -1 wall, >=0 = piece id
-				if (cellValue > 0)
-					cellColor = colorForTileId(cellValue);
+				// if (cellValue > 0) cellColor = colorForTileId(cellValue);
+                if (cellValue > 0) cellColor = themedColorForTileId(cellValue);
 				DrawRectangleRec(cellRect, cellColor);
 			}
 
@@ -463,7 +477,8 @@ void GameState::render() {
 
 		int minR, maxR, minC, maxC;
 		computeTileBounds(piece.tile, piece.rotation, minR, maxR, minC, maxC);
-		Color pieceColor = colorForTileId(piece.tile.getId());
+		// Color pieceColor = colorForTileId(piece.tile.getId());
+        Color pieceColor = themedColorForTileId(piece.tile.getId());
 
 		for (auto off : piece.tile.getCells()) {
 			auto roff = rotateOffset(off, piece.rotation);
