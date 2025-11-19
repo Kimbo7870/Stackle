@@ -1,4 +1,5 @@
 #include "Button.h"
+#include "app/audio/Sound.h"
 
 namespace app::ui {
     Button::Button(float x, float y, float width, float height, const std::string& text, int fontSize, std::function<void()> onClick)
@@ -19,6 +20,7 @@ namespace app::ui {
 
         if (_wasPressed && IsMouseButtonReleased(MOUSE_LEFT_BUTTON)) {
             if (_isHovered && _onClick) {
+                playSound("src/resources/music/ui-pop-sound-316482.mp3");
                 _onClick();
             }
             _wasPressed = false;

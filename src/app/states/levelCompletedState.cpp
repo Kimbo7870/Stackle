@@ -4,6 +4,7 @@
 #include "app/states/mainMenuState.h"
 #include "core/playerData.h"
 #include <algorithm>
+#include "app/audio/Sound.h"
 
 levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int levelPiecesCount, int movesMade) :
 	stateMachine(sm),
@@ -57,7 +58,7 @@ levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int leve
 
 void levelCompletedState::onEnter() {
     font = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 160, 0, 250);
-
+    playSound("src/resources/music/happy-message-ping-351298.mp3");
     displayedMoves = 0.0f;
     movesAnimTime = 0.0f;
     movesAnimDone = false;
