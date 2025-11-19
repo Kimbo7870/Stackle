@@ -1,3 +1,14 @@
+/*
+ * levelSelectorState.cpp
+ *
+ *  Author:
+ *
+ *      Implementation of the level selection state. 
+ *          - manages level grid rendering button interactions, and transitions to gameplay or back to main menu.
+ */
+
+
+
 // src/app/states/levelSelectorState.cpp
 #include "app/states/levelSelectorState.h"
 #include "mainMenuState.h"

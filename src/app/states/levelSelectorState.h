@@ -1,3 +1,15 @@
+/*
+ * levelSelectorState.h
+ *
+ *  Author:
+ *
+ *      State for selecting which level to play. 
+ *      Displays a grid of level buttons with unlock status, star ratings, and theme icons. 
+ *      Allows navigation to selected levels or back to the main menu.
+ */
+
+
+
 // src/app/states/levelSelectorState.h
 #pragma once
 #include "app/stateMachine.h"
