@@ -9,36 +9,27 @@
 
 #include "statsState.h"
 #include "mainMenuState.h"
-#include <iostream>
 #include <string>
 
 using app::ui::Label;
 using app::ui::TextAlignment;
 
-statsState::statsState(StateMachine& sm)
-    : stateMachine(sm),
-      titleLabel(
-          { GetScreenWidth() / 2.0f, 60.0f },
-          "STATISTICS",
-          80,
-          WHITE,
-          TextAlignment::CENTER
-      ),
-      backButton(
-          (GetScreenWidth() - 400) / 2.0f,
-          GetScreenHeight() - 120,
-          400, 80, "BACK", 40, [this]() {
-              stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
-          }
-      )
-{
-    // Initialize default player stats (would ideally load from disk)
-    playerStats.playerName = "Player";
-    playerStats.highestLevelUnlocked = 1;
-    playerStats.softCurrency = 0;
-    playerStats.bestScore = 0;
-    playerStats.levelStars = { 0, 0, 0, 0 }; // 4 levels for now
-}
+statsState::statsState(StateMachine& sm) :
+	stateMachine(sm),
+    titleLabel(
+        { GetScreenWidth() / 2.0f, 60.0f },
+        "STATISTICS",
+        80,
+        WHITE,
+        TextAlignment::CENTER
+    ),
+    backButton(
+        (GetScreenWidth() - 400) / 2.0f,
+        GetScreenHeight() - 120,
+        400, 80, "BACK", 40, [this]() {
+            stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
+        }
+    ) {}
 
 void statsState::onEnter()
 {
@@ -46,8 +37,7 @@ void statsState::onEnter()
     titleFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 80, nullptr, 250);
     statsFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 40, nullptr, 250);
     
-    // TODO: Load actual player stats from save file
-    // playerStats = SaveDataManager::load();
+	playerStats.load();
 }
 
 void statsState::handleInput()
@@ -90,19 +80,15 @@ void statsState::render()
     float currentY = startY;
 
     // Player name
-    drawStatLine(currentY, "Player Name:", playerStats.playerName);
-    currentY += lineHeight;
-
-    // Best score
-    drawStatLine(currentY, "Best Score:", std::to_string(playerStats.bestScore));
+    drawStatLine(currentY, "Player Name:", playerStats.getUsername());
     currentY += lineHeight;
 
     // Soft currency
-    drawStatLine(currentY, "Currency:", std::to_string(playerStats.softCurrency));
+    drawStatLine(currentY, "Total Stars:", std::to_string(playerStats.getTotalStars()));
     currentY += lineHeight;
 
     // Highest level unlocked
-    drawStatLine(currentY, "Highest Level:", std::to_string(playerStats.highestLevelUnlocked));
+    drawStatLine(currentY, "Highest Level:", std::to_string(playerStats.getHighestLevelUnlocked()));
     currentY += lineHeight + 20.0f; // Extra space before level stars
 
     // Draw level stars section header
@@ -112,9 +98,9 @@ void statsState::render()
     currentY += lineHeight;
 
     // Draw stars for each level
-    for (size_t i = 0; i < playerStats.levelStars.size(); ++i) {
-        int stars = playerStats.levelStars[i];
-        std::string levelText = "Level " + std::to_string(i + 1) + ": " + std::to_string(stars) + "/3 ⭐";
+    for (size_t i = 0; i < 10; ++i) {
+        int stars = playerStats.getStars(i + 1);
+        std::string levelText = "Level " + std::to_string(i + 1) + ": " + std::to_string(stars) + "/3";
         
         // Draw level number and stars (centered)
         Vector2 levelPos{ screenW * 0.5f, currentY };

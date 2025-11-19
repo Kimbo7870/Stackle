@@ -13,13 +13,20 @@
 
  // constructors
 PlayerData::PlayerData()
-    : username("Player1"), highestLevelUnlocked(1), currency(0), stars(10, 0) {}
+    : username("Player1"), highestLevelUnlocked(1), stars(10, 0) {}
 
 PlayerData::PlayerData(std::string username)
-    : username(username), highestLevelUnlocked(1), currency(0), stars(10, 0) {}
+    : username(username), highestLevelUnlocked(1), stars(10, 0) {}
 
 PlayerData::PlayerData(std::string username, int highestLevelUnlocked, int currency)
-    : username(username), highestLevelUnlocked(highestLevelUnlocked), currency(currency), stars(10, 0) {}
+    : username(username), highestLevelUnlocked(highestLevelUnlocked), stars(10, 0) {}
+
+int PlayerData::getTotalStars() const {
+	int sum = 0;
+	for (const auto& star : stars)
+		sum += star;
+	return sum;
+}
 
 // setters
 void PlayerData::setUsername(std::string text) {
@@ -28,18 +35,6 @@ void PlayerData::setUsername(std::string text) {
 
 void PlayerData::setHighestLevelUnlocked(int value) {
     highestLevelUnlocked = value;
-}
-
-void PlayerData::setCurrency(int value) {
-    currency = value;
-}
-
-void PlayerData::addCurrency(int value) {
-    currency += value;
-}
-
-void PlayerData::subCurrency(int value) {
-    currency -= value;
 }
 
 void PlayerData::setStars(const int levelId, const int stars) {
@@ -51,7 +46,6 @@ json PlayerData::toJson() const {
     json j;
     j["username"] = username;
     j["highestLevelUnlocked"] = highestLevelUnlocked;
-    j["currency"] = currency;
 
     json starsJson = json::array();
     for (int i = 0; i < 10; ++i)
@@ -65,7 +59,6 @@ PlayerData PlayerData::fromJson(const json& j) {
 
 	data.username = j.at("username").get<std::string>();
     data.highestLevelUnlocked = j.at("highestLevelUnlocked").get<int>();
-    data.currency = j.at("currency").get<int>();
     const auto& stars = j.at("stars");
     for (int i = 0; i < 10; ++i)
 		data.stars[i] = stars[i].get<int>();
@@ -102,7 +95,6 @@ void PlayerData::load() {
     file >> j;
     const auto temp = PlayerData::fromJson(j);
 	username = temp.username;
-	currency = temp.currency;
 	highestLevelUnlocked = temp.highestLevelUnlocked;
 	stars = temp.stars;
 }

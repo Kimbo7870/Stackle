@@ -27,15 +27,12 @@ public:
     // getters
     std::string getUsername() const { return username; };
     int getHighestLevelUnlocked() const { return highestLevelUnlocked; };
-    int getCurrency() const { return currency; };
+    int getTotalStars() const; // currency = sum of stars earned
 	int getStars(const int levelId) const { return stars[levelId - 1]; };
 
     // setters
     void setUsername(std::string text);
     void setHighestLevelUnlocked(int value);
-    void setCurrency(int value);
-    void addCurrency(int value);
-    void subCurrency(int value);
 	void setStars(const int levelId, const int stars);
 
     // save
@@ -47,6 +44,5 @@ public:
 private:
     std::string username;
     int highestLevelUnlocked;
-    int currency;
 	std::vector<int> stars;
 };

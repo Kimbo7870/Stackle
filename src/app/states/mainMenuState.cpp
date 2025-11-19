@@ -1,8 +1,6 @@
 #include "mainMenuState.h"
-#include "../stateMachine.h"
-#include "../ui/components/Button.h"
-#include "../audio/Sound.h"
-
+#include "app/stateMachine.h"
+#include "app/ui/components/Button.h"
 #include "core/level.h" 
 #include "levelSelectorState.h"
 #include "statsState.h"

@@ -7,14 +7,12 @@
  *      Displays player statistics: name, best score, level progress, currency, and level stars
  */
 
-#ifndef SRC_APP_STATES_STATSSTATE_H_
-#define SRC_APP_STATES_STATSSTATE_H_
-
-#include "../stateMachine.h"
-#include "../ui/components/Label.h"
-#include "../ui/components/Button.h"
+#pragma once
+#include "app/stateMachine.h"
+#include "app/ui/components/Label.h"
+#include "app/ui/components/Button.h"
 #include "raylib.h"
-#include "core/saveData.h"
+#include "core/playerData.h"
 
 class statsState : public IState {
 public:
@@ -40,9 +38,5 @@ private:
     app::ui::Button backButton;
     
     // Player data (would ideally be passed from global game state)
-    SaveData playerStats;
+    PlayerData playerStats;
 };
-
-
-
-#endif /* SRC_APP_STATES_STATSSTATE_H_ */

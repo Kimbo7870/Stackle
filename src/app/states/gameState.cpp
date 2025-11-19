@@ -9,7 +9,6 @@
 #include "app/audio/Sound.h"
 
 //TODO: change pickup/place sounds from hitmarker
-//TODO: arrange pieces in a better way, so they all fit on screen
 
 using app::ui::Label; 
 using app::ui::TextAlignment;   

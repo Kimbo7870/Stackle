@@ -15,7 +15,7 @@ optionsState::optionsState(StateMachine& sm) :
         app::ui::TextAlignment::CENTER
     ),
     volumeValueLabel(
-        { GetScreenWidth() / 2.0f + 270.0f, GetScreenHeight() - 420.0f },  // Same Y as slider center
+        { GetScreenWidth() / 2.0f + 270.0f, GetScreenHeight() / 2.0f + 50.0f },  // Same Y as slider center
         "",
         20,
         WHITE,
@@ -23,7 +23,7 @@ optionsState::optionsState(StateMachine& sm) :
     ),
     volumeSlider(
         (GetScreenWidth() - 420) / 2.0f,
-        GetScreenHeight() - 440.0f,
+        GetScreenHeight() / 2.0f + 30.0f,
         420.0f, 40.0f,
         0.0f, 1.0f, musicVolume,
         [this](float value) {
@@ -84,7 +84,7 @@ optionsState::optionsState(StateMachine& sm) :
     volumeValueLabel.setText(volumeSlider.getValueText());
     sfxValueLabel.setText(sfxSlider.getValueText());
     _musicIconX = (GetScreenWidth() - 420) / 2.0f - 40.0f;
-    _musicIconY = GetScreenHeight() - 420.0f;
+    _musicIconY = GetScreenHeight() / 2.0f + 50.0f;
 
     _sfxIconX = (GetScreenWidth() - 420) / 2.0f - 40.0f;
     _sfxIconY = GetScreenHeight() / 2.0f - 10.0f;
