@@ -1,3 +1,11 @@
+/*
+ * Slider.cpp
+ *
+ *  Author:
+ *
+ *      Implementation of slider UI component.
+ */
+
 #include "Slider.h"
 #include <sstream>
 #include <iomanip>

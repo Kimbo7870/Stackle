@@ -1,3 +1,11 @@
+/*
+ * Slider.h
+ *
+ *  Author:
+ *
+ *      Interactive slider UI component for numeric value selection within a range.
+ */
+
 #ifndef SRC_APP_UI_COMPONENTS_SLIDER_H_
 #define SRC_APP_UI_COMPONENTS_SLIDER_H_
 
@@ -6,42 +14,45 @@
 #include "Label.h"
 #include "raylib.h"
 
-namespace app::ui {
-class Slider {
-public:
-    Slider(float x, float y, float width, float height, float minValue, float maxValue, float initialValue,
-    std::function<void(float)> onValueChanged = nullptr);
-    
-    void update();
-    void render() const;
+namespace app::ui
+{
+    class Slider
+    {
+    public:
+        Slider(float x, float y, float width, float height, float minValue, float maxValue, float initialValue,
+               std::function<void(float)> onValueChanged = nullptr);
 
-    void setValue(float value);
-    void setOnValueChanged(std::function<void(float)> callback);
+        void update();
+        void render() const;
 
-    float getValue() const { return _value; }
-    float getPercentage() const { return (_value - _minValue) / (_maxValue - _minValue); }
-    std::string getValueText() const;
-private:
-    Rectangle _trackRect;
-    float _handleRadius;
+        void setValue(float value);
+        void setOnValueChanged(std::function<void(float)> callback);
 
-    float _minValue;
-    float _maxValue;
-    float _value;
+        float getValue() const { return _value; }
+        float getPercentage() const { return (_value - _minValue) / (_maxValue - _minValue); }
+        std::string getValueText() const;
 
-    std::function<void(float)> _onValueChanged;
+    private:
+        Rectangle _trackRect;
+        float _handleRadius;
 
-    bool _isDragging = false;
-    bool _isInitialized = false;
+        float _minValue;
+        float _maxValue;
+        float _value;
 
-    Color _trackColor = {255, 255, 255, 33};
-    Color _fillColor = {255, 255, 255, 150};
-    Color _handleColor = {255, 255, 255, 255};
-    Color _handleHoverColor = {200, 200, 200, 255};
-    
-    void updateHandlePosition(float mouseX);
-    Vector2 getHandlePosition() const;
-};
+        std::function<void(float)> _onValueChanged;
+
+        bool _isDragging = false;
+        bool _isInitialized = false;
+
+        Color _trackColor = {255, 255, 255, 33};
+        Color _fillColor = {255, 255, 255, 150};
+        Color _handleColor = {255, 255, 255, 255};
+        Color _handleHoverColor = {200, 200, 200, 255};
+
+        void updateHandlePosition(float mouseX);
+        Vector2 getHandlePosition() const;
+    };
 }
 
 #endif
