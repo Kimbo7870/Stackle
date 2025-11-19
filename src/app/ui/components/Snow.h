@@ -1,3 +1,12 @@
+/*
+ * Snow.h
+ *
+ *  Author:
+ *
+ *      Particle system for rendering falling snow effect.
+ *      - manages snow flake positions, velocities, and rendering
+ */
+
 // NEW CODE //
 #ifndef SRC_APP_UI_SNOW_H_
 #define SRC_APP_UI_SNOW_H_
