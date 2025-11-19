@@ -12,6 +12,13 @@ static inline void applyThemeButton(app::ui::Button& b, const Theme& th){
     b.setHoverColor     (th.buttonHover);
     b.setPressedColor   (th.buttonPressed);
 }
+// disabled look
+static inline void applyDisabledButton(app::ui::Button& b){
+    b.setBackgroundColor({100,100,100,140});
+    b.setHoverColor     ({100,100,100,140});
+    b.setPressedColor   ({90,90,90,140});
+    b.setTextColor      ({200,200,200,220});
+}
 
 // Owned/Buy/Selected labels
 static inline void refreshItemLabels(std::vector<themeStoreState::Item>& items, const PlayerData& pd) {
@@ -58,6 +65,8 @@ void themeStoreState::onEnter() {
                         cur.setSelectedTheme(id);
                         ThemeManager::setSelected(id);
                         cur.save();
+                    } else {
+                        return; // cannot afford
                     }
                 } else {
                     cur.setSelectedTheme(id);
@@ -67,6 +76,25 @@ void themeStoreState::onEnter() {
                 pd.load();
                 points.setText("Money: " + std::to_string(pd.getTotalScore()));
                 refreshItemLabels(items, pd);
+                // re-style after purchase/selection
+                const Theme& thNow = ThemeManager::current();
+                for (auto& it : items) {
+                    const bool isActive = (it.id == pd.getSelectedTheme());
+                    const bool owned = pd.ownsTheme(it.id);
+                    const bool afford = pd.canAfford(it.cost);
+                    if (isActive) {
+                        it.button.setBackgroundColor(thNow.buttonPressed);
+                        it.button.setHoverColor(thNow.buttonPressed);
+                        it.button.setPressedColor(thNow.buttonPressed);
+                        it.button.setTextColor(thNow.menuButtonText);
+                    } else if (!owned && !afford) {
+                        applyDisabledButton(it.button);
+                    } else {
+                        if (thNow.id == "classic") applyClassicMenuButton(it.button);
+                        else applyThemeButton(it.button, thNow);
+                        it.button.setTextColor(thNow.menuButtonText);
+                    }
+                }
             }
         });
         applyClassicMenuButton(btn);
@@ -102,7 +130,24 @@ void themeStoreState::onEnter() {
         _themeIdCache = th.id;
     }
 
+    // first pass: labels + disabled styling based on funds/owned/active
     refreshItemLabels(items, pd);
+    {
+        const Theme& th = ThemeManager::current();
+        for (auto& it : items) {
+            const bool isActive = (it.id == pd.getSelectedTheme());
+            const bool owned = pd.ownsTheme(it.id);
+            const bool afford = pd.canAfford(it.cost);
+            if (isActive) {
+                it.button.setBackgroundColor(th.buttonPressed);
+                it.button.setHoverColor(th.buttonPressed);
+                it.button.setPressedColor(th.buttonPressed);
+                it.button.setTextColor(th.menuButtonText);
+            } else if (!owned && !afford) {
+                applyDisabledButton(it.button);
+            }
+        }
+    }
 }
 
 void themeStoreState::handleInput() {
@@ -110,12 +155,17 @@ void themeStoreState::handleInput() {
     const std::string active = ThemeManager::current().id;
     for (auto& it : items) {
         if (it.id == active) continue; // active theme unclickable
+        const bool owned = pd.ownsTheme(it.id);
+        const bool afford = pd.canAfford(it.cost);
+        if (!owned && !afford) continue; // disabled: no hover/click
         it.button.update();
     }
 }
 
 void themeStoreState::update(float){
     const Theme& th = ThemeManager::current();
+
+    // live theme swap: reskin
     if (th.id != _themeIdCache) {
         title.setColor(th.textPrimary);
         points.setColor(th.textPrimary);
@@ -132,6 +182,31 @@ void themeStoreState::update(float){
         }
         _themeIdCache = th.id;
         refreshItemLabels(items, pd);
+    }
+
+    // live funds change: reload and restyle
+    PlayerData cur; cur.load();
+    if (cur.getTotalScore() != pd.getTotalScore()) {
+        pd = cur;
+        points.setText("Money: " + std::to_string(pd.getTotalScore()));
+        refreshItemLabels(items, pd);
+        for (auto& it : items) {
+            const bool isActive = (it.id == pd.getSelectedTheme());
+            const bool owned = pd.ownsTheme(it.id);
+            const bool afford = pd.canAfford(it.cost);
+            if (isActive) {
+                it.button.setBackgroundColor(th.buttonPressed);
+                it.button.setHoverColor(th.buttonPressed);
+                it.button.setPressedColor(th.buttonPressed);
+                it.button.setTextColor(th.menuButtonText);
+            } else if (!owned && !afford) {
+                applyDisabledButton(it.button);
+            } else {
+                if (th.id == "classic") applyClassicMenuButton(it.button);
+                else applyThemeButton(it.button, th);
+                it.button.setTextColor(th.menuButtonText);
+            }
+        }
     }
 }
 
