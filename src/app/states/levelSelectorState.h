@@ -4,11 +4,11 @@ from the saved date files
 */
 
 #pragma once
-
 #include "app/stateMachine.h"
 #include "app/ui/components/Label.h"
 #include "app/ui/components/Button.h"
 #include "core/playerData.h"
+#include "app/ui/components/Icon.h"
 
 class levelSelectorState : public IState {
 public:

@@ -1,9 +1,10 @@
 #include "mainMenuState.h"
+#include "optionsState.h"
+#include "levelSelectorState.h"
+#include "statsState.h"
 #include "app/stateMachine.h"
 #include "app/ui/components/Button.h"
 #include "core/level.h" 
-#include "levelSelectorState.h"
-#include "statsState.h"
 
 mainMenuState::mainMenuState(StateMachine& sm) : 
     stateMachine(sm),

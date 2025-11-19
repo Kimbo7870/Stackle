@@ -9,10 +9,8 @@
  */
 
 #pragma once
-#include "stateMachine.h"
-#include "states/mainMenuState.h"
-#include "states/optionsState.h"
 #include <chrono>
+#include "stateMachine.h"
 
 class App {
 public:

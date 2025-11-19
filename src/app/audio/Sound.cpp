@@ -1,6 +1,6 @@
 #include "Sound.h"
-#include "app/states/optionsState.h"
 #include "raylib.h"
+#include "app/states/optionsState.h"
 
 void playSound(const char* soundFile) {
 	const Sound sound = LoadSound(soundFile);

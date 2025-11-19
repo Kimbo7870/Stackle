@@ -1,5 +1,7 @@
 #include "app.h"
 #include "raylib.h"
+#include "app/states/optionsState.h"
+#include "app/states/mainMenuState.h"
 
 static const int currentMonitor = GetCurrentMonitor();
 static const int screenWidth = GetMonitorWidth(currentMonitor);

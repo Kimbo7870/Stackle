@@ -1,13 +1,10 @@
-
-#ifndef SRC_APP_STATES_OPTIONSSTATE_H_
-#define SRC_APP_STATES_OPTIONSSTATE_H_
-
-#include "../stateMachine.h"
-#include "../ui/components/Label.h"
-#include "../ui/components/Button.h"
-#include "../ui/components/Slider.h"
-#include "../ui/components/Icon.h"
+#pragma once
 #include "raylib.h"
+#include "app/stateMachine.h"
+#include "app/ui/components/Label.h"
+#include "app/ui/components/Button.h"
+#include "app/ui/components/Slider.h"
+#include "app/ui/components/Icon.h"
 
 class optionsState : public IState {
 public:
@@ -47,4 +44,3 @@ private:
     int letterCount;
     static constexpr int MAX_NAME_LENGTH = 20;
 };
-#endif

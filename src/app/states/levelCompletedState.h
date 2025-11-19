@@ -1,7 +1,7 @@
 #pragma once
-#include "../stateMachine.h"
-#include "../ui/components/Label.h"
-#include "../ui/components/Button.h"
+#include "app/stateMachine.h"
+#include "app/ui/components/Label.h"
+#include "app/ui/components/Button.h"
 
 class levelCompletedState : public IState {
 public:

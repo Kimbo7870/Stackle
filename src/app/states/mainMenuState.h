@@ -9,11 +9,9 @@
 
 #pragma once
 #include "raylib.h"
-#include "../stateMachine.h"
-#include "../ui/components/Button.h"
-#include "../ui/components/Label.h"
-#include "levelCompletedState.h"
-#include "optionsState.h"
+#include "app/stateMachine.h"
+#include "app/ui/components/Button.h"
+#include "app/ui/components/Label.h"
 
 class mainMenuState : public IState {
 public:
