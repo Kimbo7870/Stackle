@@ -12,8 +12,7 @@ class levelCompletedState : public IState {
 public:
     levelCompletedState(StateMachine& sm, int levelId, int levelPiecesCount, int movesMade);
     // overload with precomputed scoring data
-    levelCompletedState(StateMachine& sm, int levelId, int levelPiecesCount, int movesMade,
-                        int movesScore, int timeScore, int firstTimeBonus, int totalScore, bool isFirstTime);
+    levelCompletedState(StateMachine& sm, int levelId, int levelPiecesCount, int movesMade, int movesScore, int timeScore, int firstTimeBonus, int totalScore, bool isFirstTime);
 
     void onEnter() override;
     void handleInput() override;
@@ -34,6 +33,7 @@ private:
     app::ui::Button nextLevelButton;
     app::ui::Button replayButton;
     app::ui::Button homeButton;
+    
 
     // stars
     app::ui::Icon starIcon;
@@ -56,13 +56,13 @@ private:
     int  _finalTotal = 0;
     bool _isFirstTime = false;
 
-    int   _displayedScore = 0; // what we draw in "Score: N"
-    int   _scorePhase = 0;// 0: ->moves, 1: pause, 2: ->moves+time, 3: pause, 4: ->final, 5: done
+    int   _displayedScore = 0;
+    int   _scorePhase = 0;
     float _scorePhaseTime = 0;
 
-    // animated overlay for scoring feedback
-    std::string _overlayText;   // "+5 (move bonus - first time)"
-    float       _overlayAlpha = 0.0f; // 1 -> 0 during the 1s count
+    // incrementing overlay
+    std::string _overlayText;
+    float       _overlayAlpha = 0.0f;
     bool        _overlayVisible = false;
     bool        _phaseJustStarted = true;
 };

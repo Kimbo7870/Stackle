@@ -5,7 +5,7 @@ namespace app::ui {
     Button::Button(float x, float y, float width, float height, const std::string& text, int fontSize, std::function<void()> onClick)
         : _rect{ x, y, width, height }, 
           _onClick(onClick),
-          _label({ x + width / 2.0f, y + height / 2.0f }, text, fontSize, WHITE, TextAlignment::CENTER)
+          _label({ x + width / 2.0f, y + height / 2.0f }, text, fontSize, _textColor, TextAlignment::CENTER)
     { }
 
 

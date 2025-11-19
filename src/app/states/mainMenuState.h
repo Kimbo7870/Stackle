@@ -14,10 +14,11 @@
 #include "app/ui/components/Label.h"
 
 #include "app/ui/components/Snow.h"
-#include "app/ui/components/ThemeManager.h"            ///  // moved to non-components path
-#include <string>                           ///
+#include "app/ui/components/ThemeManager.h"
+#include <string>
+#include "core/theme.h" 
 
-struct Theme;                               ///  // fwd-declare to use in method signature
+struct Theme;
 
 class mainMenuState : public IState {
 public:
@@ -54,8 +55,18 @@ private:
     Snow _snow;
     bool _snowInit = false;
 
-    // NEW CODE //
-    std::string _themeIdCache;              ///  // track current theme id
-    int _pointsCache = -1;                  ///  // track current points for label refresh
-    void applyThemePalette(const Theme& th);///  // centralize button/label styling
+    void applyThemePalette(const Theme& th);
+    std::string _themeIdCache;
+    int _pointsCache = -1;
+
+
+    // mist
+    Shader _mistShader{};   
+    bool   _mistOn = false; 
+    int    _mist_uTime = -1;
+    int    _mist_uRes  = -1;
+    int    _mist_uAlpha= -1;
+    int    _mist_uTint = -1;
+    float  _mistTime = 0.0f;
+    float  _mistAlpha = 0.35f;
 };

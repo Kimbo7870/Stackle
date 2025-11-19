@@ -18,7 +18,8 @@ class Button {
         // Public Setter Methods
         void setOnClick(std::function<void()> onClick) { _onClick = onClick; }
         void setFontSize(int size) { _label.setFontSize(size); }
-        void setTextColor(Color color) { _textColor = color; }
+        // void setTextColor(Color color) { _textColor = color; }
+        void setTextColor(Color c) { _textColor = c; _label.setColor(c); } 
         void setTextAlignment(TextAlignment alignment);
         void setLabel(const std::string& newText) {_label.setText(newText);}
 
@@ -30,6 +31,7 @@ class Button {
         // Public Getter Methods
         Rectangle getRect() const { return _rect; }
         bool isHovered() const { return _isHovered; }
+        Color getTextColor() const { return _textColor; } 
     private:
         Rectangle _rect;
         std::function<void()> _onClick;
@@ -46,6 +48,6 @@ class Button {
         bool _wasPressed = false;
 
         Label _label;
-};
+    };
 }
 #endif

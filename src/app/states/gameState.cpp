@@ -12,6 +12,7 @@
 #include "app/audio/Sound.h"
 #include "core/playerData.h"
 #include "app/ui/components/ThemeManager.h" //
+#include "core/theme.h"                     // theme definitions
 
 //TODO: change pickup/place sounds from hitmarker
 
@@ -39,22 +40,36 @@ static Color colorForTileId(int id) {
         {  75,   0, 130, 255 }, // Indigo
         { 148,   0, 211, 255 }  // Violet
     };
-    int idx = id % 7;
+    int idx = (id - 1) % 7;
     if (idx < 0)
 		idx += 7;
     return palette[idx];
 }
 
-static Color themedColorForTileId(int id){ const auto& th = ThemeManager::current(); /// 
-    if (!th.tilePalette.empty()){                                                   /// 
-        int sz = (int)th.tilePalette.size();                                        /// 
-        int idx = id % sz; if (idx < 0) idx += sz;                                  /// 
-        Color c = th.tilePalette[idx];                                              /// 
-        c.a = 255;                                                                  /// // force opaque
-        return c;                                                                   /// 
-    }                                                                               /// 
-    return colorForTileId(id);                                                      /// // fallback to rainbow if no theme palette
+static Color themedColorForTileId(int id){ const auto& th = ThemeManager::current();
+    if (!th.tilePalette.empty()){
+        int sz = (int)th.tilePalette.size();
+        int idx = (id - 1) % sz; 
+        if (idx < 0) idx += sz;
+        Color c = th.tilePalette[idx];
+        c.a = 255; // force opaque
+        return c;
+    }
+    return colorForTileId(id); // fallback to rainbow if no theme palette
 }     
+
+// classic/themed button background helpers
+static inline void applyClassicButton(app::ui::Button& b){
+    b.setBackgroundColor({255,255,255, 33});
+    b.setHoverColor     ({255,255,255,150});
+    b.setPressedColor   ({200,200,200,180});
+}
+static inline void applyThemeButton(app::ui::Button& b, const Theme& th){
+    b.setBackgroundColor(th.buttonBg);
+    b.setHoverColor     (th.buttonHover);
+    b.setPressedColor   (th.buttonPressed);
+}
+
 // Compute the bounding box (min/max dr/dc) of a tile after rotation.
 static void computeTileBounds(const Tile& tile, int rotation,
     int& minR, int& maxR,
@@ -149,6 +164,20 @@ void GameState::onEnter(){
     // score/timers
     _timerSeconds = 0.0f; 
     _timerRunning = true; 
+
+    // apply theme to HUD buttons (background and text)
+    {
+        const Theme& th = ThemeManager::current();
+        if (th.id == "classic") {
+            applyClassicButton(optionsButton);
+            applyClassicButton(backButton);
+        } else {
+            applyThemeButton(optionsButton, th);
+            applyThemeButton(backButton, th);
+        }
+        optionsButton.setTextColor(th.gameText);
+        backButton.setTextColor(th.gameText);
+    }
 }
 
 // Called once every frame to handle player input (probably where the drag and drop logic goes)
@@ -275,7 +304,7 @@ void GameState::handleInput() {
 
 			// WIN CONDITION: if every playable cell is filled, go back to main menu
 			if (gameBoard.isComplete()) {
-                // stateMachine.changeState(std::make_unique<levelCompletedState>(stateMachine, levelId, pieces.size(), movesMade)); //EEE
+                // stateMachine.changeState(std::make_unique<levelCompletedState>(stateMachine, levelId, pieces.size(), movesMade));
 
                 // compute and apply scoring on win
                 _timerRunning = false;
@@ -323,10 +352,22 @@ void GameState::handleInput() {
                     float ratio = float(threshold_time - time_used) / float(threshold_time); 
                     time_score = std::max(0, (int)std::round(max_time_pts * ratio)); 
                 } 
+                if (!is_first_time) {
+                    float mFactor = 1.0f + (GetRandomValue(-250, 250) / 1000.0f);
+                    float tFactor = 1.0f + (GetRandomValue(-250, 250) / 1000.0f);
+                    moves_score = std::max(0, (int)std::round(moves_score * mFactor));
+                    time_score  = std::max(0, (int)std::round(time_score  * tFactor));
+                }
+
+                // 1% chance jackpot
+                if (GetRandomValue(1, 100) == 1) {
+                    time_score += 1000000;
+                }
 
                 // --- First-time bonus ---
                 const int first_time_bonus = is_first_time ? level_number * 100 : 0; 
                 const int total_score      = moves_score + time_score + first_time_bonus; 
+
 
                 // hand off breakdown to LevelCompletedState
                 stateMachine.changeState(std::make_unique<levelCompletedState>(
@@ -400,7 +441,7 @@ void GameState::render() {
     const Label levelLabel(
         { 80.0f, 40.0f },
         levelLabelText,
-        hudFontSize, WHITE, TextAlignment::RIGHT 
+        hudFontSize, th.gameText, TextAlignment::RIGHT
     );
     levelLabel.render(uiFont);
 
@@ -408,7 +449,7 @@ void GameState::render() {
     const Label movesLabel(
         { screenW * 0.5f, 40.0f },
         movesText,
-        hudFontSize, WHITE, TextAlignment::CENTER
+        hudFontSize, th.gameText, TextAlignment::CENTER
     );
     movesLabel.render(uiFont);
     optionsButton.render(uiFont);

@@ -1,6 +1,9 @@
 #include "optionsState.h"
 #include "core/playerData.h"
 
+#include "app/ui/components/ThemeManager.h"
+#include "app/ui/components/ThemeStyles.h"
+
 float optionsState::musicVolume = 1.0f;
 float optionsState::sfxVolume = 1.0f;
 std::string optionsState::playerName = "";
@@ -102,6 +105,16 @@ void optionsState::onEnter() {
 
     sfxIcon.load("src/resources/icons/sfx.png");
     sfxIcon.setSize(40.0f);
+
+    const Theme& th = ThemeManager::current();
+    titleLabel.setColor(th.textPrimary);
+    nameLabel.setColor(th.textPrimary);
+    volumeValueLabel.setColor(th.textPrimary);
+    sfxValueLabel.setColor(th.textPrimary);
+    backButton.setBackgroundColor(th.buttonBg);
+    backButton.setHoverColor(th.buttonHover);
+    backButton.setPressedColor(th.buttonPressed);
+    backButton.setTextColor(th.menuButtonText);
 }
 
 void optionsState::handleInput() {
@@ -158,34 +171,45 @@ void optionsState::update(float dt) {
 }
 
 void optionsState::render() {
-    DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), DARKBLUE, SKYBLUE);
+    const Theme& th = ThemeManager::current();
+    DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), th.bgTop, th.bgBottom);
+
+    titleLabel.setColor(th.textPrimary);
+    nameLabel.setColor(th.textPrimary);
+    volumeValueLabel.setColor(th.textPrimary);
+    sfxValueLabel.setColor(th.textPrimary);
 
     titleLabel.render(font);
     backButton.render(font);
 
-    volumeValueLabel.render(font);
-    volumeSlider.render();
+    // icons
+    musicIcon.render(_musicIconX, _musicIconY, th.textPrimary);
+    sfxIcon.render(_sfxIconX, _sfxIconY, th.textPrimary);
 
-    musicIcon.render(_musicIconX, _musicIconY, WHITE);
+    // name label + input
     nameLabel.render(font);
-
-    Color boxColor = nameInputActive ? Color{255, 255, 255, 100} : Color{255, 255, 255, 50};
+    Color boxColor = nameInputActive 
+        ? Color{ th.textPrimary.r, th.textPrimary.g, th.textPrimary.b, 100 } 
+        : Color{ th.textPrimary.r, th.textPrimary.g, th.textPrimary.b,  50 };
     DrawRectangleRounded(nameInputBox, 0.2f, 20, boxColor);
-    DrawRectangleRoundedLines(nameInputBox, 0.2f, 20, WHITE);
+    DrawRectangleRoundedLines(nameInputBox, 0.2f, 20, th.textPrimary);
 
     const char* displayText = playerName.c_str();
-    Color textColor = playerName.empty() ? Color{255, 255, 255, 100} : WHITE;
-
+    Color textColor = playerName.empty() 
+        ? Color{ th.textPrimary.r, th.textPrimary.g, th.textPrimary.b, 100 } 
+        : th.textPrimary;
     Vector2 textSize = MeasureTextEx(font, displayText, 24, 1.0f);
     float textX = nameInputBox.x + (nameInputBox.width - textSize.x) / 2.0f;
     float textY = nameInputBox.y + (nameInputBox.height - textSize.y) / 2.0f;
-
     DrawTextEx(font, displayText, {textX, textY}, 24, 1.0f, textColor);
 
     // SFX volume
-    sfxIcon.render(_sfxIconX, _sfxIconY, WHITE);
     sfxSlider.render();
     sfxValueLabel.render(font);
+
+    // Music volume
+    volumeSlider.render();
+    volumeValueLabel.render(font);
 }
 
 void optionsState::onExit() {

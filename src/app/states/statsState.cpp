@@ -11,6 +11,9 @@
 #include "mainMenuState.h"
 #include <string>
 
+#include "app/ui/components/ThemeManager.h"
+#include "app/ui/components/ThemeStyles.h"
+
 using app::ui::Label;
 using app::ui::TextAlignment;
 
@@ -36,6 +39,13 @@ void statsState::onEnter()
     // Load fonts for rendering
     titleFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 300, nullptr, 250);
     
+	// theme button colors
+    const Theme& th = ThemeManager::current();
+    backButton.setBackgroundColor(th.buttonBg);
+    backButton.setHoverColor(th.buttonHover);
+    backButton.setPressedColor(th.buttonPressed);
+    backButton.setTextColor(th.menuButtonText);
+
 	playerStats.load();
 }
 
@@ -52,12 +62,14 @@ void statsState::update(float dt)
 
 void statsState::render()
 {
-    // Background gradient (similar to gameState)
-    Color topBg    = { 150, 200, 255, 255 };
-    Color bottomBg = {  90, 140, 220, 255 };
+    // use theme gradient + text colors
+    const Theme& th = ThemeManager::current();
+    Color topBg    = th.bgTop;
+    Color bottomBg = th.bgBottom;
     DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), topBg, bottomBg);
 
     // Draw title
+    titleLabel.setColor(th.textPrimary);
     titleLabel.render(titleFont);
 
     // Layout parameters
@@ -71,7 +83,7 @@ void statsState::render()
         // Label and value combined, centered on screen
         std::string fullText = label + " " + value;
         Vector2 centerPos{ screenW * 0.5f, y };
-        Label statWidget(centerPos, fullText, 40, WHITE, TextAlignment::CENTER);
+        Label statWidget(centerPos, fullText, 40, th.textPrimary, TextAlignment::CENTER);
         statWidget.render(titleFont);
     };
 
@@ -92,7 +104,7 @@ void statsState::render()
 
     // Draw level stars section header
     Vector2 starsHeaderPos{ screenW * 0.5f, currentY };
-    Label starsHeaderLabel(starsHeaderPos, "Level Stars:", 40, WHITE, TextAlignment::CENTER);
+    Label starsHeaderLabel(starsHeaderPos, "Level Stars:", 40, th.textPrimary, TextAlignment::CENTER);
     starsHeaderLabel.render(titleFont);
     currentY += lineHeight;
 
@@ -103,7 +115,7 @@ void statsState::render()
         
         // Draw level number and stars (centered)
         Vector2 levelPos{ screenW * 0.5f, currentY };
-        Label levelLabel(levelPos, levelText, 35, WHITE, TextAlignment::CENTER);
+        Label levelLabel(levelPos, levelText, 35, th.textPrimary, TextAlignment::CENTER);
         levelLabel.render(titleFont);
         
         currentY += lineHeight;
@@ -113,7 +125,9 @@ void statsState::render()
     backButton.render(titleFont);
 
     // Draw footer info
-    DrawText("(Stats are placeholders - connect to save system)", 20, GetScreenHeight() - 25, 16, { 200, 200, 200, 255 });
+    DrawText("(Stats are placeholders - connect to save system)",
+             20, GetScreenHeight() - 25, 16,
+             Color{ th.textPrimary.r, th.textPrimary.g, th.textPrimary.b, 180 });
 }
 
 void statsState::onExit()

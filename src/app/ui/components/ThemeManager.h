@@ -4,13 +4,13 @@
 #include "core/theme.h"
 #include <string>
 
-class ThemeManager { ///
+class ThemeManager {
 public:
-    static void setSelected(const std::string& id); ///
-    static const Theme& current();                  ///
-    static const std::string& currentId();         ///  // added for live-refresh
+    static void setSelected(const std::string& id);
+    static const Theme& current();
+    static const std::string& currentId();
 private:
-    static std::string s_id;                        ///
+    static std::string s_id;
 };
 
 #endif

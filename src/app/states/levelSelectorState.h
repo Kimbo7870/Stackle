@@ -1,20 +1,18 @@
-/*
-Header file for main level selector state including data produced
-from the saved date files
-*/
-
+// src/app/states/levelSelectorState.h
 #pragma once
 #include "app/stateMachine.h"
-#include "app/ui/components/Label.h"
 #include "app/ui/components/Button.h"
-#include "core/playerData.h"
+#include "app/ui/components/Label.h"
 #include "app/ui/components/Icon.h"
+#include "core/playerData.h"
+#include <vector>
+#include <string>
+#include "raylib.h"
 
 class levelSelectorState : public IState {
 public:
-    levelSelectorState(StateMachine& sm);
-    void greyButton(app::ui::Button& button);
-    void drawStars(const Rectangle& btnRect, int count);
+    explicit levelSelectorState(StateMachine& sm);
+
     void onEnter() override;
     void handleInput() override;
     void update(float dt) override;
@@ -22,19 +20,22 @@ public:
     void onExit() override;
 
 private:
-	void setButtonLabel(app::ui::Button& button, const int buttonNumber);
-
     StateMachine& stateMachine;
-
-    app::ui::Label selectLabel;
-
-    app::ui::Button backButton;
-    app::ui::Icon backIcon;
-    app::ui::Icon starIcon;
+    PlayerData playerData;
 
     std::vector<app::ui::Button> levelButtons;
 
-    Font titleFont;
+    app::ui::Button backButton;
+    app::ui::Icon   backIcon;
+    app::ui::Icon   starIcon;
+    app::ui::Icon   themeIcon;   ///
 
-    PlayerData playerData;
+    app::ui::Label selectLabel;
+
+    Font titleFont{};
+    std::string _themeIconCache; ///
+
+    void setButtonLabel(app::ui::Button& button, int buttonNumber);
+    void greyButton(app::ui::Button& button);
+    void drawStars(const Rectangle& btnRect, int count);
 };

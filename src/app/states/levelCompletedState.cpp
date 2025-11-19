@@ -4,14 +4,14 @@
 #include "app/states/mainMenuState.h"
 #include "core/playerData.h"
 #include <algorithm>
-#include <cmath>           // std::round
+#include <cmath>
 #include "app/audio/Sound.h"
 #include "app/ui/components/ThemeManager.h"
 #include "app/ui/components/ThemeStyles.h"
-
+#include "core/theme.h"
 
 static inline void applyButtonTheme(app::ui::Button& b, const Theme& th){
-    b.setBackgroundColor(th.buttonBg); b.setHoverColor(th.buttonHover); b.setPressedColor(th.buttonPressed); ///
+    b.setBackgroundColor(th.buttonBg); b.setHoverColor(th.buttonHover); b.setPressedColor(th.buttonPressed);
 }
 
 levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int levelPiecesCount, int movesMade) :
@@ -110,31 +110,37 @@ void levelCompletedState::onEnter() {
 
     starIcon.load("src/resources/icons/star.fill.png");
 
-    // const Theme& th = ThemeManager::current(); ///
-    // if (!th.primaryIconPath.empty()) { starIcon.unload(); starIcon.load(th.primaryIconPath.c_str()); } ///
+    // const Theme& th = ThemeManager::current();
+    // if (!th.primaryIconPath.empty()) { starIcon.unload(); starIcon.load(th.primaryIconPath.c_str()); }
 
-    // applyButtonTheme(nextLevelButton, th); /// 
-    // applyButtonTheme(replayButton, th); ///
-    // applyButtonTheme(homeButton, th); ///
+    // applyButtonTheme(nextLevelButton, th);
+    // applyButtonTheme(replayButton, th);
+    // applyButtonTheme(homeButton, th);
 
-    const Theme& th = ThemeManager::current();         /// 
-    if (th.id == "classic") {                          ///  // original green action for NEXT LEVEL only
-        nextLevelButton.setBackgroundColor({50,200,50,200});  /// 
-        nextLevelButton.setHoverColor     ({70,220,70,255});  /// 
-        nextLevelButton.setPressedColor   ({30,150,30,255});  /// 
+    const Theme& th = ThemeManager::current();
+    if (th.id == "classic") {                          // original green action for NEXT LEVEL only
+        nextLevelButton.setBackgroundColor({50,200,50,200});
+        nextLevelButton.setHoverColor     ({70,220,70,255});
+        nextLevelButton.setPressedColor   ({30,150,30,255});
         // Replay/Home keep Classic’s white buttons from theme.cpp
     } else {
         // Non-classic themes: use their palette for all buttons (if desired)
-        nextLevelButton.setBackgroundColor(th.buttonBg);      /// 
-        nextLevelButton.setHoverColor     (th.buttonHover);   /// 
-        nextLevelButton.setPressedColor   (th.buttonPressed); /// 
-        replayButton.setBackgroundColor   (th.buttonBg);      /// 
-        replayButton.setHoverColor        (th.buttonHover);   /// 
-        replayButton.setPressedColor      (th.buttonPressed); /// 
-        homeButton.setBackgroundColor     (th.buttonBg);      /// 
-        homeButton.setHoverColor          (th.buttonHover);   /// 
-        homeButton.setPressedColor        (th.buttonPressed); /// 
+        nextLevelButton.setBackgroundColor(th.buttonBg);
+        nextLevelButton.setHoverColor     (th.buttonHover);
+        nextLevelButton.setPressedColor   (th.buttonPressed);
+        replayButton.setBackgroundColor   (th.buttonBg);
+        replayButton.setHoverColor        (th.buttonHover);
+        replayButton.setPressedColor      (th.buttonPressed);
+        homeButton.setBackgroundColor     (th.buttonBg);
+        homeButton.setHoverColor          (th.buttonHover);
+        homeButton.setPressedColor        (th.buttonPressed);
     }
+
+    // theme text colors for title and buttons
+    titleLabel.setColor(th.levelCompletedText);
+    nextLevelButton.setTextColor(th.uiButtonText);
+    replayButton.setTextColor   (th.uiButtonText);
+    homeButton.setTextColor     (th.uiButtonText);
 	
 	PlayerData playerData;
 	playerData.load();
@@ -291,8 +297,8 @@ static void drawStarWithShadow(app::ui::Icon& icon, float cx, float cy, float si
 }
 
 void levelCompletedState::render() {
-    const Theme& th = ThemeManager::current(); ///
-    DrawRectangleGradientV(0,0,GetScreenWidth(),GetScreenHeight(), th.bgTop, th.bgBottom); /// //EEE
+    const Theme& th = ThemeManager::current();
+    DrawRectangleGradientV(0,0,GetScreenWidth(),GetScreenHeight(), th.bgTop, th.bgBottom); //EEE
     // DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), DARKBLUE, SKYBLUE);
 
     const float centerX = GetScreenWidth() / 2.0f;
@@ -325,13 +331,13 @@ void levelCompletedState::render() {
     float fontSize = movesFontSizeBase * movesFontScale;
     Vector2 textSize = MeasureTextEx(font, scoreText.c_str(), fontSize, 1.0f);
     Vector2 pos = { GetScreenWidth() / 2.0f - textSize.x / 2.0f, GetScreenHeight() / 2.0f - 80.0f };
-    DrawTextEx(font, scoreText.c_str(), pos, fontSize, 1.0f, WHITE);
+    DrawTextEx(font, scoreText.c_str(), pos, fontSize, 1.0f, th.levelCompletedText);
 
     // score line below "Moves"
-    std::string totalStr = "Score: " + std::to_string(_displayedScore);
+    std::string totalStr = "Money gained: " + std::to_string(_displayedScore);
     Vector2 sSize = MeasureTextEx(font, totalStr.c_str(), 40.0f, 1.0f);
     Vector2 sPos  = { GetScreenWidth()/2.0f - sSize.x/2.0f, pos.y + 52.0f };
-    DrawTextEx(font, totalStr.c_str(), sPos, 40.0f, 1.0f, WHITE);
+    DrawTextEx(font, totalStr.c_str(), sPos, 40.0f, 1.0f, th.levelCompletedText);
 
     // green overlay text beside score
     if (_overlayVisible) {

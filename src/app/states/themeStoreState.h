@@ -1,4 +1,3 @@
-// NEW CODE //
 #pragma once
 #include "app/stateMachine.h"
 #include "app/ui/components/Button.h"
@@ -10,22 +9,21 @@
 #include <vector>
 #include <string>
 #include <utility>
+#include "raylib.h"
 
 class themeStoreState : public IState {
 public:
-    // ⬇️ Make Item public so .cpp helpers can name it
     struct Item {
         std::string id;
         std::string name;
         int cost;
         app::ui::Button button;
-
         Item(std::string id_, std::string name_, int cost_, app::ui::Button&& btn)
         : id(std::move(id_)), name(std::move(name_)), cost(cost_), button(std::move(btn)) {}
         Item(Item&&) = default;
         Item& operator=(Item&&) = default;
         Item(const Item&) = delete;
-        Item& operator=(const Item&) = delete;
+        Item& operator=(Item&) = delete;
     };
 
     explicit themeStoreState(StateMachine& sm) : stateMachine(sm) {}
@@ -42,5 +40,13 @@ private:
 
     app::ui::Label title{ { (float)(GetScreenWidth()/2), 100.0f }, "THEMES", 80, WHITE, app::ui::TextAlignment::CENTER };
     app::ui::Label points{ { (float)(GetScreenWidth()/2), 160.0f }, "Points: 0", 36, WHITE, app::ui::TextAlignment::CENTER };
+
+    // Column headers
+    app::ui::Label leftHeader { { (float)(GetScreenWidth()/2 - 300), 210.0f }, "STANDARD", 40, WHITE, app::ui::TextAlignment::CENTER };
+    app::ui::Label rightHeader{ { (float)(GetScreenWidth()/2 + 300), 210.0f }, "SEASONAL", 40, WHITE, app::ui::TextAlignment::CENTER };
+
     app::ui::Button back{ 20, 20, 160, 60, "BACK", 28, [this](){ stateMachine.popState(); } };
+
+    Font titleFont;
+    std::string _themeIdCache;
 };

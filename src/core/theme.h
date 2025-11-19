@@ -1,4 +1,4 @@
-// NEW CODE //
+// Theme definition and registry interfaces
 #ifndef SRC_CORE_THEME_H_
 #define SRC_CORE_THEME_H_
 
@@ -6,35 +6,44 @@
 #include <string>
 #include <vector>
 
-enum class ThemeEffect { None, Snow }; ///
+enum class ThemeEffect { None, Snow };
 
-struct Theme { ///
-    std::string id;            ///
-    std::string displayName;   ///
-    int cost;                  /// // points to buy
+struct Theme {
+    std::string id;
+    std::string displayName;
+    int cost;                  // points to buy
 
     // Core colors (used across states)
-    Color bgTop;               ///
-    Color bgBottom;            ///
-    Color textPrimary;         ///
-    Color buttonBg;            ///
-    Color buttonHover;         ///
-    Color buttonPressed;       ///
-    std::vector<Color> tilePalette; /// // used for GameState block colors
+    Color bgTop;
+    Color bgBottom;
+    Color textPrimary;
+
+    // Fine-grained text colors (default to textPrimary)
+    Color menuButtonText;
+    Color gameText;
+    Color uiButtonText; 
+    Color levelCompletedText;
+
+    // Buttons background palette
+    Color buttonBg;
+    Color buttonHover;
+    Color buttonPressed;
+
+    std::vector<Color> tilePalette;
 
     // Assets (fallback to stars)
-    std::string primaryIconPath;   /// // e.g. star.fill.png
-    std::string altIconPath;       /// // e.g. christmas.tree.png
+    std::string primaryIconPath;
+    std::string altIconPath;
 
     // Optional SFX/Music
-    std::string musicPath;     ///
-    ThemeEffect effect;        ///
+    std::string musicPath;
+    ThemeEffect effect;
 };
 
-namespace ThemeRegistry { ///
-    const Theme& get(const std::string& id);      ///
-    const Theme& defaultTheme();                  ///
-    const std::vector<Theme>& all();              ///
+namespace ThemeRegistry {
+    const Theme& get(const std::string& id);
+    const Theme& defaultTheme();
+    const std::vector<Theme>& all();
 }
 
 #endif
