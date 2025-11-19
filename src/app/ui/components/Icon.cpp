@@ -1,3 +1,11 @@
+/*
+ * Icon.cpp
+ *
+ *  Author:
+ *
+ *      Implementation of icon/image UI component.
+ */
+
 #include "Icon.h"
 #include <iostream>
 

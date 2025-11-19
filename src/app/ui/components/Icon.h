@@ -1,3 +1,11 @@
+/*
+ * Icon.h
+ *
+ *  Author:
+ *
+ *      Image/icon UI component for rendering specified positions and sizes.
+ */
+
 #ifndef APP_UI_COMPONENTS_ICON_H_
 #define APP_UI_COMPONENTS_ICON_H_
 
