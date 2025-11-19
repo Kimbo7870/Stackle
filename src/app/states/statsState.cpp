@@ -34,8 +34,7 @@ statsState::statsState(StateMachine& sm) :
 void statsState::onEnter()
 {
     // Load fonts for rendering
-    titleFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 80, nullptr, 250);
-    statsFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 40, nullptr, 250);
+    titleFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 300, nullptr, 250);
     
 	playerStats.load();
 }
@@ -73,7 +72,7 @@ void statsState::render()
         std::string fullText = label + " " + value;
         Vector2 centerPos{ screenW * 0.5f, y };
         Label statWidget(centerPos, fullText, 40, WHITE, TextAlignment::CENTER);
-        statWidget.render(statsFont);
+        statWidget.render(titleFont);
     };
 
     // Draw player statistics
@@ -94,7 +93,7 @@ void statsState::render()
     // Draw level stars section header
     Vector2 starsHeaderPos{ screenW * 0.5f, currentY };
     Label starsHeaderLabel(starsHeaderPos, "Level Stars:", 40, WHITE, TextAlignment::CENTER);
-    starsHeaderLabel.render(statsFont);
+    starsHeaderLabel.render(titleFont);
     currentY += lineHeight;
 
     // Draw stars for each level
@@ -105,13 +104,13 @@ void statsState::render()
         // Draw level number and stars (centered)
         Vector2 levelPos{ screenW * 0.5f, currentY };
         Label levelLabel(levelPos, levelText, 35, WHITE, TextAlignment::CENTER);
-        levelLabel.render(statsFont);
+        levelLabel.render(titleFont);
         
         currentY += lineHeight;
     }
 
     // Draw back button
-    backButton.render(statsFont);
+    backButton.render(titleFont);
 
     // Draw footer info
     DrawText("(Stats are placeholders - connect to save system)", 20, GetScreenHeight() - 25, 16, { 200, 200, 200, 255 });
@@ -121,7 +120,6 @@ void statsState::onExit()
 {
     // Unload fonts
     UnloadFont(titleFont);
-    UnloadFont(statsFont);
     
     // TODO: Save player stats if modified
     // SaveDataManager::save(playerStats);

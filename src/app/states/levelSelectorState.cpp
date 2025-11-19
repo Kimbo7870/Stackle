@@ -64,7 +64,7 @@ levelSelectorState::levelSelectorState(StateMachine& sm) :
 
 void levelSelectorState::onEnter() {
     playerData.load();
-    titleFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 160, 0, 250);
+    titleFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 300, 0, 250);
 
     backIcon.load("src/resources/icons/arrow.backward.png");
     backIcon.setSize(28.0f);

@@ -96,7 +96,7 @@ optionsState::optionsState(StateMachine& sm) :
 }
 
 void optionsState::onEnter() {
-    font = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 160, 0, 250);
+    font = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 300, 0, 250);
     musicIcon.load("src/resources/icons/music.png");
     musicIcon.setSize(40.0f);
 

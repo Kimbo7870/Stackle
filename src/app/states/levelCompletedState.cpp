@@ -23,7 +23,7 @@ levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int leve
         GetScreenHeight() / 2.0f + 20.0f,
         500, 100,
         "NEXT LEVEL",
-        50,
+        40,
         [this]() {
 			int nextLevel = currentLevelId + 1;
 			try {
@@ -34,12 +34,27 @@ levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int leve
             }
         }
     ),
+    replayButton(
+        (GetScreenWidth() - 350) / 2.0f,
+        GetScreenHeight() / 2.0f + 140.0f,
+        350, 70,
+        "REPLAY LEVEL",
+        32,
+        [this]() {
+            try {
+                const Level level = Level::loadLevel(currentLevelId);
+                stateMachine.changeState(std::make_unique<GameState>(level, stateMachine, currentLevelId));
+            } catch (...) {
+                stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
+            }
+        }
+    ),
     homeButton(
-        (GetScreenWidth() - 400) / 2.0f,
-        GetScreenHeight() / 2.0f + 150.0f,
-        400, 80,
+        (GetScreenWidth() - 350) / 2.0f,
+        GetScreenHeight() / 2.0f + 230.0f,
+        350, 70,
         "HOME",
-        40,
+        32,
         [this]() {
             stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
         }
@@ -59,7 +74,7 @@ levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int leve
 }
 
 void levelCompletedState::onEnter() {
-    font = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 160, 0, 250);
+    font = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 300, 0, 250);
     playSound("src/resources/music/happy-message-ping-351298.mp3");
     displayedMoves = 0.0f;
     movesAnimTime = 0.0f;
@@ -82,6 +97,7 @@ void levelCompletedState::onEnter() {
 
 void levelCompletedState::handleInput() {
     nextLevelButton.update();
+    replayButton.update();
     homeButton.update();
     
     if (IsKeyPressed(KEY_ESCAPE)) {
@@ -176,6 +192,7 @@ void levelCompletedState::render() {
     DrawTextEx(font, scoreText.c_str(), pos, fontSize, 1.0f, WHITE);
 
     nextLevelButton.render(font);
+    replayButton.render(font);
     homeButton.render(font);
 }
 

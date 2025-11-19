@@ -126,7 +126,7 @@ GameState::GameState(const Level& level, StateMachine& stateMachineInstance, int
 
 // Run when GameState becomes active (example stuff it might do: reset score/timers)
 void GameState::onEnter(){
-    hudFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 64, nullptr, 250);
+    hudFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 300, nullptr, 250);
     optionsIcon.load("src/resources/icons/settings.png");
     optionsIcon.setSize(28.0f);
 

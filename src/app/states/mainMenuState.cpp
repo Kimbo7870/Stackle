@@ -51,7 +51,7 @@ void mainMenuState::onEnter() {
     // Initialize menu elements: title, buttons (exit, level select, stats, options).
     // Example: Load textures, set positions, etc.
     // For simplicity, assume buttons are created here.
-    titleFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 160, 0, 250);
+    titleFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 300, 0, 250);
 }
 
 void mainMenuState::handleInput() {
