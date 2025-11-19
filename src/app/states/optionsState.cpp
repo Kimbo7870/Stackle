@@ -1,3 +1,11 @@
+/*
+ * optionsState.cpp
+ *
+ *  Author:
+ *
+ *      Implementation of the options/settings state. 
+ */
+
 #include "optionsState.h"
 #include "core/playerData.h"
 

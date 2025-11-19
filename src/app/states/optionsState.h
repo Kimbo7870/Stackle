@@ -1,3 +1,14 @@
+/*
+ * optionsState.h
+ *
+ *  Author:
+ *
+ *      Settings and options state. Provides controls for:
+ *          - Music and sound effect volume sliders
+ *          - Player name input
+ *          - Theme selection and other preferences
+ */
+
 #pragma once
 #include "raylib.h"
 #include "app/stateMachine.h"
