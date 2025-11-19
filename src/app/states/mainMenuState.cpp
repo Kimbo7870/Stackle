@@ -42,7 +42,8 @@ mainMenuState::mainMenuState(StateMachine& sm) :
         }
     ),
     titleLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f }, "STACKLE", 160, WHITE, app::ui::TextAlignment::CENTER),
-    subtitleLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f + 100 }, "THE BLOCK GAME", 60, WHITE, app::ui::TextAlignment::CENTER)
+    subtitleLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f + 100 }, "THE BLOCK GAME", 60, WHITE, app::ui::TextAlignment::CENTER),
+    scoreLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f + 160 }, "Score: 0", 36, WHITE, app::ui::TextAlignment::CENTER)
 {
 
 }
@@ -52,6 +53,7 @@ void mainMenuState::onEnter() {
     // Example: Load textures, set positions, etc.
     // For simplicity, assume buttons are created here.
     titleFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 300, 0, 250);
+    {   PlayerData p; p.load(); scoreLabel.setText("Score: " + std::to_string(p.getTotalScore())); }
 }
 
 void mainMenuState::handleInput() {
@@ -74,6 +76,7 @@ void mainMenuState::render() {
 
     titleLabel.render(titleFont);
     subtitleLabel.render(titleFont);
+    scoreLabel.render(titleFont); 
 
     playButton.render(titleFont);
     scoreboardButton.render(titleFont);

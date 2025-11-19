@@ -15,6 +15,7 @@ App::App() {
 void App::run() {
     // keep this commented for now, since Text only renders when screen is clicked
     //SetConfigFlags(FLAG_WINDOW_RESIZABLE);
+    
     InitWindow(screenWidth, screenHeight, "Stackle");
     InitAudioDevice();
     SetTextLineSpacing(16);
@@ -87,6 +88,10 @@ void App::processSystemEvents() {
 }
 
 void App::handleInput() {
+    if (IsKeyPressed(KEY_F11) || IsKeyPressed(KEY_F)) {
+        ToggleFullscreen();
+    }
+
     stateMachine.handleInput();
 }
 

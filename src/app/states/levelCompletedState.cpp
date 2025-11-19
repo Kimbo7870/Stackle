@@ -4,6 +4,7 @@
 #include "app/states/mainMenuState.h"
 #include "core/playerData.h"
 #include <algorithm>
+#include <cmath>           // std::round
 #include "app/audio/Sound.h"
 
 levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int levelPiecesCount, int movesMade) :
@@ -73,6 +74,25 @@ levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int leve
     nextLevelButton.setPressedColor({30, 150, 30, 255});
 }
 
+// ctor with scoring breakdown parameters
+levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int levelPiecesCount, int movesMade,
+                                         int movesScore, int timeScore, int firstTimeBonus, int totalScore, bool isFirstTime)
+: levelCompletedState(sm, levelId, levelPiecesCount, movesMade)
+{
+    _movesScore = movesScore;
+    _timeScore = timeScore;
+    _firstTimeBonus = firstTimeBonus;
+    _finalTotal = totalScore;
+    _isFirstTime = isFirstTime;
+    _displayedScore = 0;
+    _scorePhase = 0;
+    _scorePhaseTime = 0.0f;
+    _overlayText.clear();
+    _overlayAlpha = 0.0f;
+    _overlayVisible = false;
+    _phaseJustStarted = true;
+}
+
 void levelCompletedState::onEnter() {
     font = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 300, 0, 250);
     playSound("src/resources/music/happy-message-ping-351298.mp3");
@@ -92,6 +112,11 @@ void levelCompletedState::onEnter() {
 	if (stars > playerData.getStars(currentLevelId))
 		playerData.setStars(currentLevelId, stars);
 	playerData.setHighestLevelUnlocked(currentLevelId + 1);
+
+    // persist score and first-time completion
+    playerData.addScore(_finalTotal);
+    if (_isFirstTime)
+        playerData.setLevelCompleted(currentLevelId, true);
 	playerData.save();
 }
 
@@ -145,6 +170,82 @@ void levelCompletedState::update(float dt) {
 
         displayedMoves = static_cast<float>(moves);
     }
+
+    // score count-up state machine with overlay
+    const float COUNT_TIME = 1.0f;
+    const float PAUSE_TIME = 0.3f;
+    _scorePhaseTime += dt;
+
+    auto beginOverlay = [&](const std::string& txt){
+        _overlayText   = txt;
+        _overlayVisible = true;
+        _overlayAlpha   = 1.0f;
+    };
+    auto endOverlay = [&](){ _overlayVisible = false; _overlayAlpha = 0.0f; };
+
+    auto advance = [&](){
+        _scorePhase++;
+        _scorePhaseTime = 0.0f;
+        _phaseJustStarted = true; 
+    };
+
+        switch (_scorePhase) {
+        case 0: { // 0 -> movesScore
+            if (_phaseJustStarted) {
+                std::string extra = _isFirstTime ? " - first time" : "";
+                beginOverlay("+" + std::to_string(_movesScore) + " (move bonus" + extra + ")");
+                _phaseJustStarted = false;
+            }
+            float t = std::min(1.0f, _scorePhaseTime / COUNT_TIME);
+            _displayedScore = (int)std::round(_movesScore * t);
+            _overlayAlpha = std::max(0.0f, 1.0f - t);
+            if (t >= 1.0f) { endOverlay(); advance(); }
+        } break;
+
+        // pause between moves and time
+        case 1: { // pause between moves and time
+            if (_scorePhaseTime >= PAUSE_TIME) advance();
+        } break;
+
+        case 2: { // moves -> moves + time
+            if (_phaseJustStarted) {
+                std::string extra = _isFirstTime ? " - first time" : "";
+                beginOverlay("+" + std::to_string(_timeScore) + " (time bonus" + extra + ")");
+                _phaseJustStarted = false;
+            }
+            int start = _movesScore;
+            int target = _movesScore + _timeScore;
+            float t = std::min(1.0f, _scorePhaseTime / COUNT_TIME);
+            _displayedScore = start + (int)std::round((target - start) * t);
+            _overlayAlpha = std::max(0.0f, 1.0f - t);
+            if (t >= 1.0f) { endOverlay(); advance(); }
+        } break;
+
+        // pause between time and first-win
+        case 3: { // pause between time and first-win
+            if (_scorePhaseTime >= PAUSE_TIME) advance();
+        } break;
+
+        case 4: { // time -> final (+ first win bonus if any)
+            if (!_isFirstTime) {
+                _displayedScore = _movesScore + _timeScore;
+                advance();
+                break;
+            }
+            if (_phaseJustStarted) {
+                beginOverlay("+" + std::to_string(_firstTimeBonus) + " (first win bonus)");
+                _phaseJustStarted = false;
+            }
+            int start = _movesScore + _timeScore;
+            int target = _finalTotal;
+            float t = std::min(1.0f, _scorePhaseTime / COUNT_TIME);
+            _displayedScore = start + (int)std::round((target - start) * t);
+            _overlayAlpha = std::max(0.0f, 1.0f - t);
+            if (t >= 1.0f) { endOverlay(); advance(); }
+        } break;
+
+        default: break;
+    }
 }
 
 static void drawStarWithShadow(app::ui::Icon& icon, float cx, float cy, float size, Color tint) {
@@ -190,6 +291,22 @@ void levelCompletedState::render() {
     Vector2 textSize = MeasureTextEx(font, scoreText.c_str(), fontSize, 1.0f);
     Vector2 pos = { GetScreenWidth() / 2.0f - textSize.x / 2.0f, GetScreenHeight() / 2.0f - 80.0f };
     DrawTextEx(font, scoreText.c_str(), pos, fontSize, 1.0f, WHITE);
+
+    // score line below "Moves"
+    std::string totalStr = "Score: " + std::to_string(_displayedScore);
+    Vector2 sSize = MeasureTextEx(font, totalStr.c_str(), 40.0f, 1.0f);
+    Vector2 sPos  = { GetScreenWidth()/2.0f - sSize.x/2.0f, pos.y + 52.0f };
+    DrawTextEx(font, totalStr.c_str(), sPos, 40.0f, 1.0f, WHITE);
+
+    // green overlay text beside score
+    if (_overlayVisible) {
+        std::string delta = _overlayText;
+        Vector2 dSize = MeasureTextEx(font, delta.c_str(), 28.0f, 1.0f);
+        Vector2 dPos  = { sPos.x + sSize.x + 12.0f, sPos.y + 7.0f };
+        unsigned char alpha = (unsigned char)std::round(255.0f * std::max(0.0f, std::min(1.0f, _overlayAlpha)));
+        Color green = { 0, 255, 0, alpha };
+        DrawTextEx(font, delta.c_str(), dPos, 28.0f, 1.0f, green);
+    }
 
     nextLevelButton.render(font);
     replayButton.render(font);

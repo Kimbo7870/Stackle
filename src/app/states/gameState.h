@@ -72,4 +72,9 @@ private:
     app::ui::Button backButton;
     app::ui::Icon optionsIcon;
     app::ui::Icon backIcon;
+
+
+    // timer (not shown to user)
+    float _timerSeconds = 0.0f;
+    bool _timerRunning = true;
 };

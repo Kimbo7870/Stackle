@@ -3,12 +3,14 @@
 #include <memory>    // for std::make_unique
 #include <limits>    // for std::numeric_limits
 #include <string>
+#include <cmath>
 #include "raylib.h"
 #include "raymath.h"
 #include "app/states/mainMenuState.h"
 #include "app/states/levelCompletedState.h"
 #include "app/states/optionsState.h"
 #include "app/audio/Sound.h"
+#include "core/playerData.h"
 
 //TODO: change pickup/place sounds from hitmarker
 
@@ -132,6 +134,10 @@ void GameState::onEnter(){
 
     backIcon.load("src/resources/icons/arrow.backward.png");
     backIcon.setSize(28.0f);
+
+    // score/timers
+    _timerSeconds = 0.0f; 
+    _timerRunning = true; 
 }
 
 // Called once every frame to handle player input (probably where the drag and drop logic goes)
@@ -196,8 +202,8 @@ void GameState::handleInput() {
 				p.isPlaced = false;
 			}
 			p.isDragging = true;
-			p.dragOffset.x = mouse.x - p.position.x;
-			p.dragOffset.y = mouse.y - p.position.y;
+            p.dragOffset.x = mouse.x - p.position.x;
+            p.dragOffset.y = mouse.y - p.position.y;
 
 			// Play sound when we pick up a tile
 			playSound("src/resources/music/hitmarker.mp3");
@@ -258,9 +264,66 @@ void GameState::handleInput() {
 
 			// WIN CONDITION: if every playable cell is filled, go back to main menu
 			if (gameBoard.isComplete()) {
-				stateMachine.changeState(std::make_unique<levelCompletedState>(stateMachine, levelId, pieces.size(), movesMade));
-				return; // leave handleInput immediately after state change
-			}
+                // stateMachine.changeState(std::make_unique<levelCompletedState>(stateMachine, levelId, pieces.size(), movesMade)); //EEE
+
+                // compute and apply scoring on win
+                _timerRunning = false;
+
+                const int level_number   = levelId;
+                const int levelPiecesCnt = static_cast<int>(pieces.size());
+                const int moves_used     = movesMade;
+                int time_used = (int)std::round(std::max(0.0f, _timerSeconds));
+
+                PlayerData pd;
+                pd.load();
+                // You can use a helper method if added; otherwise treat missing/short arrays as false.
+                bool is_first_time = true; 
+                { 
+                    // robust check against smaller/missing arrays
+                    // (safe even if your header doesn’t yet expose isLevelCompleted)
+                    // If you DID add isLevelCompleted(int), replace this block with: 
+                    // is_first_time = !pd.isLevelCompleted(level_number);
+                    json j = pd.toJson(); /* toJson exists and is cheap */ 
+                    if (j.contains("levelCompleted")) { 
+                        const auto& lc = j["levelCompleted"]; 
+                        size_t idx = (level_number >= 1) ? (size_t)(level_number - 1) : (size_t)0; 
+                        if (idx < lc.size()) { is_first_time = !lc[idx].get<bool>(); } 
+                    } 
+                } 
+
+                // --- Moves score ---
+                const int perfect_moves   = (levelPiecesCnt > 0) ? levelPiecesCnt : 0; 
+                const int threshold_moves = levelPiecesCnt * 5; 
+                const int max_moves_pts   = is_first_time ? level_number * 50 : level_number * 5; 
+                int moves_score = 0; 
+                if (levelPiecesCnt > 0 && moves_used <= threshold_moves) { 
+                    const int denom = (threshold_moves - perfect_moves); 
+                    if (denom > 0) { 
+                        float ratio = float(threshold_moves - moves_used) / float(denom); 
+                        moves_score = std::max(0, (int)std::round(max_moves_pts * ratio)); 
+                    } 
+                } 
+
+                // --- Time score ---
+                const int threshold_time = level_number * 50; 
+                const int max_time_pts   = is_first_time ? level_number * 100 : level_number * 10; 
+                int time_score = 0; 
+                if (time_used <= threshold_time && threshold_time > 0) { 
+                    float ratio = float(threshold_time - time_used) / float(threshold_time); 
+                    time_score = std::max(0, (int)std::round(max_time_pts * ratio)); 
+                } 
+
+                // --- First-time bonus ---
+                const int first_time_bonus = is_first_time ? level_number * 100 : 0; 
+                const int total_score      = moves_score + time_score + first_time_bonus; 
+
+                // hand off breakdown to LevelCompletedState
+                stateMachine.changeState(std::make_unique<levelCompletedState>(
+                    stateMachine, level_number, levelPiecesCnt, moves_used,
+                    moves_score, time_score, first_time_bonus, total_score,
+                    is_first_time));
+                return; // leave handleInput immediately after state change
+            }
 		} else {
 
 		}
@@ -268,7 +331,8 @@ void GameState::handleInput() {
 }
 
 void GameState::update(float dt) {
-    (void)dt; // No time-based logic yet
+    (void)dt;
+    if (_timerRunning) { _timerSeconds += dt; }
     backButton.update();
 	optionsButton.update();
 } 

@@ -11,15 +11,17 @@
 #include <fstream>
 #include <filesystem>
 
+#include <algorithm>
+
  // constructors
-PlayerData::PlayerData()
-    : username("Player1"), highestLevelUnlocked(1), stars(10, 0) {}
+PlayerData::PlayerData() : username("Player1"), highestLevelUnlocked(1), stars(DEFAULT_LEVEL_COUNT, 0), totalScore(0), levelCompleted(DEFAULT_LEVEL_COUNT, false) {}
 
-PlayerData::PlayerData(std::string username)
-    : username(username), highestLevelUnlocked(1), stars(10, 0) {}
+PlayerData::PlayerData(std::string username) : username(username), highestLevelUnlocked(1), stars(DEFAULT_LEVEL_COUNT, 0), totalScore(0), levelCompleted(DEFAULT_LEVEL_COUNT, false) {}
 
-PlayerData::PlayerData(std::string username, int highestLevelUnlocked, int currency)
-    : username(username), highestLevelUnlocked(highestLevelUnlocked), stars(10, 0) {}
+// third ctor
+    // : username(username), highestLevelUnlocked(1), stars(10, 0) {}
+
+PlayerData::PlayerData(std::string username, int highestLevelUnlocked, int currency) : username(username), highestLevelUnlocked(highestLevelUnlocked), stars(DEFAULT_LEVEL_COUNT, 0), totalScore(0), levelCompleted(DEFAULT_LEVEL_COUNT, false) {}
 
 int PlayerData::getTotalStars() const {
 	int sum = 0;
@@ -50,9 +52,18 @@ json PlayerData::toJson() const {
     j["highestLevelUnlocked"] = highestLevelUnlocked;
 
     json starsJson = json::array();
-    for (int i = 0; i < 10; ++i)
-        starsJson.push_back(stars[i]);
+    for (size_t i = 0; i < stars.size(); ++i) starsJson.push_back(stars[i]);
     j["stars"] = starsJson;
+
+    // track score/currencyData
+    j["totalScore"] = totalScore; 
+    json completed = json::array();
+    size_t n = std::max(levelCompleted.size(), (size_t)DEFAULT_LEVEL_COUNT);
+    for (size_t i = 0; i < n; ++i) {
+        bool v = (i < levelCompleted.size()) ? levelCompleted[i] : false;
+        completed.push_back(v);
+    }
+    j["levelCompleted"] = completed;
     return j;
 }
 
@@ -62,9 +73,27 @@ PlayerData PlayerData::fromJson(const json& j) {
 	data.username = j.at("username").get<std::string>();
     data.highestLevelUnlocked = j.at("highestLevelUnlocked").get<int>();
     const auto& stars = j.at("stars");
-    for (int i = 0; i < 10; ++i)
-		data.stars[i] = stars[i].get<int>();
 
+    data.stars.assign(DEFAULT_LEVEL_COUNT, 0);
+    try {
+        const auto& sj = j.at("stars");                                
+        size_t limit = std::min((size_t)DEFAULT_LEVEL_COUNT, sj.size());
+        for (size_t i = 0; i < limit; ++i) data.stars[i] = sj[i].get<int>();
+    } catch (...) {}// check if data disappears
+
+
+    data.totalScore = 0;
+    if (j.contains("totalScore")) {
+        try { data.totalScore = std::max(0, j["totalScore"].get<int>()); } catch (...) {}
+    }
+    data.levelCompleted.assign(DEFAULT_LEVEL_COUNT, false);
+    if (j.contains("levelCompleted")) { 
+        try { 
+            const auto& lc = j["levelCompleted"]; 
+            size_t limit = std::min((size_t)DEFAULT_LEVEL_COUNT, lc.size());
+            for (size_t i = 0; i < limit; ++i) data.levelCompleted[i] = lc[i].get<bool>();
+        } catch (...) {}
+    } 
     return data;
 }
 
@@ -99,4 +128,7 @@ void PlayerData::load() {
 	username = temp.username;
 	highestLevelUnlocked = temp.highestLevelUnlocked;
 	stars = temp.stars;
+
+    totalScore = temp.totalScore;
+    levelCompleted = temp.levelCompleted;
 }

@@ -32,6 +32,8 @@ private:
 
     app::ui::Label titleLabel;
     app::ui::Label subtitleLabel;
+    
+    app::ui::Label scoreLabel;
 
     app::ui::Button playButton;
     app::ui::Button scoreboardButton;
