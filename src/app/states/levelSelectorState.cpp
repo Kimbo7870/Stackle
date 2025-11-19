@@ -76,8 +76,6 @@ void levelSelectorState::setButtonLabel(app::ui::Button& button, const int butto
 	if (highest >= buttonNumber) {
 		const auto labelString = "Level " + std::to_string(buttonNumber);
 		button.setLabel(labelString);
-		if (highest > buttonNumber)
-			button.setLabel(labelString + " (completed)");
 		button.update();
 	} else
 		greyButton(button);
