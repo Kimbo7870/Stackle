@@ -5,6 +5,7 @@
 #include "app/stateMachine.h"
 #include "app/ui/components/Button.h"
 #include "core/level.h" 
+#include <iostream>
 
 mainMenuState::mainMenuState(StateMachine& sm) : 
     stateMachine(sm),
@@ -15,7 +16,7 @@ mainMenuState::mainMenuState(StateMachine& sm) :
             // On click, change to GameState (placeholder level data for now)
             // You would replace LevelData{} with actual level selection logic
             // stateMachine.changeState...
-			const Level level = Level::loadLevel(1);
+			//const Level level = Level::loadLevel(1);
             stateMachine.changeState(std::make_unique<levelSelectorState>(stateMachine));
         }
     ),
