@@ -6,10 +6,7 @@
  *      Manages theme selection and retrieval for consistent UI styling across the application.
  */
 
-// Theme definition and registry interfaces
-#ifndef SRC_CORE_THEME_H_
-#define SRC_CORE_THEME_H_
-
+#pragma once
 #include "raylib.h"
 #include <string>
 #include <vector>
@@ -51,5 +48,3 @@ namespace ThemeRegistry {
     const Theme& defaultTheme();
     const std::vector<Theme>& all();
 }
-
-#endif

@@ -7,10 +7,8 @@
  *          - manages level grid rendering button interactions, and transitions to gameplay or back to main menu.
  */
 
-
-
-// src/app/states/levelSelectorState.cpp
 #include "app/states/levelSelectorState.h"
+#include "core/playerData.h"
 #include "mainMenuState.h"
 #include "gameState.h"
 #include "core/level.h"
@@ -40,7 +38,6 @@ levelSelectorState::levelSelectorState(StateMachine& sm) :
     backIcon(),
     selectLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f }, "SELECT LEVEL", 160, WHITE, app::ui::TextAlignment::CENTER)
 {
-    const int totalLevels = 10;
     const float buttonWidth = 180.0f;
     const float buttonHeight = 180.0f;
     const float buttonSpacing = 50.0f;
@@ -50,9 +47,9 @@ levelSelectorState::levelSelectorState(StateMachine& sm) :
     const float startX = (GetScreenWidth() - gridSize) / 2.0f;
     const float startY = GetScreenHeight() * 0.25f;
 
-    levelButtons.reserve(totalLevels);
+    levelButtons.reserve(DEFAULT_LEVEL_COUNT);
 
-    for(int i = 0; i < totalLevels; i++){
+    for(int i = 0; i < DEFAULT_LEVEL_COUNT; i++){
         int currentRow = i / cols;
         int currentCol = i % cols;
 

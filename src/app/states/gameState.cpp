@@ -40,7 +40,7 @@ static CellOffset rotateOffset(CellOffset v, int rotation) {
 }
 
 static Color colorForTileId(int id) {
-    static const Color palette[7] = {
+    static constexpr Color palette[7] = {
         { 255,   0,   0, 255 }, // Red
         { 255, 127,   0, 255 }, // Orange
         { 255, 255,   0, 255 }, // Yellow
@@ -156,21 +156,18 @@ GameState::GameState(const Level& level, StateMachine& stateMachineInstance, int
 	// spawn pieces in a 4x3 table
 	const float gapSize = cellSize * 3.5f;
 	const Vector2 initialPositions[] = {
-		// first row
-		{ (screenW / 2.0f) - (1.5f * gapSize), (screenH / 2.0f) - (1.0f * gapSize) }, // first column
-		{ (screenW / 2.0f) - (0.5f * gapSize), (screenH / 2.0f) - (1.0f * gapSize) }, // second column
-		{ (screenW / 2.0f) + (0.5f * gapSize), (screenH / 2.0f) - (1.0f * gapSize) }, // third column
-		{ (screenW / 2.0f) + (1.5f * gapSize), (screenH / 2.0f) - (1.0f * gapSize) }, // fourth column
-		// second row
-		{ (screenW / 2.0f) - (1.5f * gapSize), (screenH / 2.0f) }, // first column
-		{ (screenW / 2.0f) - (0.5f * gapSize), (screenH / 2.0f) }, // second column
-		{ (screenW / 2.0f) + (0.5f * gapSize), (screenH / 2.0f) }, // third column
-		{ (screenW / 2.0f) + (1.5f * gapSize), (screenH / 2.0f) }, // fourth column
-		// third row
-		{ (screenW / 2.0f) - (1.5f * gapSize), (screenH / 2.0f) + (1.0f * gapSize) }, // first column
-		{ (screenW / 2.0f) - (0.5f * gapSize), (screenH / 2.0f) + (1.0f * gapSize) }, // second column
-		{ (screenW / 2.0f) + (0.5f * gapSize), (screenH / 2.0f) + (1.0f * gapSize) }, // third column
-		{ (screenW / 2.0f) + (1.5f * gapSize), (screenH / 2.0f) + (1.0f * gapSize) }, // fourth column
+		{ (screenW / 2.0f) - (0.5f * gapSize), (screenH / 2.0f) }, // second row, second column
+		{ (screenW / 2.0f) - (1.5f * gapSize), (screenH / 2.0f) }, // second row, first column
+		{ (screenW / 2.0f) + (0.5f * gapSize), (screenH / 2.0f) }, // second row, third column
+		{ (screenW / 2.0f) + (1.5f * gapSize), (screenH / 2.0f) }, // second row, fourth column
+		{ (screenW / 2.0f) - (1.5f * gapSize), (screenH / 2.0f) - (1.0f * gapSize) }, // first row, first column
+		{ (screenW / 2.0f) - (0.5f * gapSize), (screenH / 2.0f) - (1.0f * gapSize) }, // first row, second column
+		{ (screenW / 2.0f) + (0.5f * gapSize), (screenH / 2.0f) - (1.0f * gapSize) }, // first row, third column
+		{ (screenW / 2.0f) + (1.5f * gapSize), (screenH / 2.0f) - (1.0f * gapSize) }, // first row, fourth column
+		{ (screenW / 2.0f) - (1.5f * gapSize), (screenH / 2.0f) + (1.0f * gapSize) }, // third row, first column
+		{ (screenW / 2.0f) - (0.5f * gapSize), (screenH / 2.0f) + (1.0f * gapSize) }, // third row, second column
+		{ (screenW / 2.0f) + (0.5f * gapSize), (screenH / 2.0f) + (1.0f * gapSize) }, // third row, third column
+		{ (screenW / 2.0f) + (1.5f * gapSize), (screenH / 2.0f) + (1.0f * gapSize) }, // third row, fourth column
 	};
 	int initialPositionsIdx = 0;
 	const int initialRotation = GetRandomValue(0, 3);

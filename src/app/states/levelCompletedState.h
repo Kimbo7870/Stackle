@@ -10,9 +10,7 @@
  *          - Return to main menu
  */
 
-#ifndef SRC_APP_STATES_LEVELCOMPLETEDSTATE_H_
-#define SRC_APP_STATES_LEVELCOMPLETEDSTATE_H_
-
+#pragma once
 #include "app/stateMachine.h"
 #include "app/ui/components/Button.h"
 #include "app/ui/components/Icon.h"
@@ -78,5 +76,3 @@ private:
     bool        _overlayVisible = false;
     bool        _phaseJustStarted = true;
 };
-
-#endif  // SRC_APP_STATES_LEVELCOMPLETEDSTATE_H_

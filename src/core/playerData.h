@@ -15,7 +15,7 @@
 
 using json = nlohmann::json;
 
-constexpr int DEFAULT_LEVEL_COUNT = 10; // If add more levels, dynamic adjustment knob almost here
+constexpr int DEFAULT_LEVEL_COUNT = 8; // If add more levels, dynamic adjustment knob almost here
 
 class PlayerData {
 public:
