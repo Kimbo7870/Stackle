@@ -2,6 +2,7 @@
 #include "raylib.h"
 #include "app/states/optionsState.h"
 #include "app/states/mainMenuState.h"
+#include "core/playerData.h"
 
 static const int currentMonitor = GetCurrentMonitor();
 static const int screenWidth = GetMonitorWidth(currentMonitor);
@@ -15,6 +16,12 @@ App::App() {
 void App::run() {
     // keep this commented for now, since Text only renders when screen is clicked
     //SetConfigFlags(FLAG_WINDOW_RESIZABLE);
+
+    PlayerData savedData;
+    savedData.load();
+    optionsState::musicVolume = savedData.getMusicVolume();
+    optionsState::sfxVolume = savedData.getSfxVolume();
+
     InitWindow(screenWidth, screenHeight, "Stackle");
     InitAudioDevice();
     SetTextLineSpacing(16);

@@ -13,13 +13,13 @@
 
  // constructors
 PlayerData::PlayerData()
-    : username("Player1"), highestLevelUnlocked(1), stars(10, 0) {}
+    : username("Player1"), highestLevelUnlocked(1), stars(10, 0), musicVolume(1.0f), sfxVolume(1.0f) {}
 
 PlayerData::PlayerData(std::string username)
-    : username(username), highestLevelUnlocked(1), stars(10, 0) {}
+    : username(username), highestLevelUnlocked(1), stars(10, 0), musicVolume(1.0f), sfxVolume(1.0f) {}
 
 PlayerData::PlayerData(std::string username, int highestLevelUnlocked, int currency)
-    : username(username), highestLevelUnlocked(highestLevelUnlocked), stars(10, 0) {}
+    : username(username), highestLevelUnlocked(highestLevelUnlocked), stars(10, 0), musicVolume(1.0f), sfxVolume(1.0f) {}
 
 int PlayerData::getTotalStars() const {
 	int sum = 0;
@@ -48,6 +48,8 @@ json PlayerData::toJson() const {
     json j;
     j["username"] = username;
     j["highestLevelUnlocked"] = highestLevelUnlocked;
+    j["musicVolume"] = musicVolume;
+    j["sfxVolume"] = sfxVolume;
 
     json starsJson = json::array();
     for (int i = 0; i < 10; ++i)
@@ -61,6 +63,9 @@ PlayerData PlayerData::fromJson(const json& j) {
 
 	data.username = j.at("username").get<std::string>();
     data.highestLevelUnlocked = j.at("highestLevelUnlocked").get<int>();
+    data.musicVolume = j.at("musicVolume").get<float>();
+    data.sfxVolume = j.at("sfxVolume").get<float>();
+    
     const auto& stars = j.at("stars");
     for (int i = 0; i < 10; ++i)
 		data.stars[i] = stars[i].get<int>();
@@ -99,4 +104,6 @@ void PlayerData::load() {
 	username = temp.username;
 	highestLevelUnlocked = temp.highestLevelUnlocked;
 	stars = temp.stars;
+    musicVolume = temp.musicVolume;
+    sfxVolume = temp.sfxVolume;
 }
