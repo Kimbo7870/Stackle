@@ -19,7 +19,7 @@
 #include "core/theme.h"
 
 static int buttonOffsetY = 60;
-
+ 
 static inline void applyButtonTheme(app::ui::Button& b, const Theme& th){
     b.setBackgroundColor(th.buttonBg); b.setHoverColor(th.buttonHover); b.setPressedColor(th.buttonPressed);
 }
@@ -184,7 +184,7 @@ mainMenuState::mainMenuState(StateMachine& sm) :
     ),
     titleLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f }, "STACKLE", 160, WHITE, app::ui::TextAlignment::CENTER),
     subtitleLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f + 100 }, "THE BLOCK GAME", 60, WHITE, app::ui::TextAlignment::CENTER),
-    scoreLabel({ 120, 40 }, "Money: 0", 36, WHITE, app::ui::TextAlignment::CENTER)
+    scoreLabel({ 110, 45 }, "Money: 0", 36, WHITE, app::ui::TextAlignment::CENTER)
 {
     // Init theme-related caches for menu
     _themeIdCache.clear();
@@ -217,11 +217,14 @@ void mainMenuState::onEnter() {
         optionsIcon.load("src/resources/icons/gearshape.fill.png");
         optionsIcon.setSize(44.0f);
 
-        quitIcon.load("src/resources/icons/door.left.hand.open@3x.png");
+        quitIcon.load("src/resources/icons/door.exit.left.png");
         quitIcon.setSize(40.0f);
 
+        currencyIcon.load("src/resources/icons/dollarsign.circle.png");
+        currencyIcon.setSize(44.0f);
+
         _pointsCache = pd.getTotalScore();
-        scoreLabel.setText("Money: " + std::to_string(_pointsCache));
+        scoreLabel.setText(std::to_string(_pointsCache));
 
         applyThemePalette(th);
 
@@ -263,7 +266,7 @@ void mainMenuState::update(float dt) {
     PlayerData pd; pd.load();
     if (pd.getTotalScore() != _pointsCache) {
         _pointsCache = pd.getTotalScore();
-        scoreLabel.setText("Money: " + std::to_string(_pointsCache));
+        scoreLabel.setText(std::to_string(_pointsCache));
     }
     if (pd.getSelectedTheme() != _themeIdCache) {
         ThemeManager::setSelected(pd.getSelectedTheme());
@@ -363,6 +366,8 @@ void mainMenuState::render() {
     float quitX = quitRect.x + quitRect.width / 2.0f;
     float quitY = quitRect.y + quitRect.height / 2.0f - 7.5f;
     quitIcon.render(quitX, quitY, WHITE);
+
+    currencyIcon.render(45.0f, 45.0f, WHITE);
 }
 
 void mainMenuState::onExit() {

@@ -56,6 +56,7 @@ private:
     app::ui::Icon themesIcon;
     app::ui::Icon quitIcon;
 
+    app::ui::Icon currencyIcon;
 
     Font titleFont;
 
