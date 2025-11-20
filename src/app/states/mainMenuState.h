@@ -12,6 +12,7 @@
 #include "app/stateMachine.h"
 #include "app/ui/components/Button.h"
 #include "app/ui/components/Label.h"
+#include "app/ui/components/Icon.h"
 
 #include "app/ui/components/Snow.h"
 #include "app/ui/components/ThemeManager.h"
@@ -49,6 +50,12 @@ private:
     app::ui::Button quitButton;
 
     app::ui::Button optionsButton;
+    
+    app::ui::Icon optionsIcon;
+    app::ui::Icon scoreboardIcon;
+    app::ui::Icon themesIcon;
+    app::ui::Icon quitIcon;
+
 
     Font titleFont;
 

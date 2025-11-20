@@ -18,6 +18,8 @@
 #include "app/ui/components/ThemeManager.h" 
 #include "core/theme.h"
 
+static int buttonOffsetY = 60;
+
 static inline void applyButtonTheme(app::ui::Button& b, const Theme& th){
     b.setBackgroundColor(th.buttonBg); b.setHoverColor(th.buttonHover); b.setPressedColor(th.buttonPressed);
 }
@@ -95,12 +97,6 @@ static inline void UnloadChristmasBg(){
 // Apply theme palette to menu UI
 void mainMenuState::applyThemePalette(const Theme& th){
     if (th.id == "classic") {
-        applyClassicMenuButton(themesButton);
-        applyClassicMenuButton(playButton);
-        applyClassicMenuButton(scoreboardButton);
-        applyClassicMenuButton(optionsButton);
-        applyClassicMenuButton(quitButton);
-
         titleLabel.setColor(WHITE);
         subtitleLabel.setColor(WHITE);
         scoreLabel.setColor(WHITE);
@@ -147,20 +143,10 @@ void mainMenuState::applyThemePalette(const Theme& th){
 
 mainMenuState::mainMenuState(StateMachine& sm) : 
     stateMachine(sm),
-
-    // Themes button added above Play
-    themesButton(
-        (GetScreenWidth() - 400) / 2.0f,
-        GetScreenHeight() / 2.0f + 120,
-        400, 80, "STORE", 40, [this](){
-            stateMachine.pushState(std::make_unique<themeStoreState>(stateMachine));
-        }
-    ),
-
     playButton(
-        (GetScreenWidth() - 400) / 2.0f,
-        GetScreenHeight() / 2.0f - 180,
-        400, 80, "PLAY", 40, [this] () {
+        (GetScreenWidth() - 500) / 2.0f,
+        GetScreenHeight() / 2.0f - 80,
+        500, 100, "PLAY", 55, [this] () {
             // On click, change to GameState (placeholder level data for now)
             // You would replace LevelData{} with actual level selection logic
             // stateMachine.changeState...
@@ -168,24 +154,31 @@ mainMenuState::mainMenuState(StateMachine& sm) :
             stateMachine.changeState(std::make_unique<levelSelectorState>(stateMachine));
         }
     ),
-    scoreboardButton(
+    themesButton(
         (GetScreenWidth() - 400) / 2.0f,
-        GetScreenHeight() / 2.0f - 80,
-        400, 80, "SCOREBOARD", 40, [this] () {
+        GetScreenHeight() / 2.0f + buttonOffsetY,
+        80, 80, "", 40, [this](){
+            stateMachine.pushState(std::make_unique<themeStoreState>(stateMachine));
+        }
+    ),
+    scoreboardButton(
+        (GetScreenWidth() - 400) / 2.0f + 105,
+        GetScreenHeight() / 2.0f + buttonOffsetY,
+        80, 80, "", 40, [this] () {
             stateMachine.changeState(std::make_unique<statsState>(stateMachine));
         }
     ),
     optionsButton(
-        (GetScreenWidth() - 400) / 2.0f,
-        GetScreenHeight() / 2.0f + 20,
-        400, 80, "SETTINGS", 40, [this] () {
+        (GetScreenWidth() - 400) / 2.0f + 210,
+        GetScreenHeight() / 2.0f + buttonOffsetY,
+        80, 80, "", 40, [this] () {
             stateMachine.pushState(std::make_unique<optionsState>(stateMachine));
         }
     ),
     quitButton(
-        (GetScreenWidth() - 400) / 2.0f,
-        GetScreenHeight() / 2.0f + 220,
-        400, 80, "QUIT", 40, [this] () {
+        (GetScreenWidth() - 400) / 2.0f + 315,
+        GetScreenHeight() / 2.0f + buttonOffsetY,
+        80, 80, "", 40, [this] () {
             stateMachine.popState();
         }
     ),
@@ -196,6 +189,10 @@ mainMenuState::mainMenuState(StateMachine& sm) :
     // Init theme-related caches for menu
     _themeIdCache.clear();
     _pointsCache = -1;
+
+    playButton.setBackgroundColor({50, 200, 50, 200});
+    playButton.setHoverColor({70, 220, 70, 255});
+    playButton.setPressedColor({30, 150, 30, 255});
 }
 
 void mainMenuState::onEnter() {
@@ -210,6 +207,18 @@ void mainMenuState::onEnter() {
         const Theme& th = ThemeManager::current();
 
         titleFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 300, 0, 250);
+
+        themesIcon.load("src/resources/icons/storefront.fill.png");
+        themesIcon.setSize(44.0f);
+
+        scoreboardIcon.load("src/resources/icons/trophy.fill.png");
+        scoreboardIcon.setSize(44.0f);
+
+        optionsIcon.load("src/resources/icons/gearshape.fill.png");
+        optionsIcon.setSize(44.0f);
+
+        quitIcon.load("src/resources/icons/door.left.hand.open@3x.png");
+        quitIcon.setSize(40.0f);
 
         _pointsCache = pd.getTotalScore();
         scoreLabel.setText("Money: " + std::to_string(_pointsCache));
@@ -334,6 +343,26 @@ void mainMenuState::render() {
     scoreboardButton.render(titleFont);
     optionsButton.render(titleFont);
     quitButton.render(titleFont);
+
+    Rectangle themesRect = themesButton.getRect();
+    float themesX = themesRect.x + themesRect.width / 2.0f;
+    float themesY = themesRect.y + themesRect.height / 2.0f;
+    themesIcon.render(themesX, themesY, WHITE);
+
+    Rectangle scoreboardRect = scoreboardButton.getRect();
+    float scoreboardX = scoreboardRect.x + scoreboardRect.width / 2.0f;
+    float scoreboardY = scoreboardRect.y + scoreboardRect.height / 2.0f;
+    scoreboardIcon.render(scoreboardX, scoreboardY, WHITE);
+
+    Rectangle optionsRect = optionsButton.getRect();
+    float optionsX = optionsRect.x + optionsRect.width / 2.0f;
+    float optionsY = optionsRect.y + optionsRect.height / 2.0f;
+    optionsIcon.render(optionsX, optionsY, WHITE);
+
+    Rectangle quitRect = quitButton.getRect();
+    float quitX = quitRect.x + quitRect.width / 2.0f;
+    float quitY = quitRect.y + quitRect.height / 2.0f - 7.5f;
+    quitIcon.render(quitX, quitY, WHITE);
 }
 
 void mainMenuState::onExit() {
@@ -341,4 +370,7 @@ void mainMenuState::onExit() {
     UnloadHalloweenMist();
     UnloadHalloweenBg();
     UnloadChristmasBg();
+    themesIcon.unload();
+    scoreboardIcon.unload();
+    optionsIcon.unload();
 }
