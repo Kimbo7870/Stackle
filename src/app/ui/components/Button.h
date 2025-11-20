@@ -1,7 +1,7 @@
 /*
  * Button.h
  *
- *  Author:
+ *  Author: Jan Schweikert
  *
  *      Interactive button UI component with customizable colors, text, and click calls.
  *          - handles hover and pressed states for additonal visual feedback.

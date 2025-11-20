@@ -1,7 +1,7 @@
 /*
  * levelCompletedState.cpp
  *
- *  Author:
+ *  Author: Jan Schweikert
  *
  *      Implementation of the level completion state. 
  *          -Handles score calculations, animations, star displays, and state transitions for replaying or advancing to the next level.

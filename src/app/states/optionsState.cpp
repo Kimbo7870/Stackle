@@ -1,7 +1,7 @@
 /*
  * optionsState.cpp
  *
- *  Author:
+ *  Author: Jan Schweikert
  *
  *      Implementation of the options/settings state. 
  */

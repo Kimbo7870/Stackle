@@ -1,7 +1,7 @@
 /*
  * Label.cpp
  *
- *  Author:
+ *  Author: Jan Schweikert
  *
  *      Implementation of text label UI component.
  */

@@ -2,7 +2,7 @@
 /*
  * mainMenuState.cpp
  *
- *  Author:
+ *  Author: Jan Schweikert
  *
  *      Implementation of the main menu state. 
  *          -Presents the player with navigation options, applies the current theme, and manages background effects.

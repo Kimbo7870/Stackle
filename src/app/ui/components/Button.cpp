@@ -1,7 +1,7 @@
 /*
  * Button.cpp
  *
- *  Author:
+ *  Author: Jan Schweikert
  *
  *      Implementation of button UI component.
  */

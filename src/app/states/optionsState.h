@@ -1,7 +1,7 @@
 /*
  * optionsState.h
  *
- *  Author:
+ *  Author: Jan Schweikert
  *
  *      Settings and options state. Provides controls for:
  *          - Music and sound effect volume sliders

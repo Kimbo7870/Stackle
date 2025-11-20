@@ -1,7 +1,7 @@
 /*
  * levelCompletedState.h
  *
- *  Author:
+ *  Author: Jan Schweikert
  *
  *      Pop-up state displayed when a player successfully completes a level.
  *      Shows score breakdown, stars earned, moves made, and provides buttons to:

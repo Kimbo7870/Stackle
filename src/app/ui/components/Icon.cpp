@@ -1,7 +1,7 @@
 /*
  * Icon.cpp
  *
- *  Author:
+ *  Author: Jan Schweikert
  *
  *      Implementation of icon/image UI component.
  */

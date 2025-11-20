@@ -1,7 +1,7 @@
 /*
  * Icon.h
  *
- *  Author:
+ *  Author: Jan Schweikert
  *
  *      Image/icon UI component for rendering specified positions and sizes.
  */

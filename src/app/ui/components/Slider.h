@@ -1,7 +1,7 @@
 /*
  * Slider.h
  *
- *  Author:
+ *  Author: Jan Schweikert
  *
  *      Interactive slider UI component for numeric value selection within a range.
  */

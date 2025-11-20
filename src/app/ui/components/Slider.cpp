@@ -1,7 +1,7 @@
 /*
  * Slider.cpp
  *
- *  Author:
+ *  Author: Jan Schweikert
  *
  *      Implementation of slider UI component.
  */

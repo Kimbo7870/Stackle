@@ -1,7 +1,7 @@
 /*
  * Label.h
  *
- *  Author:
+ *  Author: Jan Schweikert
  *
  *      text label UI component for rendering strings with customizable font size, color, position, and alignment.
  */
