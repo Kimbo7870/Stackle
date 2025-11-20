@@ -23,7 +23,7 @@ App::App() {
 
 void App::run() {
     // keep this commented for now, since Text only renders when screen is clicked
-    //SetConfigFlags(FLAG_WINDOW_RESIZABLE);
+    // SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     SetConfigFlags(FLAG_MSAA_4X_HINT);
 
     PlayerData savedData;
@@ -33,6 +33,9 @@ void App::run() {
 
     InitWindow(screenWidth, screenHeight, "Stackle");
     InitAudioDevice();
+
+    SetAudioStreamBufferSizeDefault(8000);
+
     SetTextLineSpacing(16);
     SetTargetFPS(60);
 
