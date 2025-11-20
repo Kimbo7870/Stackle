@@ -1,7 +1,7 @@
 /*
  * gameState.cpp
  *
- *  Author:
+ *  Author: Aidan Kim, Seyed Ebrahim Haghshenas
  *
  *      Implementation of the main gameplay state. 
  *          -handles board rendering, piece manipulation, player input, game logic, and state transitions
@@ -15,7 +15,6 @@
 #include <string>
 #include <cmath>
 #include "raylib.h"
-#include "raymath.h"
 #include "app/states/mainMenuState.h"
 #include "app/states/levelCompletedState.h"
 #include "app/states/optionsState.h"
@@ -154,24 +153,39 @@ GameState::GameState(const Level& level, StateMachine& stateMachineInstance, int
     const float cellSize  = std::min(maxBoardW / static_cast<float>(cols),
     	maxBoardH / static_cast<float>(rows));
 
-    // Lay the pieces out in a diagonal line
-    float nextX = margin;
-    float nextY = screenH - cellSize * 2.0f;
+	// spawn pieces in a 4x3 table
+	const float gapSize = cellSize * 3.5f;
+	const Vector2 initialPositions[] = {
+		// first row
+		{ (screenW / 2.0f) - (1.5f * gapSize), (screenH / 2.0f) - (1.0f * gapSize) }, // first column
+		{ (screenW / 2.0f) - (0.5f * gapSize), (screenH / 2.0f) - (1.0f * gapSize) }, // second column
+		{ (screenW / 2.0f) + (0.5f * gapSize), (screenH / 2.0f) - (1.0f * gapSize) }, // third column
+		{ (screenW / 2.0f) + (1.5f * gapSize), (screenH / 2.0f) - (1.0f * gapSize) }, // fourth column
+		// second row
+		{ (screenW / 2.0f) - (1.5f * gapSize), (screenH / 2.0f) }, // first column
+		{ (screenW / 2.0f) - (0.5f * gapSize), (screenH / 2.0f) }, // second column
+		{ (screenW / 2.0f) + (0.5f * gapSize), (screenH / 2.0f) }, // third column
+		{ (screenW / 2.0f) + (1.5f * gapSize), (screenH / 2.0f) }, // fourth column
+		// third row
+		{ (screenW / 2.0f) - (1.5f * gapSize), (screenH / 2.0f) + (1.0f * gapSize) }, // first column
+		{ (screenW / 2.0f) - (0.5f * gapSize), (screenH / 2.0f) + (1.0f * gapSize) }, // second column
+		{ (screenW / 2.0f) + (0.5f * gapSize), (screenH / 2.0f) + (1.0f * gapSize) }, // third column
+		{ (screenW / 2.0f) + (1.5f * gapSize), (screenH / 2.0f) + (1.0f * gapSize) }, // fourth column
+	};
+	int initialPositionsIdx = 0;
+	const int initialRotation = GetRandomValue(0, 3);
 
     for (const auto& tile : level.getPieces()) {
 		const DraggablePiece piece{
 			{ tile.getId(), tile.getCells() },
-			{ nextX, nextY },
-			piece.position,
-			0,
+			initialPositions[initialPositionsIdx++ % 12],
+			initialRotation,
 			false,
 			false,
 			{ 0.0f, 0.0f },
 			{ 0, 0 }
 		};
 		pieces.push_back(piece);
-		nextX += cellSize * 1.5f;
-		nextY -= cellSize * 0.5f;
     }
 }
 
@@ -412,7 +426,6 @@ void GameState::handleInput() {
 }
 
 void GameState::update(float dt) {
-    (void)dt;
     if (_timerRunning) { _timerSeconds += dt; }
     backButton.update();
 	optionsButton.update();

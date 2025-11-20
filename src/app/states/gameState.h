@@ -49,7 +49,6 @@ public:
     struct DraggablePiece {
 		Tile    tile;          // logical piece (id + shape)
 		Vector2 position;      // current top-left position on screen
-		Vector2 homePosition;  // where it lives in the "tray"
 		int     rotation = 0;  // 0..3
 		bool    isDragging = false;
 		bool    isPlaced   = false;
