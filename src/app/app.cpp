@@ -23,7 +23,7 @@ App::App() {
 void App::run() {
     // keep this commented for now, since Text only renders when screen is clicked
     //SetConfigFlags(FLAG_WINDOW_RESIZABLE);
-    
+    SetConfigFlags(FLAG_MSAA_4X_HINT);
     InitWindow(screenWidth, screenHeight, "Stackle");
     InitAudioDevice();
     SetTextLineSpacing(16);

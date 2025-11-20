@@ -41,10 +41,8 @@ struct Theme {
 
     // Assets (fallback to stars)
     std::string primaryIconPath;
-    std::string altIconPath;
 
     // Optional SFX/Music
-    std::string musicPath;
     ThemeEffect effect;
 };
 

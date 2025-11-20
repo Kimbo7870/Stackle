@@ -7,7 +7,6 @@
  */
 
 #include "core/theme.h"
-#include <stdexcept>
 #include <vector>
 
 static Color RGBA(unsigned char r, unsigned char g, unsigned char b, unsigned char a=255){ return Color{r,g,b,a}; }
@@ -38,8 +37,6 @@ static const std::vector<Theme> kThemes = [](){
         { RGBA(255,0,0), RGBA(255,127,0), RGBA(255,255,0), RGBA(0,255,0),RGBA(0,0,255), RGBA(75,0,130), RGBA(148,0,211) },
 
         "src/resources/icons/star.fill.png", /* primaryIconPath (optional) */ 
-        "",                                  /* altIconPath (unused now) */
-        "",                                  /* musicPath (theme music) */
         ThemeEffect::None                    /* effect (Snow/Mist/etc.) */
     });
 
@@ -69,7 +66,7 @@ static const std::vector<Theme> kThemes = [](){
 
         { RGBA(10,120,10), RGBA(180,18,4), RGBA(107,157,62), RGBA(150, 149, 148), RGBA(230,162,11), RGBA(0,160,0), RGBA(130,13,19), RGBA(44,62,20), RGBA(78,86,13), RGBA(111,55,31), RGBA(255,213,59), RGBA(200,0,0) },
 
-        "src/resources/icons/cookie.png", "", "", ThemeEffect::Snow
+        "src/resources/icons/cookie.png", ThemeEffect::Snow
     });
 
     // Halloween
@@ -97,7 +94,7 @@ static const std::vector<Theme> kThemes = [](){
 
         { RGBA(143,59,0), RGBA(8,37,56), RGBA(60,30,0), RGBA(0, 0, 0), RGBA(179,71,0), RGBA(40,0,40), RGBA(120,60,0), RGBA(127,29,29), RGBA(26,46,26), RGBA(76,16,54), RGBA(90,0,90), RGBA(97,23,60) },
 
-        "src/resources/icons/star.fill.png", "", "", ThemeEffect::None
+        "src/resources/icons/star.fill.png", ThemeEffect::None
     });
 
     // Minecraft
@@ -115,7 +112,7 @@ static const std::vector<Theme> kThemes = [](){
 
         { RGBA(127,178,56), RGBA(93,124,21), RGBA(0,124,0), RGBA(39,67,28), RGBA(146,108,77), RGBA(65,215,255), RGBA(247,233,163), RGBA(107,107,107), RGBA(99,73,43) },
 
-        "src/resources/icons/block.png", "", "", ThemeEffect::None
+        "src/resources/icons/block.png", ThemeEffect::None
     });
 
     // Purple
@@ -133,7 +130,7 @@ static const std::vector<Theme> kThemes = [](){
 
         { RGBA(210,180,255), RGBA(170,140,220), RGBA(130,100,190), RGBA(90,60,150), RGBA(60,30,120), RGBA(40,20,80), RGBA(240,220,255) },
 
-        "src/resources/icons/star.fill.png", "", "", ThemeEffect::None
+        "src/resources/icons/star.fill.png", ThemeEffect::None
     });
 
     // Black
@@ -145,7 +142,7 @@ static const std::vector<Theme> kThemes = [](){
         RGBA(230,230,235), RGBA(230,230,235),               
         RGBA(40,40,45,220), RGBA(60,60,70,255), RGBA(30,30,35,255), 
         { RGBA(170,170,175), RGBA(120,120,130), RGBA(90,90,100), RGBA(60,60,70), RGBA(40,40,45), RGBA(20,20,25) },  
-        "src/resources/icons/star.fill.png", "", "", ThemeEffect::None
+        "src/resources/icons/star.fill.png", ThemeEffect::None
     });
 
     return v;

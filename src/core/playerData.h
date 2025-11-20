@@ -12,7 +12,6 @@
 #include <string>
 #include <nlohmann/json.hpp>
 #include <vector>
-#include <unordered_set>
 
 using json = nlohmann::json;
 

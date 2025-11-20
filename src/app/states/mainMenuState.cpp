@@ -16,10 +16,7 @@
 #include "app/ui/components/Button.h"
 #include "core/playerData.h"
 #include "app/ui/components/ThemeManager.h" 
-#include "app/audio/Sound.h"
 #include "core/theme.h"
-#include "core/level.h" 
-#include <iostream>
 
 static inline void applyButtonTheme(app::ui::Button& b, const Theme& th){
     b.setBackgroundColor(th.buttonBg); b.setHoverColor(th.buttonHover); b.setPressedColor(th.buttonPressed);
