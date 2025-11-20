@@ -32,11 +32,15 @@ public:
     int getHighestLevelUnlocked() const { return highestLevelUnlocked; };
     int getTotalStars() const; // currency = sum of stars earned
 	int getStars(const int levelId) const { return stars[levelId - 1]; };
+    float getMusicVolume() const { return musicVolume; }
+    float getSfxVolume() const { return sfxVolume; }
 
     // setters
     void setUsername(std::string text);
     void setHighestLevelUnlocked(int value);
 	void setStars(const int levelId, const int stars);
+    void setMusicVolume(float volume) { musicVolume = volume; }
+    void setSfxVolume(float volume) { sfxVolume = volume; }
 
     // save
     json toJson() const;
@@ -72,4 +76,7 @@ private:
     // Theme
     std::vector<std::string> ownedThemes;  // persisted list
     std::string selectedTheme = "classic";  // persisted chosen theme
+
+    float musicVolume;
+    float sfxVolume;
 };

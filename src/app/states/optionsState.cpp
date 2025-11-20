@@ -42,6 +42,10 @@ optionsState::optionsState(StateMachine& sm) :
             // music volume is now changed in app.cpp while loop!
             musicVolume = value;
             volumeValueLabel.setText(volumeSlider.getValueText());
+            PlayerData pd;
+            pd.load();
+            pd.setMusicVolume(musicVolume);
+            pd.save();
         }
     ),
     backButton(
@@ -85,6 +89,10 @@ optionsState::optionsState(StateMachine& sm) :
         [this](float value) {
             sfxVolume = value;
             sfxValueLabel.setText(sfxSlider.getValueText());
+            PlayerData pd;
+            pd.load();
+            pd.setSfxVolume(sfxVolume);
+            pd.save();
         }
     ),
     sfxIcon()

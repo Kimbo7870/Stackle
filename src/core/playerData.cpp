@@ -13,15 +13,15 @@
 #include <algorithm>
 
 // constructors
-PlayerData::PlayerData() : username("Player1"), highestLevelUnlocked(1), stars(DEFAULT_LEVEL_COUNT, 0), totalScore(0), levelCompleted(DEFAULT_LEVEL_COUNT, false) {}
+PlayerData::PlayerData() : username("Player1"), highestLevelUnlocked(1), stars(DEFAULT_LEVEL_COUNT, 0), totalScore(0), levelCompleted(DEFAULT_LEVEL_COUNT, false), musicVolume(1.0f), sfxVolume(1.0f) {}
     // : username("Player1"), highestLevelUnlocked(1), stars(10, 0) {}
 
-PlayerData::PlayerData(std::string username) : username(username), highestLevelUnlocked(1), stars(DEFAULT_LEVEL_COUNT, 0), totalScore(0), levelCompleted(DEFAULT_LEVEL_COUNT, false) {}
+PlayerData::PlayerData(std::string username) : username(username), highestLevelUnlocked(1), stars(DEFAULT_LEVEL_COUNT, 0), totalScore(0), levelCompleted(DEFAULT_LEVEL_COUNT, false), musicVolume(1.0f), sfxVolume(1.0f) {}
 
 // third ctor
     // : username(username), highestLevelUnlocked(1), stars(10, 0) {}
 
-PlayerData::PlayerData(std::string username, int highestLevelUnlocked, int currency) : username(username), highestLevelUnlocked(highestLevelUnlocked), stars(DEFAULT_LEVEL_COUNT, 0), totalScore(0), levelCompleted(DEFAULT_LEVEL_COUNT, false) {}
+PlayerData::PlayerData(std::string username, int highestLevelUnlocked, int currency) : username(username), highestLevelUnlocked(highestLevelUnlocked), stars(DEFAULT_LEVEL_COUNT, 0), totalScore(0), levelCompleted(DEFAULT_LEVEL_COUNT, false), musicVolume(1.0f), sfxVolume(1.0f) {}
     // : username(username), highestLevelUnlocked(highestLevelUnlocked), stars(10, 0) {}
 
 int PlayerData::getTotalStars() const {
@@ -52,6 +52,8 @@ json PlayerData::toJson() const {
     json j;
     j["username"] = username;
     j["highestLevelUnlocked"] = highestLevelUnlocked;
+    j["musicVolume"] = musicVolume;
+    j["sfxVolume"] = sfxVolume;
 
     json starsJson = json::array();
     for (size_t i = 0; i < stars.size(); ++i) starsJson.push_back(stars[i]);
@@ -79,6 +81,8 @@ PlayerData PlayerData::fromJson(const json& j) {
 
 	data.username = j.value("username", std::string("Player1"));
     data.highestLevelUnlocked = j.value("highestLevelUnlocked", 1);
+    data.musicVolume = j.value("musicVolume", 1.0f);
+    data.sfxVolume = j.value("sfxVolume", 1.0f);
 
     // Stars
     data.stars.assign(DEFAULT_LEVEL_COUNT, 0);
@@ -127,7 +131,6 @@ PlayerData PlayerData::fromJson(const json& j) {
         for (const auto& s : data.ownedThemes) if (s == data.selectedTheme) { hasSelected = true; break; }
         if (!hasSelected) data.ownedThemes.push_back(data.selectedTheme);
     }
-
     return data;
 }
 
@@ -166,9 +169,10 @@ void PlayerData::load() {
 	username = temp.username;
 	highestLevelUnlocked = temp.highestLevelUnlocked;
 	stars = temp.stars;
-
     totalScore = temp.totalScore;
     levelCompleted = temp.levelCompleted;
     ownedThemes   = temp.ownedThemes;
     selectedTheme = temp.selectedTheme;
+    musicVolume = temp.musicVolume;
+    sfxVolume = temp.sfxVolume;
 }
