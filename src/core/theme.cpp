@@ -18,8 +18,10 @@ static const std::vector<Theme> kThemes = [](){
     // Classic (free, default)
     v.push_back(Theme{
         "classic","Classic",0,
-        RGBA(170,210,255), /* bgTop: top of the main background gradient */
-        RGBA(90,140,220),  /* bgBottom: bottom of the main background gradient */
+        // RGBA(170,210,255), /* bgTop: top of the main background gradient */
+        // RGBA(90,140,220),  /* bgBottom: bottom of the main background gradient */
+        DARKBLUE, 
+        SKYBLUE,
         RGBA(255,255,255), /* textPrimary: default/fallback text color for labels, etc. */
 
         RGBA(255,255,255), /* menuButtonText: text color for main/selector/store buttons */
