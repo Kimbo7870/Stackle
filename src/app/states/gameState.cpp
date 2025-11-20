@@ -18,6 +18,7 @@
 #include "app/states/mainMenuState.h"
 #include "app/states/levelCompletedState.h"
 #include "app/states/optionsState.h"
+#include "app/states/levelSelectorState.h"
 #include "app/audio/Sound.h"
 #include "core/playerData.h"
 #include "app/ui/components/ThemeManager.h"
@@ -114,7 +115,7 @@ GameState::GameState(const Level& level, StateMachine& stateMachineInstance, int
         17.0f, 17.0f,
         50.0f, 50.0f, "", 0, [this] () {
 			// On click, changes back to main menu state
-			stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
+			stateMachine.changeState(std::make_unique<levelSelectorState>(stateMachine));
         }
     ),
     backIcon(),
