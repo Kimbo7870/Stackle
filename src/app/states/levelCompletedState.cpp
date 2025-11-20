@@ -16,7 +16,6 @@
 #include <cmath>
 #include "app/audio/Sound.h"
 #include "app/ui/components/ThemeManager.h"
-#include "app/ui/components/ThemeStyles.h"
 #include "core/theme.h"
 
 static inline void applyButtonTheme(app::ui::Button& b, const Theme& th){
@@ -155,7 +154,7 @@ void levelCompletedState::onEnter() {
 	playerData.load();
 	// stars shouldn't be negative so clamp to 0
 	// moves can't be less than levelPieces, so stars is at most 3
-	const int stars = std::max(3 - (moves - levelPieces), 0);
+	const int stars = std::max(3 - (moves - levelPieces), 1);
     earnedStars = stars;
 	if (stars > playerData.getStars(currentLevelId))
 		playerData.setStars(currentLevelId, stars);
