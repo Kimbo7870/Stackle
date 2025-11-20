@@ -7,6 +7,7 @@
  */
 
 #include "app/states/themeStoreState.h"
+#include "app/states/mainMenuState.h"
 #include "raylib.h"
 #include <algorithm>
 
@@ -40,6 +41,16 @@ static inline void refreshItemLabels(std::vector<themeStoreState::Item>& items, 
     }
 }
 
+themeStoreState::themeStoreState(StateMachine& sm): stateMachine(sm), 
+    backButton(
+        17.0f, 17.0f,
+        50, 50, "", 0, [this] () {
+            stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
+        }
+    ),
+    backIcon()
+{}
+
 void themeStoreState::onEnter() {
     pd.load();
     ThemeManager::setSelected(pd.getSelectedTheme());
@@ -47,6 +58,9 @@ void themeStoreState::onEnter() {
     if (ThemeManager::current().effect == ThemeEffect::Snow && !_snowInit) { _snow.init(180); _snowInit = true; }
     points.setText("Money: " + std::to_string(pd.getTotalScore()));
     titleFont = LoadFontEx("src/resources/fonts/Genera-SemiBold.ttf", 300, 0, 250);
+
+    backIcon.load("src/resources/icons/arrow.backward.png");
+    backIcon.setSize(28.0f);
 
     items.clear();
 
@@ -129,12 +143,11 @@ void themeStoreState::onEnter() {
         leftHeader.setColor(th.textPrimary);
         rightHeader.setColor(th.textPrimary);
         if (th.id == "classic") {
-            applyClassicMenuButton(back);
-            back.setTextColor(WHITE);
+            applyClassicMenuButton(backButton);
             for (auto& it : items) { applyClassicMenuButton(it.button); it.button.setTextColor(WHITE); }
         } else {
-            applyThemeButton(back, th);
-            back.setTextColor(th.menuButtonText);
+            applyThemeButton(backButton, th);
+            backButton.setTextColor(th.menuButtonText);
             for (auto& it : items) { applyThemeButton(it.button, th); it.button.setTextColor(th.menuButtonText); }
         }
         _themeIdCache = th.id;
@@ -161,7 +174,7 @@ void themeStoreState::onEnter() {
 }
 
 void themeStoreState::handleInput() {
-    back.update();
+    backButton.update();
     const std::string active = ThemeManager::current().id;
     for (auto& it : items) {
         if (it.id == active) continue; // active theme unclickable
@@ -184,12 +197,12 @@ void themeStoreState::update(float dt){
         leftHeader.setColor(th.textPrimary);
         rightHeader.setColor(th.textPrimary);
         if (th.id == "classic") {
-            applyClassicMenuButton(back);
-            back.setTextColor(WHITE);
+            applyClassicMenuButton(backButton);
+            backButton.setTextColor(WHITE);
             for (auto& it : items) { applyClassicMenuButton(it.button); it.button.setTextColor(WHITE); }
         } else {
-            applyThemeButton(back, th);
-            back.setTextColor(th.menuButtonText);
+            applyThemeButton(backButton, th);
+            backButton.setTextColor(th.menuButtonText);
             for (auto& it : items) { applyThemeButton(it.button, th); it.button.setTextColor(th.menuButtonText); }
         }
         _themeIdCache = th.id;
@@ -249,7 +262,13 @@ void themeStoreState::render() {
     points.render(titleFont);
     leftHeader.render(titleFont);
     rightHeader.render(titleFont);
-    back.render(titleFont);
+    backButton.render(titleFont);
+
+    Rectangle btnRect = backButton.getRect();
+    float iconX = btnRect.x + btnRect.width / 2.0f;
+    float iconY = btnRect.y + btnRect.height / 2.0f + 2.5f;
+    backIcon.render(iconX, iconY, WHITE);
+
     for (auto& it : items) it.button.render(titleFont);
 }
 

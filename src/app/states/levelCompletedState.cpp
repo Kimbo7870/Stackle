@@ -310,7 +310,7 @@ void levelCompletedState::render() {
     // DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), DARKBLUE, SKYBLUE);
 
     const float centerX = GetScreenWidth() / 2.0f;
-    const float starY = GetScreenHeight() / 2.0f - 280.0f;
+    const float starY = GetScreenHeight() / 2.0f - 290.0f;
     const float spacing = 110.0f;
 
     // we can use a single starIcon instead of multiple instances

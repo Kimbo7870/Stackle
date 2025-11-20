@@ -35,7 +35,7 @@ public:
         Item& operator=(Item&) = delete;
     };
 
-    explicit themeStoreState(StateMachine& sm) : stateMachine(sm) {}
+    themeStoreState(StateMachine& sm);
     void onEnter() override;
     void handleInput() override;
     void update(float dt) override;
@@ -51,10 +51,12 @@ private:
     app::ui::Label points{ { (float)(GetScreenWidth()/2), 160.0f }, "Points: 0", 36, WHITE, app::ui::TextAlignment::CENTER };
 
     // Column headers
-    app::ui::Label leftHeader { { (float)(GetScreenWidth()/2 - 300), 210.0f }, "STANDARD", 40, WHITE, app::ui::TextAlignment::CENTER };
-    app::ui::Label rightHeader{ { (float)(GetScreenWidth()/2 + 300), 210.0f }, "SEASONAL", 40, WHITE, app::ui::TextAlignment::CENTER };
+    app::ui::Label leftHeader { { (float)(GetScreenWidth()/2 - 277), 210.0f }, "STANDARD", 40, WHITE, app::ui::TextAlignment::CENTER };
+    app::ui::Label rightHeader{ { (float)(GetScreenWidth()/2 + 277), 210.0f }, "SEASONAL", 40, WHITE, app::ui::TextAlignment::CENTER };
 
-    app::ui::Button back{ 20, 20, 160, 60, "BACK", 28, [this](){ stateMachine.popState(); } };
+    //app::ui::Button back{ 20, 20, 160, 60, "BACK", 28, [this](){ stateMachine.popState(); } };
+    app::ui::Button backButton;
+    app::ui::Icon backIcon;
 
     Font titleFont;
     std::string _themeIdCache;
