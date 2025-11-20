@@ -191,7 +191,7 @@ mainMenuState::mainMenuState(StateMachine& sm) :
     ),
     titleLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f }, "STACKLE", 160, WHITE, app::ui::TextAlignment::CENTER),
     subtitleLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f + 100 }, "THE BLOCK GAME", 60, WHITE, app::ui::TextAlignment::CENTER),
-    scoreLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f + 160 }, "Money: 0", 36, WHITE, app::ui::TextAlignment::CENTER)
+    scoreLabel({ 120, 40 }, "Money: 0", 36, WHITE, app::ui::TextAlignment::CENTER)
 {
     // Init theme-related caches for menu
     _themeIdCache.clear();
@@ -252,41 +252,41 @@ void mainMenuState::update(float dt) {
 
     // Live-refresh score and theme when player data changes
     PlayerData pd; pd.load();
-        if (pd.getTotalScore() != _pointsCache) {
-            _pointsCache = pd.getTotalScore();
-            scoreLabel.setText("Money: " + std::to_string(_pointsCache));
+    if (pd.getTotalScore() != _pointsCache) {
+        _pointsCache = pd.getTotalScore();
+        scoreLabel.setText("Money: " + std::to_string(_pointsCache));
+    }
+    if (pd.getSelectedTheme() != _themeIdCache) {
+        ThemeManager::setSelected(pd.getSelectedTheme());
+        const Theme& th = ThemeManager::current();
+        applyThemePalette(th);
+
+        if (th.effect == ThemeEffect::Snow) {
+            if (!_snowInit) { _snow.init(180); _snowInit = true; }
+        } else {
+            _snowInit = false;
         }
-        if (pd.getSelectedTheme() != _themeIdCache) {
-            ThemeManager::setSelected(pd.getSelectedTheme());
-            const Theme& th = ThemeManager::current();
-            applyThemePalette(th);
+        _themeIdCache = th.id;
 
-            if (th.effect == ThemeEffect::Snow) {
-                if (!_snowInit) { _snow.init(180); _snowInit = true; }
-            } else {
-                _snowInit = false;
-            }
-            _themeIdCache = th.id;
-
-            // halloween shader
-            if (th.id == "halloween") {                       
-                LoadHalloweenMistIfNeeded();                  
-                LoadHalloweenBgIfNeeded();                    
-            } else {                                                                               
-                UnloadHalloweenMist();                        
-                UnloadHalloweenBg();                          
-            }
-
-            if (th.id == "christmas") LoadChristmasBgIfNeeded();
-            else UnloadChristmasBg();
+        // halloween shader
+        if (th.id == "halloween") {                       
+            LoadHalloweenMistIfNeeded();                  
+            LoadHalloweenBgIfNeeded();                    
+        } else {                                                                               
+            UnloadHalloweenMist();                        
+            UnloadHalloweenBg();                          
         }
 
-        if (ThemeManager::current().effect == ThemeEffect::Snow && _snowInit) { _snow.update(dt); }  
+        if (th.id == "christmas") LoadChristmasBgIfNeeded();
+        else UnloadChristmasBg();
+    }
 
-        if (g_mistOn) {                                                             
-            g_mistTime += dt;                                                       
-            SetShaderValue(g_mistShader, g_mist_uTime, &g_mistTime, SHADER_UNIFORM_FLOAT); 
-        }                                                                           
+    if (ThemeManager::current().effect == ThemeEffect::Snow && _snowInit) { _snow.update(dt); }  
+
+    if (g_mistOn) {                                                             
+        g_mistTime += dt;                                                       
+        SetShaderValue(g_mistShader, g_mist_uTime, &g_mistTime, SHADER_UNIFORM_FLOAT); 
+    }                                                                           
 }
 void mainMenuState::render() {
     const Theme& th = ThemeManager::current();

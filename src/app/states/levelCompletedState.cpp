@@ -29,7 +29,7 @@ levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int leve
 	levelPieces(levelPiecesCount),
     moves(movesMade),
     titleLabel(
-    	{ GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f - 120.0f },
+    	{ GetScreenWidth() / 2.0f, GetScreenHeight() / 2.0f - 180.0f },
         "Level " + std::to_string(levelId) + " Completed!",
         80,
         WHITE,
@@ -311,7 +311,7 @@ void levelCompletedState::render() {
     // DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), DARKBLUE, SKYBLUE);
 
     const float centerX = GetScreenWidth() / 2.0f;
-    const float starY = GetScreenHeight() / 2.0f - 230.0f;
+    const float starY = GetScreenHeight() / 2.0f - 280.0f;
     const float spacing = 110.0f;
 
     // we can use a single starIcon instead of multiple instances
@@ -339,7 +339,7 @@ void levelCompletedState::render() {
     // calculate font size based on scale (set in ::update)
     float fontSize = movesFontSizeBase * movesFontScale;
     Vector2 textSize = MeasureTextEx(font, scoreText.c_str(), fontSize, 1.0f);
-    Vector2 pos = { GetScreenWidth() / 2.0f - textSize.x / 2.0f, GetScreenHeight() / 2.0f - 80.0f };
+    Vector2 pos = { GetScreenWidth() / 2.0f - textSize.x / 2.0f, GetScreenHeight() / 2.0f - 120.0f };
     DrawTextEx(font, scoreText.c_str(), pos, fontSize, 1.0f, th.levelCompletedText);
 
     // score line below "Moves"
