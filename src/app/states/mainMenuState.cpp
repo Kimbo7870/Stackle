@@ -17,7 +17,6 @@
 #include "core/playerData.h"
 #include "app/ui/components/ThemeManager.h" 
 #include "core/theme.h"
-// #import <iostream>
 #include <vector>
 #include <cstdio>
 
@@ -241,7 +240,7 @@ mainMenuState::mainMenuState(StateMachine& sm) :
     ),
     titleLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f }, "STACKLE", 160, WHITE, app::ui::TextAlignment::CENTER),
     subtitleLabel({ GetScreenWidth() / 2.0f, GetScreenHeight() * 0.15f + 100 }, "THE BLOCK GAME", 60, WHITE, app::ui::TextAlignment::CENTER),
-    scoreLabel({ 110, 45 }, "Money: 0", 36, WHITE, app::ui::TextAlignment::CENTER)
+    scoreLabel({ 95, 45 }, "Money: 0", 38, WHITE, app::ui::TextAlignment::CENTER)
 {
     // Init theme-related caches for menu
     _themeIdCache.clear();
@@ -278,6 +277,11 @@ void mainMenuState::onEnter() {
 
         _pointsCache = pd.getTotalScore();
         scoreLabel.setText(std::to_string(_pointsCache));
+
+        std::string s = std::to_string(_pointsCache);
+        // adjust position based on length
+        if (s.length() == 3) scoreLabel.setPosition({110, 45});
+        if (s.length() == 4) scoreLabel.setPosition({120, 45});
 
         applyThemePalette(th);
 
