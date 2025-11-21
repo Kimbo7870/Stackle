@@ -72,7 +72,8 @@ levelCompletedState::levelCompletedState(StateMachine& sm, int levelId, int leve
         "HOME",
         32,
         [this]() {
-            stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
+            stateMachine.popState();
+            //stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
         }
     ),
     starIcon(),
