@@ -77,7 +77,11 @@ void statsState::onEnter()
         scoreLabel.setColor(WHITE);
     } else {
         Color c = th.textPrimary;
-        if (th.id == "christmas") c = {110, 0, 0, 200};
+        if (th.id == "christmas") {
+            Color yellow = {230, 194, 64, 255};
+            c = yellow;
+        }
+
         scoreLabel.setColor(c);
     }
 }
@@ -106,7 +110,10 @@ void statsState::render()
     if (ThemeManager::current().effect == ThemeEffect::Snow && _snowInit) { _snow.draw(); }
 
     scoreLabel.render(titleFont);
-    currencyIcon.render(45.0f, 45.0f, WHITE);
+    // currencyIcon.render(45.0f, 45.0f, WHITE);
+    Color yellow = {230, 194, 64, 255};
+    Color moneyCol = (th.id == "christmas") ? yellow : WHITE;
+    currencyIcon.render(45.0f, 45.0f, moneyCol);
 
 
     // Draw title

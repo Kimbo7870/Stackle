@@ -16,6 +16,7 @@
 #include "app/ui/components/Button.h"
 #include "app/ui/components/Label.h"
 #include "app/ui/components/Icon.h"
+#include "app/ui/components/Snow.h"
 #include "core/playerData.h"
 #include <vector>
 #include <string>
@@ -46,6 +47,9 @@ private:
 
     Font titleFont{};
     std::string _themeIconCache;
+
+    Snow _snow;
+    bool _snowInit = false;
 
     void setButtonLabel(app::ui::Button& button, int buttonNumber);
     void greyButton(app::ui::Button& button);

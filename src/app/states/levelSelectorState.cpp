@@ -86,6 +86,13 @@ void levelSelectorState::onEnter() {
     starIcon.setSize(32.0f);
 
     const Theme& th = ThemeManager::current();
+
+    _snowInit = false;
+    if (th.effect == ThemeEffect::Snow && !_snowInit) {
+        _snow.init(180);
+        _snowInit = true;
+    }
+
     selectLabel.setColor(th.textPrimary);
 
     if (th.id == "classic") applyClassicButton(backButton);
@@ -125,7 +132,7 @@ void levelSelectorState::handleInput() {
     backButton.update();
 }
 
-void levelSelectorState::update(float) {
+void levelSelectorState::update(float dt) {
     const Theme& th = ThemeManager::current();
     if (th.id != _themeIconCache) {
         const std::string path = th.primaryIconPath.empty()
@@ -134,12 +141,28 @@ void levelSelectorState::update(float) {
         themeIcon.load(path);
         themeIcon.setSize(32.0f);
         _themeIconCache = th.id;
+
+        if (th.effect == ThemeEffect::Snow) {
+            if (!_snowInit) { _snow.init(180); _snowInit = true; }
+        } else {
+            _snowInit = false;
+        }
+    }
+
+    // animate snow each frame if active
+    if (th.effect == ThemeEffect::Snow && _snowInit) {
+        _snow.update(dt);
     }
 }
 
 void levelSelectorState::render() {
     const Theme& th = ThemeManager::current();
     DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), th.bgTop, th.bgBottom); 
+
+    if (th.effect == ThemeEffect::Snow && _snowInit) {
+        _snow.draw();
+    }
+
 
     selectLabel.render(titleFont);
 
@@ -160,6 +183,7 @@ void levelSelectorState::onExit() {
     UnloadFont(titleFont);
     backIcon.unload();
     starIcon.unload();
+    _snowInit = false;
 }
 
 void levelSelectorState::greyButton(app::ui::Button& button) {

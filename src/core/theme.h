@@ -36,6 +36,9 @@ struct Theme {
 
     std::vector<Color> tilePalette;
 
+    // for file palette
+    std::vector<std::string> tileTexturePaths;
+
     // Assets (fallback to stars)
     std::string primaryIconPath;
 

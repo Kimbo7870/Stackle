@@ -18,6 +18,8 @@
 #include "app/ui/components/ThemeManager.h" 
 #include "core/theme.h"
 // #import <iostream>
+#include <vector>
+#include <cstdio>
 
 static int buttonOffsetY = 60;
  
@@ -30,6 +32,44 @@ static inline void applyClassicMenuButton(app::ui::Button& b){
     b.setHoverColor     ({255,255,255,150});   // brighter on hover
     b.setPressedColor   ({200,200,200,180});   // grey-ish press
 }
+
+// MC bg helpers
+static std::vector<Texture2D> g_mcFrames{};
+static bool  g_mcLoaded   = false;
+static int   g_mcFrameIdx = 0;
+static float g_mcTimer    = 0.0f;
+static float g_mcFPS = 24.0f;
+
+static inline void LoadMinecraftBgIfNeeded() {
+    if (g_mcLoaded) return;
+    g_mcFrames.clear();
+    for (int i = 1; ; ++i) {
+        char path[256];
+        std::snprintf(path, sizeof(path),
+                      "src/resources/images/minecraft_bg_4.4MB/frame_%03d.jpg", i);
+
+        if (!FileExists(path)) break;
+
+        Texture2D t = LoadTexture(path);
+        SetTextureFilter(t, TEXTURE_FILTER_BILINEAR);
+        g_mcFrames.push_back(t);
+    }
+
+    g_mcLoaded   = !g_mcFrames.empty();
+    g_mcFrameIdx = 0;
+    g_mcTimer    = 0.0f;
+}
+
+static inline void UnloadMinecraftBg() {
+    if (!g_mcLoaded) return;
+
+    for (auto &t : g_mcFrames) UnloadTexture(t);
+    g_mcFrames.clear();
+
+    g_mcLoaded = false;
+}
+
+
 
 static Shader g_mistShader{};                                                     
 
@@ -149,9 +189,11 @@ void mainMenuState::applyThemePalette(const Theme& th){
         // overriding christmas main text on main menu screen
         if (th.id == "christmas") {
             Color c = {110, 0, 0, 200};
+            Color yellow = {230, 194, 64, 255};
             titleLabel.setColor(c);
             subtitleLabel.setColor(c);
-            scoreLabel.setColor(c);
+            // scoreLabel.setColor(c);
+            scoreLabel.setColor(yellow);
         }
     }
 } 
@@ -255,6 +297,9 @@ void mainMenuState::onEnter() {
 
         if (th.id == "christmas") LoadChristmasBgIfNeeded();
         else UnloadChristmasBg();
+
+        if (th.id == "minecraft") LoadMinecraftBgIfNeeded();
+        else UnloadMinecraftBg();
     }
 }
 
@@ -304,6 +349,9 @@ void mainMenuState::update(float dt) {
 
         if (th.id == "christmas") LoadChristmasBgIfNeeded();
         else UnloadChristmasBg();
+
+        if (th.id == "minecraft") LoadMinecraftBgIfNeeded();
+        else UnloadMinecraftBg();
     }
 
     if (ThemeManager::current().effect == ThemeEffect::Snow && _snowInit) { _snow.update(dt); }  
@@ -311,8 +359,20 @@ void mainMenuState::update(float dt) {
     if (g_mistOn) {                                                             
         g_mistTime += dt;                                                       
         SetShaderValue(g_mistShader, g_mist_uTime, &g_mistTime, SHADER_UNIFORM_FLOAT); 
-    }                                                                           
+    }     
+
+    const Theme& th = ThemeManager::current();
+    if (th.id == "minecraft" && g_mcLoaded) {
+        g_mcTimer += dt;
+        const float frameTime = 1.0f / g_mcFPS;
+
+        while (g_mcTimer >= frameTime) {
+            g_mcTimer -= frameTime;
+            g_mcFrameIdx = (g_mcFrameIdx + 1) % (int)g_mcFrames.size(); // LOOP forever
+        }
+    } 
 }
+
 void mainMenuState::render() {
     const Theme& th = ThemeManager::current();
 
@@ -331,6 +391,12 @@ void mainMenuState::render() {
         Rectangle src = { 0, 0, (float)g_christmasBg.width, (float)g_christmasBg.height };
         Rectangle dst = { 0, 0, (float)sw, (float)sh };
         DrawTexturePro(g_christmasBg, src, dst, {0,0}, 0.0f, WHITE);
+    }
+    else if (th.id == "minecraft" && g_mcLoaded) {
+        Texture2D &f = g_mcFrames[g_mcFrameIdx];
+        Rectangle src = { 0, 0, (float)f.width, (float)f.height };
+        Rectangle dst = { 0, 0, (float)sw, (float)sh };
+        DrawTexturePro(f, src, dst, {0,0}, 0.0f, WHITE);
     }
     else { 
         DrawRectangleGradientV(0,0,GetScreenWidth(),GetScreenHeight(), th.bgTop, th.bgBottom); 
@@ -380,7 +446,9 @@ void mainMenuState::render() {
     float quitY = quitRect.y + quitRect.height / 2.0f - 7.5f;
     quitIcon.render(quitX, quitY, WHITE);
 
-    currencyIcon.render(45.0f, 45.0f, WHITE);
+    Color yellow = {230, 194, 64, 255};
+    Color moneyCol = (th.id == "christmas") ? yellow : WHITE;
+    currencyIcon.render(45.0f, 45.0f, moneyCol);
 }
 
 void mainMenuState::onExit() {
@@ -388,6 +456,7 @@ void mainMenuState::onExit() {
     UnloadHalloweenMist();
     UnloadHalloweenBg();
     UnloadChristmasBg();
+    UnloadMinecraftBg();
     themesIcon.unload();
     scoreboardIcon.unload();
     optionsIcon.unload();

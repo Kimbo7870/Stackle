@@ -96,6 +96,48 @@ static void computeTileBounds(const Tile& tile, int rotation,
     }
 }
 
+// --- Tile texture cache (theme-gated) ---
+static std::vector<Texture2D> g_tileTextures;
+static std::string g_texThemeCache;
+
+static void ensureTileTexturesLoadedForTheme(const Theme& th) {
+    if (th.id == g_texThemeCache) return;
+
+    // unload old textures
+    for (auto &t : g_tileTextures) {
+        if (t.id != 0) UnloadTexture(t);
+    }
+    g_tileTextures.clear();
+    g_texThemeCache = th.id;
+
+    // only load if theme provides textures
+    if (th.tileTexturePaths.empty()) return;
+
+    for (const auto& path : th.tileTexturePaths) {
+        if (FileExists(path.c_str())) {
+            Texture2D tex = LoadTexture(path.c_str());
+            // pixel-art usually wants POINT; swap to BILINEAR if you prefer smooth
+            SetTextureFilter(tex, TEXTURE_FILTER_POINT);
+            g_tileTextures.push_back(tex);
+        } else {
+            g_tileTextures.push_back(Texture2D{}); // placeholder -> fallback colour
+        }
+    }
+}
+
+static Texture2D* themedTextureForTileId(int id) {
+    const Theme& th = ThemeManager::current();
+    ensureTileTexturesLoadedForTheme(th);
+
+    if (!g_tileTextures.empty()) {
+        int sz = (int)g_tileTextures.size();
+        int idx = (id - 1) % sz;
+        if (idx < 0) idx += sz;
+        if (g_tileTextures[idx].id != 0) return &g_tileTextures[idx];
+    }
+    return nullptr;
+}
+
 // GameState constructor containing reference to the State Machine and the actual Game Board
 GameState::GameState(const Level& level, StateMachine& stateMachineInstance, int levelIdValue) :
 	gameBoard(level.getBoard()), stateMachine(stateMachineInstance), levelId(levelIdValue),
@@ -547,8 +589,18 @@ void GameState::render() {
 				Color cellColor = playableCellColor;
 				const int cellValue = gameBoard.getValue(p); // 0 empty, -1 wall, >=0 = piece id
 				// if (cellValue > 0) cellColor = colorForTileId(cellValue);
-                if (cellValue > 0) cellColor = themedColorForTileId(cellValue);
-				DrawRectangleRec(cellRect, cellColor);
+                // if (cellValue > 0) cellColor = themedColorForTileId(cellValue);
+				// DrawRectangleRec(cellRect, cellColor);
+                if (cellValue > 0) {
+                    if (Texture2D* tex = themedTextureForTileId(cellValue)) {
+                        Rectangle src = { 0, 0, (float)tex->width, (float)tex->height };
+                        DrawTexturePro(*tex, src, cellRect, {0,0}, 0.0f, WHITE);
+                    } else {
+                        DrawRectangleRec(cellRect, themedColorForTileId(cellValue));
+                    }
+                } else {
+                    DrawRectangleRec(cellRect, playableCellColor);
+                }
 			}
 
             DrawRectangleLinesEx(cellRect, 2.0f, gridLineColor);
@@ -568,6 +620,7 @@ void GameState::render() {
 		computeTileBounds(piece.tile, piece.rotation, minR, maxR, minC, maxC);
 		// Color pieceColor = colorForTileId(piece.tile.getId());
         Color pieceColor = themedColorForTileId(piece.tile.getId());
+        Texture2D* tex = themedTextureForTileId(piece.tile.getId());
 
 		for (auto off : piece.tile.getCells()) {
 			auto roff = rotateOffset(off, piece.rotation);
@@ -577,12 +630,22 @@ void GameState::render() {
 			const float y = piece.position.y + static_cast<float>(roff.dr - minR) * cellSize;
 			const Rectangle cellRect{ x, y, cellSize, cellSize };
 
-			DrawRectangleRec(cellRect, pieceColor);
-			DrawRectangleLinesEx(cellRect, 2.0f, gridLineColor);
-		}
+			// DrawRectangleRec(cellRect, pieceColor);
+			// DrawRectangleLinesEx(cellRect, 2.0f, gridLineColor);
+                if (tex) {
+                    Rectangle src = { 0, 0, (float)tex->width, (float)tex->height };
+                    DrawTexturePro(*tex, src, cellRect, {0,0}, 0.0f, WHITE);
+                } else {
+                    DrawRectangleRec(cellRect, pieceColor);
+                }
+                DrawRectangleLinesEx(cellRect, 2.0f, gridLineColor);
+            }
 	}
 }
 
 void GameState::onExit() {
     UnloadFont(hudFont);
+    for (auto &t : g_tileTextures) if (t.id != 0) UnloadTexture(t);
+    g_tileTextures.clear();
+    g_texThemeCache.clear();
 }
