@@ -279,6 +279,7 @@ void mainMenuState::onEnter() {
         scoreLabel.setText(std::to_string(_pointsCache));
 
         std::string s = std::to_string(_pointsCache);
+        // adjust position based on length
         if (s.length() == 3) scoreLabel.setPosition({110, 45});
         if (s.length() == 4) scoreLabel.setPosition({120, 45});
 
@@ -326,6 +327,9 @@ void mainMenuState::update(float dt) {
     if (pd.getTotalScore() != _pointsCache) {
         _pointsCache = pd.getTotalScore();
         scoreLabel.setText(std::to_string(_pointsCache));
+        std::string s = std::to_string(_pointsCache);
+        if (s.length() == 3) scoreLabel.setPosition({110, 45});
+        if (s.length() == 4) scoreLabel.setPosition({120, 45});
     }
 
     const std::string currentThemeId = pd.getSelectedTheme();
