@@ -68,9 +68,20 @@ static const std::vector<Theme> kThemes = [](){
 
         RGBA(0,120,0,220), RGBA(0,160,0,255), RGBA(0,90,0,255),
 
-        { RGBA(10,120,10), RGBA(180,18,4), RGBA(107,157,62), RGBA(150, 149, 148), RGBA(230,162,11), RGBA(0,160,0), RGBA(130,13,19), RGBA(44,62,20), RGBA(78,86,13), RGBA(111,55,31), RGBA(255,213,59), RGBA(200,0,0) },
-
+        // { RGBA(10,120,10), RGBA(180,18,4), RGBA(107,157,62), RGBA(150, 149, 148), RGBA(230,162,11), RGBA(0,160,0), RGBA(130,13,19), RGBA(44,62,20), RGBA(78,86,13), RGBA(111,55,31), RGBA(255,213,59), RGBA(200,0,0) },
         {},
+
+        
+        {
+            "src/resources/tiles/christmas/snowflake.jpg",
+            "src/resources/tiles/christmas/flower.jpg",
+            "src/resources/tiles/christmas/circle.png",
+            "src/resources/tiles/christmas/donut.jpg",
+            "src/resources/tiles/christmas/bauble.jpg",
+            "src/resources/tiles/christmas/wreath.jpg",
+            "src/resources/tiles/christmas/firework.png",
+            "src/resources/tiles/christmas/present.jpg"
+        },
 
         "src/resources/icons/cookie.png", ThemeEffect::Snow
     });
