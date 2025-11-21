@@ -26,7 +26,6 @@ void App::run() {
     // SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     SetConfigFlags(FLAG_MSAA_4X_HINT);
 	// disable default ESCAPE-key quit behaviour
-	SetExitKey(KEY_NULL);
 
     PlayerData savedData;
     savedData.load();
@@ -34,8 +33,9 @@ void App::run() {
     optionsState::sfxVolume = savedData.getSfxVolume();
 
     InitWindow(screenWidth, screenHeight, "Stackle");
-    InitAudioDevice();
+    SetExitKey(KEY_NULL);
 
+    InitAudioDevice();
     SetAudioStreamBufferSizeDefault(8000);
 
     SetTextLineSpacing(16);
