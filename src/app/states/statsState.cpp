@@ -34,9 +34,9 @@ statsState::statsState(StateMachine& sm) : stateMachine(sm),
         }
     ),
         scoreLabel(
-        { 110, 45 },
+        { 95, 45 },
         "0",
-        36,
+        38,
         WHITE,
         TextAlignment::CENTER
     ) {}
@@ -72,6 +72,10 @@ void statsState::onEnter()
 
     playerStats.load();
     scoreLabel.setText(std::to_string(playerStats.getTotalScore()));
+    std::string s = std::to_string(playerStats.getTotalScore());
+    // adjust position based on length
+    if (s.length() == 3) scoreLabel.setPosition({110, 45});
+    if (s.length() == 4) scoreLabel.setPosition({120, 45});
 
     if (th.id == "classic") {
         scoreLabel.setColor(WHITE);
