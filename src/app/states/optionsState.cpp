@@ -10,7 +10,6 @@
 #include "core/playerData.h"
 
 #include "app/ui/components/ThemeManager.h"
-#include "app/ui/components/ThemeStyles.h"
 
 float optionsState::musicVolume = 1.0f;
 float optionsState::sfxVolume = 1.0f;

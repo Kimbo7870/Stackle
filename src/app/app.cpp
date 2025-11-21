@@ -25,6 +25,8 @@ void App::run() {
     // keep this commented for now, since Text only renders when screen is clicked
     // SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     SetConfigFlags(FLAG_MSAA_4X_HINT);
+	// disable default ESCAPE-key quit behaviour
+	SetExitKey(KEY_NULL);
 
     PlayerData savedData;
     savedData.load();
