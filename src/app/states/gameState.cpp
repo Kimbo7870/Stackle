@@ -400,10 +400,10 @@ void GameState::handleInput() {
                     time_score  = std::max(0, (int)std::round(time_score  * tFactor));
                 }
 
-                // 1% chance 1 million point jackpot!!
-                if (GetRandomValue(1, 100) == 1) {
-                    time_score += 1000000;
-                }
+                // // 1% chance 1 million point jackpot!!
+                // if (GetRandomValue(1, 100) == 1) {
+                //     time_score += 1000000;
+                // }
 
                 // --- First-time bonus ---
                 const int first_time_bonus = is_first_time ? level_number * 100 : 0; 

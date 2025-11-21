@@ -15,6 +15,9 @@
 #include "core/playerData.h"
 #include "app/ui/components/Snow.h"
 
+#include "app/ui/components/Icon.h"
+#include "core/theme.h"
+
 class statsState : public IState {
 public:
     statsState(StateMachine& sm);
@@ -37,10 +40,23 @@ private:
     Font statsFont;
     app::ui::Label titleLabel;
     app::ui::Button backButton;
+
+    app::ui::Icon star0Icon;
+    app::ui::Icon star1Icon;
+    app::ui::Icon star2Icon;
+    app::ui::Icon star3Icon;
+    app::ui::Icon starLockIcon;
+
+    app::ui::Icon currencyIcon;
+    app::ui::Label scoreLabel;
     
     // Player data (would ideally be passed from global game state)
     PlayerData playerStats;
 
     Snow _snow;
     bool _snowInit = false;
+
+private:
+    void drawLevelStarsGrid(const Theme& th);
+    const app::ui::Icon& pickStarIconForLevel(int levelNumber) const;
 };
