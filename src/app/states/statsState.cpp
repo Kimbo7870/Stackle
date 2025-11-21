@@ -28,7 +28,7 @@ statsState::statsState(StateMachine& sm) : stateMachine(sm),
     ),
     backButton(
         (GetScreenWidth() - 400) / 2.0f,
-        GetScreenHeight() - 120,
+        GetScreenHeight() - 220,
         400, 80, "BACK", 40, [this]() {
             stateMachine.popState();
         }
