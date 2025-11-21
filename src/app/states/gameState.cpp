@@ -115,7 +115,7 @@ GameState::GameState(const Level& level, StateMachine& stateMachineInstance, int
         17.0f, 17.0f,
         50.0f, 50.0f, "", 0, [this] () {
 			// On click, changes back to main menu state
-			stateMachine.changeState(std::make_unique<levelSelectorState>(stateMachine));
+			stateMachine.popState();
         }
     ),
     backIcon(),

@@ -30,7 +30,7 @@ statsState::statsState(StateMachine& sm) :
         (GetScreenWidth() - 400) / 2.0f,
         GetScreenHeight() - 120,
         400, 80, "BACK", 40, [this]() {
-            stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
+            stateMachine.popState();
         }
     ) {}
 

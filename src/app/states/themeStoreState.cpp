@@ -45,7 +45,7 @@ themeStoreState::themeStoreState(StateMachine& sm): stateMachine(sm),
     backButton(
         17.0f, 17.0f,
         50, 50, "", 0, [this] () {
-            stateMachine.changeState(std::make_unique<mainMenuState>(stateMachine));
+            stateMachine.popState();
         }
     ),
     backIcon()

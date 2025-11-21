@@ -17,6 +17,7 @@
 #include "core/playerData.h"
 #include "app/ui/components/ThemeManager.h" 
 #include "core/theme.h"
+#import <iostream>
 
 static int buttonOffsetY = 60;
  
@@ -107,6 +108,20 @@ void mainMenuState::applyThemePalette(const Theme& th){
         scoreboardButton.setTextColor(WHITE);
         optionsButton.setTextColor(WHITE);
         quitButton.setTextColor(WHITE);
+
+        auto applyClassic=[&](app::ui::Button& b){
+            b.setBackgroundColor({255,255,255, 33});   // translucent white (idle)
+            b.setHoverColor     ({255,255,255,150});   // brighter on hover
+            b.setPressedColor   ({200,200,200,180});   // grey-ish press
+        };
+        applyClassic(themesButton);
+        applyClassic(scoreboardButton);
+        applyClassic(optionsButton);
+        applyClassic(quitButton);
+
+        playButton.setBackgroundColor({50, 200, 50, 200});
+        playButton.setHoverColor({70, 220, 70, 255});
+        playButton.setPressedColor({30, 150, 30, 255});
     } else {
         auto apply=[&](app::ui::Button& b){
             b.setBackgroundColor(th.buttonBg);
@@ -151,7 +166,7 @@ mainMenuState::mainMenuState(StateMachine& sm) :
             // You would replace LevelData{} with actual level selection logic
             // stateMachine.changeState...
 			//const Level level = Level::loadLevel(1);
-            stateMachine.changeState(std::make_unique<levelSelectorState>(stateMachine));
+            stateMachine.pushState(std::make_unique<levelSelectorState>(stateMachine));
         }
     ),
     themesButton(
@@ -165,7 +180,7 @@ mainMenuState::mainMenuState(StateMachine& sm) :
         (GetScreenWidth() - 400) / 2.0f + 105,
         GetScreenHeight() / 2.0f + buttonOffsetY,
         80, 80, "", 40, [this] () {
-            stateMachine.changeState(std::make_unique<statsState>(stateMachine));
+            stateMachine.pushState(std::make_unique<statsState>(stateMachine));
         }
     ),
     optionsButton(
@@ -189,10 +204,6 @@ mainMenuState::mainMenuState(StateMachine& sm) :
     // Init theme-related caches for menu
     _themeIdCache.clear();
     _pointsCache = -1;
-
-    playButton.setBackgroundColor({50, 200, 50, 200});
-    playButton.setHoverColor({70, 220, 70, 255});
-    playButton.setPressedColor({30, 150, 30, 255});
 }
 
 void mainMenuState::onEnter() {
@@ -268,8 +279,10 @@ void mainMenuState::update(float dt) {
         _pointsCache = pd.getTotalScore();
         scoreLabel.setText(std::to_string(_pointsCache));
     }
-    if (pd.getSelectedTheme() != _themeIdCache) {
-        ThemeManager::setSelected(pd.getSelectedTheme());
+
+    const std::string currentThemeId = pd.getSelectedTheme();
+    if (currentThemeId != _themeIdCache) {
+        ThemeManager::setSelected(currentThemeId);
         const Theme& th = ThemeManager::current();
         applyThemePalette(th);
 
@@ -278,7 +291,7 @@ void mainMenuState::update(float dt) {
         } else {
             _snowInit = false;
         }
-        _themeIdCache = th.id;
+        _themeIdCache = currentThemeId;
 
         // halloween shader
         if (th.id == "halloween") {                       
