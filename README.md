@@ -1,5 +1,9 @@
 # Stackle
 
+Hi!
+If you're grading this: We seem to still have issues with building on different platforms, apparently it works fine for MacOS though.
+If you want to build the project yourself, you can just run ./build.sh, alternatively, we moved the `stackle` executable to the root of this project, which you can just execute.
+
 ## Prerequisites
 Ensure you have the following installed:
 - **Git**
